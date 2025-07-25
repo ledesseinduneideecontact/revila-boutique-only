@@ -237,8 +237,8 @@ export default function Commander() {
         <form onSubmit={handleSubmit} className="space-y-8">
           
           {/* Section Photos */}
-          <Card className="border border-border-light shadow-light bg-gradient-to-br from-orange-50 to-orange-100 rounded-3xl overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 text-text-white py-8 shadow-lg">
+          <Card className="border border-border-light shadow-light bg-gradient-to-br from-blue-50 to-blue-100 rounded-3xl overflow-hidden">
+            <CardHeader className="bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-500 text-text-white py-8 shadow-lg">
               <CardTitle className="text-2xl font-bold flex items-center gap-3">
                 <Star className="w-6 h-6" />
                 Vos photos magiques
@@ -266,7 +266,7 @@ export default function Commander() {
                 <button
                   type="button"
                   onClick={addToCart}
-                  className="w-full py-6 border-2 border-dashed border-orange-400 text-orange-600 hover:border-orange-500 hover:bg-orange-50 rounded-2xl transition-all duration-300 flex items-center justify-center font-medium cursor-pointer"
+                  className="w-full py-6 border-2 border-dashed border-black text-black hover:border-gray-900 hover:bg-gray-50 rounded-2xl transition-all duration-300 flex items-center justify-center font-medium cursor-pointer"
                 >
                   <Plus className="mr-2 h-5 w-5" />
                   Ajouter une photo magique ({cartItems.length}/5)
@@ -277,8 +277,8 @@ export default function Commander() {
           </Card>
 
           {/* Section Informations */}
-          <Card className="border border-border-light shadow-light bg-gradient-to-br from-blue-50 to-blue-100 rounded-3xl overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-blue-500 via-cyan-500 to-teal-500 text-text-white py-8 shadow-lg">
+          <Card className="border border-border-light shadow-light bg-gradient-to-br from-green-50 to-green-100 rounded-3xl overflow-hidden">
+            <CardHeader className="bg-gradient-to-r from-green-500 via-emerald-500 to-teal-500 text-text-white py-8 shadow-lg">
               <CardTitle className="text-2xl font-bold flex items-center gap-3">
                 <MessageSquare className="w-6 h-6" />
                 Vos informations
@@ -362,8 +362,8 @@ export default function Commander() {
           </Card>
 
           {/* Section Récapitulatif */}
-          <Card className="border border-border-light shadow-light bg-gradient-to-br from-green-50 to-green-100 rounded-3xl overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-green-500 via-emerald-500 to-teal-500 text-text-white py-8 shadow-lg">
+          <Card className="border border-border-light shadow-light bg-gradient-to-br from-orange-50 to-orange-100 rounded-3xl overflow-hidden">
+            <CardHeader className="bg-gradient-to-r from-orange-500 via-orange-400 to-yellow-400 text-text-white py-8 shadow-lg">
               <CardTitle className="text-2xl font-bold flex items-center gap-3">
                 <Check className="w-6 h-6" />
                 Récapitulatif de votre commande
