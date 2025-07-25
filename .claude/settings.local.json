@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find:*)",
+      "Bash(npx create-next-app:*)",
+      "Bash(rm:*)",
+      "Bash(npm init:*)",
+      "Bash(npm install:*)",
+      "Bash(npx tailwindcss init:*)",
+      "Bash(mkdir:*)",
+      "Bash(npx:*)",
+      "Bash(npm run build:*)",
+      "Bash(npm run dev:*)",
+      "WebFetch(domain:localhost)",
+      "Bash(pkill:*)",
+      "Bash(taskkill:*)",
+      "Bash(curl:*)",
+      "WebFetch(domain:docs.stripe.com)",
+      "Bash(del \"C:\\Users\\USER\\Desktop\\revive-app-v3\\app\\api\\payment\\route.ts\")",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:primary-production-be41.up.railway.app)",
+      "Bash(mv:*)"
+    ],
+    "deny": []
+  }
+}

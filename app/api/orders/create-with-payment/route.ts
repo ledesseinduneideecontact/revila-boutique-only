@@ -1,0 +1,256 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { supabaseAdmin } from '@/lib/supabase'
+import { stripe } from '@/lib/stripe'
+
+export async function POST(request: NextRequest) {
+  console.log('🚀 Starting order creation with payment...')
+  try {
+    const formData = await request.formData()
+    
+    // Récupérer les données du formulaire
+    const customerInfoStr = formData.get('customerInfo') as string
+    const totalStr = formData.get('total') as string
+    const promoCode = formData.get('promoCode') as string | null
+    const promoDiscountStr = formData.get('promoDiscount') as string
+    
+    if (!customerInfoStr || !totalStr) {
+      throw new Error('Données manquantes')
+    }
+    
+    const customerInfo = JSON.parse(customerInfoStr)
+    const total = parseFloat(totalStr)
+    const promoDiscount = promoDiscountStr ? parseFloat(promoDiscountStr) : 0
+
+    if (total <= 0) {
+      throw new Error('Le montant doit être supérieur à 0€ pour un paiement')
+    }
+
+    // Créer le client
+    console.log('📝 Creating customer:', customerInfo)
+    const { data: customer, error: customerError } = await supabaseAdmin
+      .from('customers')
+      .insert({
+        first_name: customerInfo.firstName,
+        last_name: customerInfo.lastName,
+        email: customerInfo.email,
+        phone: customerInfo.phone,
+      })
+      .select()
+      .single()
+
+    if (customerError) {
+      console.error('❌ Customer creation error:', customerError)
+      throw customerError
+    }
+    console.log('✅ Customer created:', customer.id)
+
+    // Générer un numéro de commande unique
+    const orderNumber = `REV-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+
+    // Calculer les montants
+    const shippingAmount = 2.99
+    const subtotalAmount = Math.max(0, total - shippingAmount)
+    const discountAmount = promoDiscount || 0
+    
+    // Créer la commande
+    console.log('📦 Creating order:', orderNumber)
+    const { data: order, error: orderError } = await supabaseAdmin
+      .from('orders')
+      .insert({
+        order_number: orderNumber,
+        customer_id: customer.id,
+        shipping_address: customerInfo.address,
+        shipping_postal_code: customerInfo.postalCode,
+        shipping_city: customerInfo.city,
+        shipping_country: customerInfo.country,
+        subtotal_amount: subtotalAmount,
+        shipping_amount: shippingAmount,
+        discount_amount: discountAmount,
+        total_amount: total,
+        discount_code: promoCode,
+        order_status: 'received',
+        payment_status: 'pending',
+        payment_intent_id: null,
+      })
+      .select()
+      .single()
+
+    if (orderError) {
+      console.error('❌ Order creation error:', orderError)
+      throw orderError
+    }
+    console.log('✅ Order created:', order.id, order.order_number)
+
+    // Traiter et stocker les fichiers uploadés
+    const cartItems = []
+    let itemIndex = 0
+    let photoCounter = 1
+    let videoCounter = 1
+    
+    // Créer le chemin de base avec l'année-mois et l'ID de commande
+    const now = new Date()
+    const yearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+    const basePath = `${yearMonth}/${order.id}`
+    
+    console.log(`🔍 Début du traitement des items de commande...`)
+    
+    while (true) {
+      console.log(`🔍 Vérification item index ${itemIndex}...`)
+      
+      const photoFile = formData.get(`items[${itemIndex}][photo]`) as File
+      const videoFile = formData.get(`items[${itemIndex}][video]`) as File
+      const message = formData.get(`items[${itemIndex}][message]`) as string
+      const signature = formData.get(`items[${itemIndex}][signature]`) as string
+      
+      console.log(`📋 Item ${itemIndex} data:`, {
+        hasPhoto: !!photoFile && photoFile.size > 0,
+        hasVideo: !!videoFile && videoFile.size > 0,
+        hasMessage: !!message,
+        hasSignature: !!signature,
+        photoSize: photoFile?.size || 0,
+        videoSize: videoFile?.size || 0,
+        photoName: photoFile?.name || 'none',
+        videoName: videoFile?.name || 'none'
+      })
+      
+      // Vérification uniquement des fichiers obligatoires
+      if (!photoFile || !videoFile || photoFile.size === 0 || videoFile.size === 0) {
+        console.log(`⚠️  Arrêt boucle à l'index ${itemIndex} - fichiers manquants ou vides`)
+        break // Plus d'items
+      }
+      
+      // Message et signature peuvent être vides
+      console.log(`✅ Item ${itemIndex} valid - processing files...`)
+      
+      const position = itemIndex + 1
+      
+      // Créer les noms de fichiers avec compteurs séparés pour photos et vidéos
+      const photoExt = photoFile.name.split('.').pop()
+      const videoExt = videoFile.name.split('.').pop()
+      const photoFileName = `photo-${photoCounter}.${photoExt}`
+      const videoFileName = `video-${videoCounter}.${videoExt}`
+      
+      // Chemins finaux dans le bucket revive.v3
+      const photoPath = `${basePath}/${photoFileName}`
+      const videoPath = `${basePath}/${videoFileName}`
+      
+      try {
+        // Upload photo dans le bucket revive.v3
+        const { error: photoUploadError } = await supabaseAdmin.storage
+          .from('revive.v3')
+          .upload(photoPath, photoFile, {
+            cacheControl: '3600',
+            upsert: true
+          })
+        
+        if (photoUploadError) {
+          console.error('Photo upload error:', photoUploadError)
+          throw new Error(`Erreur upload photo ${position}: ${photoUploadError.message}`)
+        }
+        
+        // Upload vidéo dans le bucket revive.v3
+        const { error: videoUploadError } = await supabaseAdmin.storage
+          .from('revive.v3')
+          .upload(videoPath, videoFile, {
+            cacheControl: '3600',
+            upsert: true
+          })
+        
+        if (videoUploadError) {
+          console.error('Video upload error:', videoUploadError)
+          throw new Error(`Erreur upload vidéo ${position}: ${videoUploadError.message}`)
+        }
+        
+        // Créer l'enregistrement de l'item de commande
+        console.log(`📸 Creating order item ${position}...`)
+        const { error: itemError } = await supabaseAdmin
+          .from('order_items')
+          .insert({
+            order_id: order.id,
+            item_number: position,
+            photo_gcs_url: photoPath,
+            video_gcs_url: videoPath,
+            photo_filename: photoFileName,
+            video_filename: videoFileName,
+            photo_size_bytes: photoFile.size,
+            video_size_bytes: videoFile.size,
+            photo_mime_type: photoFile.type,
+            video_mime_type: videoFile.type,
+            message_text: message?.trim() || null,
+            message_signature: signature?.trim() || null,
+            unit_price: subtotalAmount / (itemIndex + 1),
+            gcs_upload_status: 'uploaded',
+          })
+        
+        if (itemError) {
+          console.error(`❌ Order item ${position} creation error:`, itemError)
+          throw itemError
+        }
+        console.log(`✅ Order item ${position} created`)
+          
+        cartItems.push({
+          photo: photoFileName,
+          video: videoFileName,
+          message: message || '',
+          signature: signature || ''
+        })
+        
+        // Incrémenter les compteurs
+        photoCounter++
+        videoCounter++
+        
+      } catch (uploadError) {
+        console.error(`Upload error for item ${position}:`, uploadError)
+        // Si l'upload échoue, supprimer la commande créée
+        await supabaseAdmin
+          .from('orders')
+          .delete()
+          .eq('id', order.id)
+        throw uploadError
+      }
+      
+      itemIndex++
+    }
+
+    // Créer le PaymentIntent Stripe
+    const paymentIntent = await stripe.paymentIntents.create({
+      amount: Math.round(total * 100), // Montant en centimes
+      currency: 'eur',
+      metadata: {
+        orderId: order.id,
+        orderNumber: order.order_number,
+        itemCount: cartItems.length.toString(),
+      },
+    })
+
+    // Mettre à jour la commande avec l'ID du PaymentIntent
+    await supabaseAdmin
+      .from('orders')
+      .update({ payment_intent_id: paymentIntent.id })
+      .eq('id', order.id)
+
+    console.log('🎉 Order created successfully:', {
+      orderId: order.id,
+      orderNumber: order.order_number,
+      filesUploaded: cartItems.length,
+      paymentIntentId: paymentIntent.id
+    })
+
+    return NextResponse.json({
+      success: true,
+      clientSecret: paymentIntent.client_secret,
+      orderId: order.id,
+      orderNumber: order.order_number,
+      filesUploaded: cartItems.length,
+    })
+  } catch (error) {
+    console.error('Error creating order with payment:', error)
+    return NextResponse.json(
+      { 
+        error: 'Erreur lors de la création de la commande avec paiement',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      },
+      { status: 500 }
+    )
+  }
+}
