@@ -24,6 +24,8 @@ export default function Commander() {
   const [promoApplied, setPromoApplied] = useState(false)
   const [promoDiscount, setPromoDiscount] = useState(0)
   const [isProcessing, setIsProcessing] = useState(false)
+  const [showRestoreMessage, setShowRestoreMessage] = useState(false)
+  const [currentOrderId, setCurrentOrderId] = useState<string | null>(null)
 
   const addToCart = () => {
     console.log('🔘 addToCart clicked!')
@@ -48,6 +50,28 @@ export default function Commander() {
 
   const removeFromCart = (id: string) => {
     setCartItems(cartItems.filter(item => item.id !== id))
+  }
+
+  const duplicateCartItem = (id: string) => {
+    const itemToDuplicate = cartItems.find(item => item.id === id)
+    if (!itemToDuplicate || cartItems.length >= 5) {
+      if (cartItems.length >= 5) {
+        alert('Vous ne pouvez pas commander plus de 5 photos')
+      }
+      return
+    }
+
+    const newItem: CartItem = {
+      id: Date.now().toString(),
+      photoFile: itemToDuplicate.photoFile,
+      videoFile: itemToDuplicate.videoFile,
+      photoPreview: itemToDuplicate.photoPreview,
+      videoPreview: itemToDuplicate.videoPreview,
+      message: itemToDuplicate.message,
+      signature: itemToDuplicate.signature,
+      showMessage: itemToDuplicate.showMessage,
+    }
+    setCartItems([...cartItems, newItem])
   }
 
   const updateCartItem = (id: string, updates: Partial<CartItem>) => {
@@ -188,30 +212,197 @@ export default function Commander() {
               </CardTitle>
               <p className="text-text-white/80 mt-2">Ajoutez jusqu'à 5 photos avec leurs vidéos correspondantes</p>
             </CardHeader>
-            <CardContent className="p-8 space-y-8">
+            <CardContent className="p-8 space-y-6">
               
               {/* Affichage des items */}
               {cartItems.map((item, index) => (
-                <CartItemComponent 
-                  key={item.id} 
-                  item={item} 
-                  index={index}
-                  onPhotoUpload={handlePhotoUpload}
-                  onVideoUpload={handleVideoUpload}
-                  onUpdate={updateCartItem}
-                  onRemove={removeFromCart}
-                />
+                <div key={item.id} className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 space-y-6 border border-orange-200 shadow-sm">
+                  
+                  {/* Header avec numéro et boutons */}
+                  <div className="flex justify-between items-center">
+                    <h4 className="font-bold text-lg text-gray-800 flex items-center gap-2">
+                      <span className="w-8 h-8 bg-orange-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                        {index + 1}
+                      </span>
+                      Photo magique #{index + 1}
+                    </h4>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => duplicateCartItem(item.id)}
+                        className="text-orange-500 hover:text-orange-700 hover:bg-orange-50 rounded-full p-2 transition-colors"
+                        title="Dupliquer ce bloc"
+                      >
+                        <Copy className="h-5 w-5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeFromCart(item.id)}
+                        className="text-red-500 hover:text-red-700 hover:bg-red-50 rounded-full p-2 transition-colors"
+                        title="Supprimer ce bloc"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Upload Photo et Vidéo côte à côte */}
+                  <div className="grid grid-cols-2 gap-6">
+                    
+                    {/* Photo Upload */}
+                    <div className="space-y-3">
+                      <label className="block text-sm font-semibold text-gray-700">📸 Photo</label>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        id={`photo-${item.id}`}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0]
+                          if (file) handlePhotoUpload(item.id, file)
+                        }}
+                      />
+                      
+                      {item.photoPreview ? (
+                        <div className="relative group">
+                          <img
+                            src={item.photoPreview}
+                            alt="Aperçu photo"
+                            className="w-full h-32 object-cover rounded-lg border-2 border-gray-200"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => document.getElementById(`photo-${item.id}`)?.click()}
+                            className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center text-white text-sm font-medium"
+                          >
+                            Changer la photo
+                          </button>
+                        </div>
+                      ) : (
+                        <div
+                          onDrop={(e) => {
+                            e.preventDefault()
+                            const files = Array.from(e.dataTransfer.files)
+                            const file = files[0]
+                            if (file && file.type.startsWith('image/')) {
+                              handlePhotoUpload(item.id, file)
+                            }
+                          }}
+                          onDragOver={(e) => e.preventDefault()}
+                          onClick={() => document.getElementById(`photo-${item.id}`)?.click()}
+                          className="block w-full h-32 border-2 border-dashed border-gray-300 rounded-lg hover:border-orange-400 hover:bg-orange-50 transition-colors cursor-pointer flex flex-col items-center justify-center text-gray-600"
+                        >
+                          <Image className="w-8 h-8 mb-2" />
+                          <span className="text-sm font-medium">Glissez votre photo ici</span>
+                          <span className="text-xs text-gray-500">ou cliquez pour parcourir</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Video Upload */}
+                    <div className="space-y-3">
+                      <label className="block text-sm font-semibold text-gray-700">🎬 Vidéo</label>
+                      <input
+                        type="file"
+                        accept="video/*"
+                        className="hidden"
+                        id={`video-${item.id}`}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0]
+                          if (file) handleVideoUpload(item.id, file)
+                        }}
+                      />
+                      
+                      {item.videoPreview ? (
+                        <div className="relative group">
+                          <video
+                            src={item.videoPreview}
+                            className="w-full h-32 object-cover rounded-lg border-2 border-gray-200"
+                            controls
+                          />
+                          <button
+                            type="button"
+                            onClick={() => document.getElementById(`video-${item.id}`)?.click()}
+                            className="absolute top-2 right-2 bg-black/70 text-white p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            <Upload className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ) : (
+                        <div
+                          onDrop={(e) => {
+                            e.preventDefault()
+                            const files = Array.from(e.dataTransfer.files)
+                            const file = files[0]
+                            if (file && file.type.startsWith('video/')) {
+                              handleVideoUpload(item.id, file)
+                            }
+                          }}
+                          onDragOver={(e) => e.preventDefault()}
+                          onClick={() => document.getElementById(`video-${item.id}`)?.click()}
+                          className="block w-full h-32 border-2 border-dashed border-gray-300 rounded-lg hover:border-orange-400 hover:bg-orange-50 transition-colors cursor-pointer flex flex-col items-center justify-center text-gray-600"
+                        >
+                          <Video className="w-8 h-8 mb-2" />
+                          <span className="text-sm font-medium">Glissez votre vidéo ici</span>
+                          <span className="text-xs text-gray-500">ou cliquez pour parcourir</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Toggle Message */}
+                  <div className="space-y-3">
+                    <button
+                      type="button"
+                      onClick={() => updateCartItem(item.id, { showMessage: !item.showMessage })}
+                      className="flex items-center gap-2 text-sm font-medium text-orange-600 hover:text-orange-700 transition-colors"
+                    >
+                      <Plus className={`h-4 w-4 transition-transform ${item.showMessage ? 'rotate-45' : ''}`} />
+                      {item.showMessage ? 'Masquer le message' : 'Ajouter un message personnel'}
+                    </button>
+
+                    {/* Message développé */}
+                    {item.showMessage && (
+                      <div className="space-y-4 p-4 bg-gray-50 rounded-xl border">
+                        <div>
+                          <label className="block mb-2 text-sm font-semibold text-gray-700">
+                            Message personnalisé
+                          </label>
+                          <textarea
+                            value={item.message}
+                            onChange={(e) => updateCartItem(item.id, { message: e.target.value })}
+                            className="w-full p-3 border border-gray-300 rounded-lg focus:border-orange-500 focus:outline-none resize-none"
+                            rows={3}
+                            placeholder="Écrivez votre message personnalisé..."
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block mb-2 text-sm font-semibold text-gray-700">Signature</label>
+                          <input
+                            type="text"
+                            value={item.signature}
+                            onChange={(e) => updateCartItem(item.id, { signature: e.target.value })}
+                            className="w-full p-3 border border-gray-300 rounded-lg focus:border-orange-500 focus:outline-none"
+                            placeholder="Votre signature..."
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
               ))}
 
               {/* Bouton d'ajout */}
               {cartItems.length < 5 && (
-                <div 
+                <button
+                  type="button"
                   onClick={addToCart}
-                  className="w-full py-8 border-2 border-dashed border-orange-400 text-orange-600 hover:border-orange-500 hover:bg-orange-50 rounded-2xl transition-all duration-300 flex items-center justify-center font-medium cursor-pointer"
+                  className="w-full py-6 border-2 border-dashed border-orange-400 text-orange-600 hover:border-orange-500 hover:bg-orange-50 rounded-2xl transition-all duration-300 flex items-center justify-center font-medium cursor-pointer"
                 >
                   <Plus className="mr-2 h-5 w-5" />
-                  Ajouter une photo magique
-                </div>
+                  Ajouter une photo magique ({cartItems.length}/5)
+                </button>
               )}
               
             </CardContent>
@@ -369,199 +560,3 @@ export default function Commander() {
   )
 }
 
-// Composant pour chaque item du panier
-function CartItemComponent({ 
-  item, 
-  index, 
-  onPhotoUpload, 
-  onVideoUpload, 
-  onUpdate, 
-  onRemove 
-}: {
-  item: CartItem
-  index: number
-  onPhotoUpload: (id: string, file: File) => void
-  onVideoUpload: (id: string, file: File) => void
-  onUpdate: (id: string, updates: Partial<CartItem>) => void
-  onRemove: (id: string) => void
-}) {
-  const photoInputRef = useRef<HTMLInputElement>(null)
-  const videoInputRef = useRef<HTMLInputElement>(null)
-
-  return (
-    <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 space-y-6 border border-orange-200 shadow-sm">
-      <div className="flex justify-between items-center">
-        <h4 className="font-bold text-lg text-text-primary flex items-center gap-2">
-          <span className="w-8 h-8 bg-orange-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
-            {index + 1}
-          </span>
-          Photo magique #{index + 1}
-        </h4>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={() => onRemove(item.id)}
-          className="text-red-500 hover:text-red-700 hover:bg-red-50 rounded-full"
-        >
-          <X className="h-5 w-5" />
-        </Button>
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-8">
-        {/* Photo Upload */}
-        <div className="space-y-3">
-          <h5 className="font-semibold text-gray-800 flex items-center gap-2">
-            <Image className="w-5 h-5 text-orange-500" />
-            Photo à imprimer
-          </h5>
-          
-          <input
-            ref={photoInputRef}
-            type="file"
-            accept="image/jpeg,image/jpg,image/png,image/webp"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0]
-              if (file) onPhotoUpload(item.id, file)
-            }}
-          />
-          
-          {item.photoPreview ? (
-            <div className="relative group">
-              <img
-                src={item.photoPreview}
-                alt="Aperçu photo"
-                className="w-full h-56 object-cover rounded-2xl shadow-lg border-2 border-orange-200"
-              />
-              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl flex items-center justify-center">
-                <button
-                  type="button"
-                  onClick={() => photoInputRef.current?.click()}
-                  className="bg-white text-gray-800 px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition-colors flex items-center gap-2"
-                >
-                  <Upload className="w-4 h-4" />
-                  Changer la photo
-                </button>
-              </div>
-              <div className="absolute top-3 left-3 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
-                ✓ Photo ajoutée
-              </div>
-            </div>
-          ) : (
-            <div 
-              onClick={() => photoInputRef.current?.click()}
-              className="border-3 border-dashed border-orange-300 rounded-2xl p-8 text-center hover:border-orange-500 hover:bg-orange-50 transition-all duration-300 cursor-pointer bg-gradient-to-br from-orange-25 to-orange-50 h-56 flex flex-col items-center justify-center"
-            >
-              <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mb-4">
-                <Image className="w-8 h-8 text-orange-500" />
-              </div>
-              <p className="text-lg font-semibold text-gray-800 mb-2">Ajouter une photo</p>
-              <p className="text-sm text-gray-600 mb-3">JPG, PNG, WebP jusqu'à 10MB</p>
-              <div className="bg-orange-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-orange-600 transition-colors">
-                Parcourir les fichiers
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Video Upload */}
-        <div className="space-y-3">
-          <h5 className="font-semibold text-gray-800 flex items-center gap-2">
-            <Video className="w-5 h-5 text-orange-500" />
-            Vidéo à associer
-          </h5>
-          
-          <input
-            ref={videoInputRef}
-            type="file"
-            accept="video/mp4,video/webm,video/quicktime"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0]
-              if (file) onVideoUpload(item.id, file)
-            }}
-          />
-          
-          {item.videoPreview ? (
-            <div className="relative group">
-              <video
-                src={item.videoPreview}
-                className="w-full h-56 object-cover rounded-2xl shadow-lg border-2 border-orange-200"
-                controls
-                poster=""
-              />
-              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl flex items-center justify-center pointer-events-none">
-                <button
-                  type="button"
-                  onClick={() => videoInputRef.current?.click()}
-                  className="bg-white text-gray-800 px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition-colors flex items-center gap-2 pointer-events-auto"
-                >
-                  <Upload className="w-4 h-4" />
-                  Changer la vidéo
-                </button>
-              </div>
-              <div className="absolute top-3 left-3 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
-                ✓ Vidéo ajoutée
-              </div>
-            </div>
-          ) : (
-            <div 
-              onClick={() => videoInputRef.current?.click()}
-              className="border-3 border-dashed border-orange-300 rounded-2xl p-8 text-center hover:border-orange-500 hover:bg-orange-50 transition-all duration-300 cursor-pointer bg-gradient-to-br from-orange-25 to-orange-50 h-56 flex flex-col items-center justify-center"
-            >
-              <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mb-4">
-                <Video className="w-8 h-8 text-orange-500" />
-              </div>
-              <p className="text-lg font-semibold text-gray-800 mb-2">Ajouter une vidéo</p>
-              <p className="text-sm text-gray-600 mb-3">MP4, WebM jusqu'à 50MB</p>
-              <div className="bg-orange-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-orange-600 transition-colors">
-                Parcourir les fichiers
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Message Section */}
-      <div className="space-y-4">
-        <button
-          type="button"
-          onClick={() => onUpdate(item.id, { showMessage: !item.showMessage })}
-          className="flex items-center gap-2 text-sm font-medium text-orange-600 hover:text-orange-700 transition-colors"
-        >
-          <Plus className={`h-4 w-4 transition-transform ${item.showMessage ? 'rotate-45' : ''}`} />
-          {item.showMessage ? 'Masquer le message' : 'Ajouter un message personnel'}
-        </button>
-
-        {item.showMessage && (
-          <div className="space-y-4 p-6 bg-white rounded-xl border border-border-light shadow-light">
-            <div>
-              <label className="block mb-3 text-sm font-semibold text-text-primary">
-                Message personnalisé
-              </label>
-              <textarea
-                value={item.message}
-                onChange={(e) => onUpdate(item.id, { message: e.target.value })}
-                className="w-full p-4 border-2 border-border-light rounded-xl focus:border-accent-primary focus:outline-none transition-all duration-300 resize-none"
-                rows={3}
-                placeholder="Écrivez votre message personnalisé..."
-              />
-            </div>
-
-            <div>
-              <label className="block mb-3 text-sm font-semibold text-text-primary">Signature</label>
-              <input
-                type="text"
-                value={item.signature}
-                onChange={(e) => onUpdate(item.id, { signature: e.target.value })}
-                className="w-full p-4 border-2 border-border-light rounded-xl focus:border-accent-primary focus:outline-none transition-all duration-300"
-                placeholder="Votre signature..."
-              />
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  )
-}
