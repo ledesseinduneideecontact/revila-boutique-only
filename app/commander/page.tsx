@@ -12,7 +12,7 @@ export default function Commander() {
   const router = useRouter()
   const [cartItems, setCartItems] = useState<CartItem[]>([
     {
-      id: Date.now().toString(),
+      id: '1',
       photoFile: null,
       videoFile: null,
       photoPreview: '',
@@ -38,6 +38,25 @@ export default function Commander() {
   const [isProcessing, setIsProcessing] = useState(false)
   const [showRestoreMessage, setShowRestoreMessage] = useState(false)
   const [currentOrderId, setCurrentOrderId] = useState<string | null>(null)
+
+  // --- Restauration automatique depuis sessionStorage au montage ---
+  useEffect(() => {
+    const saved = sessionStorage.getItem('commanderConfig')
+    if (saved) {
+      try {
+        const { cartItems: savedCart, customerInfo: savedInfo } = JSON.parse(saved)
+        if (savedCart && Array.isArray(savedCart)) setCartItems(savedCart)
+        if (savedInfo) setCustomerInfo(savedInfo)
+      } catch (e) {
+        console.warn('Impossible de restaurer la configuration:', e)
+      }
+    }
+  }, [])
+
+  // --- Sauvegarde automatique à chaque modification ---
+  useEffect(() => {
+    sessionStorage.setItem('commanderConfig', JSON.stringify({ cartItems, customerInfo }))
+  }, [cartItems, customerInfo])
 
   const addToCart = () => {
     console.log('🔘 addToCart clicked! Current items:', cartItems.length)
@@ -89,7 +108,7 @@ export default function Commander() {
 
   const updateCartItem = (id: string, updates: Partial<CartItem>) => {
     console.log('🔄 updateCartItem called:', { id, updates })
-    setCartItems(cartItems.map(item => 
+    setCartItems(prevItems => prevItems.map(item => 
       item.id === id ? { ...item, ...updates } : item
     ))
   }
@@ -402,6 +421,7 @@ export default function Commander() {
                 </div>
               )}
             </Button>
+            <p className="text-sm text-orange-700 mt-2">Après cette étape, la commande ne pourra plus être modifiée.</p>
           </div>
         </form>
       </div>
