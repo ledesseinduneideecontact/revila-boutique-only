@@ -136,12 +136,11 @@ export default function CartItemBlock({
             
             {item.photoPreview ? (
               <div className="relative group">
-                <div className="w-full h-32 bg-gray-100 rounded-lg border-2 border-gray-200 overflow-hidden">
+                <div className="w-full h-32 bg-gray-50 rounded-lg border-2 border-gray-200 overflow-hidden flex items-center justify-center">
                   <img
                     src={item.photoPreview}
                     alt="Aperçu photo"
-                    className="w-full h-full object-cover"
-                    style={{ aspectRatio: '2/3' }}
+                    className="max-w-full max-h-full object-contain"
                   />
                 </div>
                 <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center gap-2">
@@ -202,11 +201,13 @@ export default function CartItemBlock({
             
             {item.videoPreview ? (
               <div className="relative group">
-                <video
-                  src={item.videoPreview}
-                  className="w-full h-32 object-cover rounded-lg border-2 border-gray-200"
-                  controls
-                />
+                <div className="w-full h-32 bg-gray-50 rounded-lg border-2 border-gray-200 overflow-hidden flex items-center justify-center">
+                  <video
+                    src={item.videoPreview}
+                    className="max-w-full max-h-full object-contain"
+                    controls
+                  />
+                </div>
                 <button
                   type="button"
                   onClick={() => videoInputRef.current?.click()}
