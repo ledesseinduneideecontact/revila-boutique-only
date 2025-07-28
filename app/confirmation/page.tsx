@@ -113,6 +113,9 @@ function ConfirmationContent() {
 }
 
 export default function Confirmation() {
+  useEffect(() => {
+    sessionStorage.removeItem('commanderConfig');
+  }, []);
   return (
     <div className="min-h-screen bg-cream">
       {/* Header */}
