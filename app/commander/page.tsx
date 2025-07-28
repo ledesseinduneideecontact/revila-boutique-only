@@ -263,14 +263,24 @@ export default function Commander() {
 
               {/* Bouton d'ajout */}
               {cartItems.length < 5 && (
-                <button
-                  type="button"
-                  onClick={addToCart}
-                  className="w-full py-6 border-2 border-dashed border-black text-black hover:border-gray-900 hover:bg-gray-50 rounded-2xl transition-all duration-300 flex items-center justify-center font-medium cursor-pointer"
-                >
-                  <Plus className="mr-2 h-5 w-5" />
-                  Ajouter une photo magique ({cartItems.length}/5)
-                </button>
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={addToCart}
+                    className="w-full py-6 border-2 border-dashed border-black text-black hover:border-gray-900 hover:bg-gray-50 rounded-2xl transition-all duration-300 flex items-center justify-center font-medium cursor-pointer"
+                  >
+                    <Plus className="mr-2 h-5 w-5" />
+                    Ajouter une photo magique ({cartItems.length}/5)
+                  </button>
+                  
+                  {/* Sticker de prix - seulement pour la 2ème photo */}
+                  {cartItems.length === 1 && (
+                    <div className="absolute -bottom-2 -right-2 bg-gradient-to-r from-red-500 to-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg transform rotate-3 animate-pulse">
+                      <span className="line-through text-red-200 mr-1">9,5€</span>
+                      <span className="text-white">8,5€</span>
+                    </div>
+                  )}
+                </div>
               )}
               
             </CardContent>

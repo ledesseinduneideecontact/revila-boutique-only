@@ -2,37 +2,47 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Upload, Heart, Star, Mail, Edit3, ArrowRight } from 'lucide-react'
+import { Gift, Users, Heart, Calendar, Briefcase, PartyPopper, Camera, Smartphone, ChevronDown, Plus, Minus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 
 export default function Home() {
-  const [photoFile, setPhotoFile] = useState<File | null>(null)
-  const [videoFile, setVideoFile] = useState<File | null>(null)
-  const [photoPreview, setPhotoPreview] = useState<string>('')
-  const [videoPreview, setVideoPreview] = useState<string>('')
+  const [phoneType, setPhoneType] = useState('apple')
+  const [openFaq, setOpenFaq] = useState<number | null>(null)
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file) {
-      setPhotoFile(file)
-      const url = URL.createObjectURL(file)
-      setPhotoPreview(url)
-    }
-  }
+  const applePhones = [
+    'iPhone 12', 'iPhone 12 Pro', 'iPhone 12 Pro Max', 'iPhone 13', 'iPhone 13 Pro', 
+    'iPhone 13 Pro Max', 'iPhone 14', 'iPhone 14 Pro', 'iPhone 14 Pro Max', 'iPhone 15', 
+    'iPhone 15 Pro', 'iPhone 15 Pro Max'
+  ]
 
-  const handleVideoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file) {
-      setVideoFile(file)
-      const url = URL.createObjectURL(file)
-      setVideoPreview(url)
+  const androidPhones = [
+    'Samsung Galaxy S21', 'Samsung Galaxy S21+', 'Samsung Galaxy S22', 'Samsung Galaxy S23',
+    'Google Pixel 6', 'Google Pixel 7', 'Google Pixel 8', 'OnePlus 9', 'OnePlus 10',
+    'Huawei P40', 'Xiaomi Mi 11', 'Sony Xperia 1 III'
+  ]
+
+  const faqItems = [
+    {
+      question: "Comment fonctionne la technologie des photos magiques ?",
+      answer: "Nos photos contiennent une puce NFC invisible qui se déclenche quand vous posez votre téléphone dessus. Cela ouvre automatiquement la vidéo associée."
+    },
+    {
+      question: "Tous les téléphones sont-ils compatibles ?",
+      answer: "La plupart des smartphones récents avec NFC sont compatibles. Consultez notre liste de compatibilité ci-dessus."
+    },
+    {
+      question: "Combien de temps pour recevoir ma commande ?",
+      answer: "Nos photos magiques sont expédiées sous 3-5 jours ouvrés en France métropolitaine."
+    },
+    {
+      question: "Puis-je modifier la vidéo après commande ?",
+      answer: "Oui, vous pouvez modifier la vidéo associée à votre photo pendant 30 jours après réception."
     }
-  }
+  ]
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header moderne */}
+      {/* Header moderne - GARDÉ IDENTIQUE */}
       <header className="bg-white py-8 shadow-xl border-b border-border-light">
         <div className="container mx-auto px-4">
           <div className="text-center">
@@ -44,269 +54,300 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="py-16 px-4">
+      {/* Section Hero avec titre principal */}
+      <section className="py-20 px-4">
+        <div className="container mx-auto max-w-4xl text-center">
+          <h2 className="text-5xl md:text-6xl font-bold text-gray-900 mb-8">
+            Et si vos photos pouvaient reprendre vie
+          </h2>
+          
+          <div className="mb-12">
+            <img
+              src="/frontend-pictures/Aesthetic Download Our App With Phone Mockup Instagram Post.png"
+              alt="Mockup de l'application avec téléphone"
+              className="mx-auto max-w-full h-auto rounded-2xl shadow-2xl"
+            />
+          </div>
+          
+          <Button asChild size="lg" className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 text-xl rounded-full">
+            <Link href="/commander">
+              Je commande
+            </Link>
+          </Button>
+        </div>
+      </section>
+
+      {/* Section Vidéo découverte */}
+      <section className="py-20 px-4 bg-gray-50">
+        <div className="container mx-auto max-w-4xl text-center">
+          <h3 className="text-4xl font-bold text-gray-900 mb-4">
+            C'est ta 1ère fois ?
+          </h3>
+          <p className="text-2xl text-blue-600 mb-8 flex items-center justify-center gap-2">
+            Découvre le concept en vidéo <span className="text-3xl">📱</span>
+          </p>
+          
+          <div className="aspect-video max-w-3xl mx-auto rounded-2xl overflow-hidden shadow-2xl">
+            <iframe
+              width="100%"
+              height="100%"
+              src="https://www.youtube.com/embed/pb2mCS0OgAI"
+              title="Découvre le concept REVELO"
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="w-full h-full"
+            ></iframe>
+          </div>
+        </div>
+      </section>
+
+      {/* Section Comment ça marche */}
+      <section className="py-20 px-4">
         <div className="container mx-auto max-w-6xl">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div className="space-y-6">
-              <h2 className="text-4xl font-bold">Donnez vie à vos photos !</h2>
-              <div className="space-y-4 text-lg">
-                <p className="flex items-start gap-3">
-                  <span className="text-orange font-bold text-2xl">1</span>
-                  Je reçois ma photo magique
-                </p>
-                <p className="flex items-start gap-3">
-                  <span className="text-orange font-bold text-2xl">2</span>
-                  Je pose mon téléphone dessus
-                </p>
-                <p className="flex items-start gap-3">
-                  <span className="text-orange font-bold text-2xl">3</span>
-                  Ça ouvre une vidéo qui me rappelle de beaux moments !
-                </p>
-              </div>
-              <Button asChild size="lg" className="mt-8">
-                <Link href="/commander">
-                  Commander maintenant <ArrowRight className="ml-2 h-5 w-5" />
-                </Link>
-              </Button>
+          <h3 className="text-4xl font-bold text-center text-gray-900 mb-16">
+            Comment ça marche ?
+          </h3>
+          
+          {/* Étape 1 */}
+          <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
+            <div className="order-2 md:order-1">
+              <h4 className="text-2xl font-semibold text-gray-900 mb-4">
+                Ajoute tes photos et vidéos
+              </h4>
+              <p className="text-lg text-gray-600">
+                Upload facilement tes photos préférées et associe-leur des vidéos mémorables sur notre plateforme.
+              </p>
             </div>
-            <div className="relative">
+            <div className="order-1 md:order-2">
               <img
-                src="/api/placeholder/600/400"
-                alt="Main tenant un smartphone au-dessus d'une photo sur la plage"
-                className="rounded-medium shadow-xl"
+                src="/frontend-pictures/Etape 1 - Image.png"
+                alt="Interface d'ajout de photos et vidéos"
+                className="w-full rounded-2xl shadow-lg"
               />
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Vidéo Démonstration */}
-      <section className="py-16 px-4 bg-white">
-        <div className="container mx-auto max-w-4xl">
-          <h3 className="text-3xl font-bold text-center mb-8">Comment ça marche ?</h3>
-          <div className="aspect-[9/16] max-w-md mx-auto">
-            <video
-              className="w-full h-full rounded-medium shadow-lg"
-              controls
-              autoPlay
-              muted
-              loop
-              poster="/api/placeholder/400/700"
-            >
-              <source src="/demo-video.mp4" type="video/mp4" />
-              Votre navigateur ne supporte pas la vidéo.
-            </video>
+          {/* Étape 2 */}
+          <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
+            <div>
+              <img
+                src="/frontend-pictures/20250728-155409111-3.jpg"
+                alt="Photos reçues chez soi"
+                className="w-full rounded-2xl shadow-lg"
+              />
+            </div>
+            <div>
+              <h4 className="text-2xl font-semibold text-gray-900 mb-4">
+                Reçoit tes photos chez toi
+              </h4>
+              <p className="text-lg text-gray-600">
+                Nous imprimons tes photos magiques avec la technologie NFC intégrée et te les envoyons directement.
+              </p>
+            </div>
+          </div>
+
+          {/* Étape 3 */}
+          <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
+            <div className="order-2 md:order-1">
+              <h4 className="text-2xl font-semibold text-gray-900 mb-4">
+                Pose ton téléphone sur la photo
+              </h4>
+              <p className="text-lg text-gray-600">
+                Il suffit de poser ton smartphone sur la photo pour déclencher automatiquement la vidéo associée.
+              </p>
+            </div>
+            <div className="order-1 md:order-2">
+              <img
+                src="/frontend-pictures/20250728-155416484-3.jpg"
+                alt="Téléphone posé sur une photo"
+                className="w-full rounded-2xl shadow-lg"
+              />
+            </div>
+          </div>
+
+          {/* Étape 4 */}
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+              <img
+                src="/frontend-pictures/20250728-161022410-3.jpg"
+                alt="Moment magique qui revit"
+                className="w-full rounded-2xl shadow-lg"
+              />
+            </div>
+            <div>
+              <h4 className="text-2xl font-semibold text-gray-900 mb-4">
+                Ça y est ! Ton moment revie !
+              </h4>
+              <p className="text-lg text-gray-600">
+                La vidéo se lance automatiquement et ton souvenir reprend vie comme par magie !
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Section Upload Interactive */}
-      <section className="py-16 px-4">
-        <div className="container mx-auto max-w-4xl">
-          <Card className="p-8 bg-white shadow-lg">
-            <h3 className="text-2xl font-bold text-center mb-8">
-              Associez une photo à une vidéo
+      {/* Section Cadeau parfait */}
+      <section className="py-20 px-4 bg-gradient-to-r from-orange-50 to-yellow-50">
+        <div className="container mx-auto max-w-4xl text-center">
+          <div className="flex items-center justify-center gap-3 mb-8">
+            <Gift className="w-8 h-8 text-orange-500" />
+            <h3 className="text-4xl font-bold text-gray-900">
+              Le cadeau parfait pour toutes les occasions
             </h3>
-            <div className="grid md:grid-cols-2 gap-8">
-              <div className="space-y-4">
-                <label className="block">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handlePhotoUpload}
-                    className="hidden"
-                  />
-                  <Button
-                    asChild
-                    variant="outline"
-                    className="w-full h-32 flex flex-col gap-2"
-                  >
-                    <span className="cursor-pointer">
-                      <Upload className="h-8 w-8" />
-                      <span>Upload Photo</span>
-                    </span>
-                  </Button>
-                </label>
-                {photoPreview && (
-                  <img
-                    src={photoPreview}
-                    alt="Aperçu photo"
-                    className="w-full h-48 object-cover rounded-soft"
-                  />
-                )}
-              </div>
-              <div className="space-y-4">
-                <label className="block">
-                  <input
-                    type="file"
-                    accept="video/*"
-                    onChange={handleVideoUpload}
-                    className="hidden"
-                  />
-                  <Button
-                    asChild
-                    variant="outline"
-                    className="w-full h-32 flex flex-col gap-2"
-                  >
-                    <span className="cursor-pointer">
-                      <Upload className="h-8 w-8" />
-                      <span>Upload Video</span>
-                    </span>
-                  </Button>
-                </label>
-                {videoPreview && (
-                  <video
-                    src={videoPreview}
-                    className="w-full h-48 object-cover rounded-soft"
-                    controls
-                  />
-                )}
-              </div>
+            <Users className="w-8 h-8 text-blue-500" />
+          </div>
+          
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-8 mt-12">
+            <div className="text-center p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow">
+              <PartyPopper className="w-12 h-12 text-purple-500 mx-auto mb-3" />
+              <span className="text-lg font-semibold">Soirées</span>
             </div>
-          </Card>
-        </div>
-      </section>
-
-      {/* Option Cadeau Personnalisée */}
-      <section className="py-16 px-4 bg-white">
-        <div className="container mx-auto max-w-3xl">
-          <Card className="p-8 border-2 border-orange-light">
-            <div className="flex items-start gap-4">
-              <Edit3 className="h-8 w-8 text-orange flex-shrink-0" />
-              <div className="space-y-4">
-                <p className="text-lg">
-                  Petit + : tu peux même écrire un petit mot au dos de la lettre si c'est pour un cadeau ;)
-                </p>
-                <input
-                  type="text"
-                  placeholder="Votre message personnalisé..."
-                  className="w-full p-3 border border-gray-300 rounded-soft focus:border-orange focus:outline-none"
-                  style={{ fontFamily: 'cursive' }}
-                />
-              </div>
+            <div className="text-center p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow">
+              <Camera className="w-12 h-12 text-blue-500 mx-auto mb-3" />
+              <span className="text-lg font-semibold">Vacances</span>
             </div>
-          </Card>
-        </div>
-      </section>
-
-      {/* Livraison */}
-      <section className="py-16 px-4">
-        <div className="container mx-auto max-w-4xl">
-          <h3 className="text-3xl font-bold text-center mb-12">
-            Envoyez-la à qui vous voulez !
-          </h3>
-          <div className="grid md:grid-cols-2 gap-8">
-            <Card className="p-6 hover:shadow-lg transition-shadow cursor-pointer">
-              <div className="text-center space-y-4">
-                <Mail className="h-16 w-16 text-orange mx-auto" />
-                <h4 className="text-xl font-semibold">Recevoir la photo chez soi</h4>
-                <p className="text-gray-600">
-                  Recevez votre photo magique directement dans votre boîte aux lettres
-                </p>
-              </div>
-            </Card>
-            <Card className="p-6 hover:shadow-lg transition-shadow cursor-pointer">
-              <div className="text-center space-y-4">
-                <Heart className="h-16 w-16 text-orange mx-auto" />
-                <h4 className="text-xl font-semibold">Envoyer à quelqu'un d'autre</h4>
-                <p className="text-gray-600">
-                  Faites une surprise en l'envoyant directement à vos proches
-                </p>
-              </div>
-            </Card>
+            <div className="text-center p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow">
+              <Briefcase className="w-12 h-12 text-gray-600 mx-auto mb-3" />
+              <span className="text-lg font-semibold">Entreprises</span>
+            </div>
+            <div className="text-center p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow">
+              <Users className="w-12 h-12 text-green-500 mx-auto mb-3" />
+              <span className="text-lg font-semibold">Famille</span>
+            </div>
+            <div className="text-center p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow">
+              <Heart className="w-12 h-12 text-red-500 mx-auto mb-3" />
+              <span className="text-lg font-semibold">Mariage</span>
+            </div>
+            <div className="text-center p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow">
+              <Calendar className="w-12 h-12 text-orange-500 mx-auto mb-3" />
+              <span className="text-lg font-semibold">Anniversaire</span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Témoignages */}
-      <section className="py-16 px-4 bg-white">
-        <div className="container mx-auto max-w-6xl">
-          <h3 className="text-3xl font-bold text-center mb-12">
-            Ce que disent nos utilisateurs
+      {/* Section Méthode pas à pas */}
+      <section className="py-20 px-4 bg-gray-50">
+        <div className="container mx-auto max-w-4xl text-center">
+          <h3 className="text-4xl font-bold text-gray-900 mb-4">
+            Notre méthode pas à pas
           </h3>
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              {
-                name: "Marie L.",
-                city: "Paris",
-                text: "J'ai offert une photo magique à ma grand-mère pour ses 80 ans. Elle a pleuré de joie en découvrant la vidéo de toute la famille !",
-              },
-              {
-                name: "Thomas D.",
-                city: "Lyon",
-                text: "Parfait pour notre mariage ! Nos invités ont adoré scanner les photos sur les tables pour voir nos moments préférés.",
-              },
-              {
-                name: "Sophie M.",
-                city: "Marseille",
-                text: "Mon fils adore poser le téléphone sur sa photo pour voir la vidéo de ses vacances. C'est devenu son rituel du soir !",
-              },
-            ].map((testimonial, index) => (
-              <Card key={index} className="p-6">
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-5 w-5 fill-orange text-orange" />
-                  ))}
+          <p className="text-xl text-gray-600 mb-8">
+            Selon votre marque et modèle de téléphone
+          </p>
+          
+          <div className="aspect-video max-w-3xl mx-auto rounded-2xl overflow-hidden shadow-2xl">
+            <iframe
+              width="100%"
+              height="100%"
+              src="https://www.youtube.com/embed/pb2mCS0OgAI"
+              title="Méthode pas à pas REVELO"
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="w-full h-full"
+            ></iframe>
+          </div>
+        </div>
+      </section>
+
+      {/* Section Compatibilité téléphones */}
+      <section className="py-20 px-4">
+        <div className="container mx-auto max-w-4xl">
+          <h3 className="text-4xl font-bold text-center text-gray-900 mb-12">
+            Votre téléphone est-il compatible ?
+          </h3>
+          
+          {/* Toggle Apple/Android */}
+          <div className="flex justify-center mb-8">
+            <div className="bg-gray-200 rounded-full p-1 flex">
+              <button
+                onClick={() => setPhoneType('apple')}
+                className={`px-6 py-3 rounded-full font-semibold transition-all ${
+                  phoneType === 'apple' 
+                    ? 'bg-white shadow-md text-gray-900' 
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                <span className="mr-2">🍎</span> Apple
+              </button>
+              <button
+                onClick={() => setPhoneType('android')}
+                className={`px-6 py-3 rounded-full font-semibold transition-all ${
+                  phoneType === 'android' 
+                    ? 'bg-white shadow-md text-gray-900' 
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                <span className="mr-2">🤖</span> Android
+              </button>
+            </div>
+          </div>
+
+          {/* Liste des téléphones */}
+          <div className="bg-white rounded-2xl shadow-lg p-8 mb-12">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {(phoneType === 'apple' ? applePhones : androidPhones).map((phone, index) => (
+                <div key={index} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                  <Smartphone className="w-5 h-5 text-blue-500" />
+                  <span className="text-gray-800">{phone}</span>
                 </div>
-                <p className="text-gray-700 mb-4 italic">"{testimonial.text}"</p>
-                <p className="font-semibold">
-                  {testimonial.name}, {testimonial.city}
-                </p>
-              </Card>
+              ))}
+            </div>
+          </div>
+
+          {/* Bouton Je créé */}
+          <div className="text-center">
+            <Button asChild size="lg" className="bg-green-600 hover:bg-green-700 text-white px-8 py-4 text-xl rounded-full">
+              <Link href="/commander">
+                Je créé
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Section FAQ */}
+      <section className="py-20 px-4 bg-gray-50">
+        <div className="container mx-auto max-w-4xl">
+          <h3 className="text-4xl font-bold text-center text-gray-900 mb-4">
+            Quick Answers
+          </h3>
+          <p className="text-xl text-center text-gray-600 mb-12">
+            Les réponses à vos questions les plus fréquentes
+          </p>
+          
+          <div className="space-y-4">
+            {faqItems.map((item, index) => (
+              <div key={index} className="bg-white rounded-2xl shadow-md overflow-hidden">
+                <button
+                  onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                  className="w-full px-6 py-4 text-left flex justify-between items-center hover:bg-gray-50 transition-colors"
+                >
+                  <span className="text-lg font-semibold text-gray-900">{item.question}</span>
+                  {openFaq === index ? (
+                    <Minus className="w-5 h-5 text-gray-600" />
+                  ) : (
+                    <Plus className="w-5 h-5 text-gray-600" />
+                  )}
+                </button>
+                {openFaq === index && (
+                  <div className="px-6 pb-4">
+                    <p className="text-gray-600">{item.answer}</p>
+                  </div>
+                )}
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Cas d'Usage */}
-      <section className="py-16 px-4">
-        <div className="container mx-auto max-w-6xl">
-          <h3 className="text-3xl font-bold text-center mb-12">
-            Ils ont commandé des photos magiques pour :
-          </h3>
-          <div className="overflow-x-auto pb-4">
-            <div className="flex gap-6 w-max">
-              {[
-                { title: "Mariage", icon: "💒", color: "bg-pink-100" },
-                { title: "Anniversaire", icon: "🎂", color: "bg-yellow-100" },
-                { title: "Voyage", icon: "✈️", color: "bg-blue-100" },
-                { title: "Famille", icon: "👨‍👩‍👧‍👦", color: "bg-green-100" },
-                { title: "Naissance", icon: "👶", color: "bg-purple-100" },
-                { title: "Saint-Valentin", icon: "❤️", color: "bg-red-100" },
-              ].map((useCase, index) => (
-                <Card
-                  key={index}
-                  className={`p-6 ${useCase.color} border-none min-w-[200px]`}
-                >
-                  <div className="text-center space-y-4">
-                    <div className="text-5xl">{useCase.icon}</div>
-                    <h4 className="font-semibold text-lg">{useCase.title}</h4>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="bg-white py-12 mt-16">
-        <div className="container mx-auto px-4">
-          <div className="text-center space-y-4">
-            <h2 className="text-2xl font-bold">REVIVE</h2>
-            <p className="text-gray-600">
-              Transformez vos photos en œuvres d'art magiques
-            </p>
-            <div className="flex justify-center gap-8 mt-6">
-              <Link href="/" className="text-gray-700 hover:text-orange">
-                Accueil
-              </Link>
-              <Link href="/commander" className="text-gray-700 hover:text-orange">
-                Commander
-              </Link>
-            </div>
-          </div>
+      {/* Footer simple */}
+      <footer className="bg-white py-12 border-t">
+        <div className="container mx-auto px-4 text-center">
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">REVELO</h2>
+          <p className="text-gray-600">Photos magiques qui prennent vie</p>
         </div>
       </footer>
     </div>
