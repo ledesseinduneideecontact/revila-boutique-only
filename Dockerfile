@@ -13,6 +13,13 @@ RUN npm ci
 # Copy source code
 COPY . .
 
+# Set build environment variables (dummy values for build)
+ENV NEXT_PUBLIC_SUPABASE_URL=https://dummy.supabase.co
+ENV NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy-key
+ENV SUPABASE_SERVICE_ROLE_KEY=dummy-service-key
+ENV STRIPE_SECRET_KEY=dummy-stripe-key
+ENV STRIPE_WEBHOOK_SECRET=dummy-webhook-secret
+
 # Build the application
 RUN npm run build
 
@@ -50,4 +57,4 @@ EXPOSE 3000
 USER nextjs
 
 # Start the application
-CMD ["npm", "start"] 
+CMD ["npm", "start"]
