@@ -10,18 +10,18 @@
       "page": "/",
       "matchers": [
         {
-          "regexp": "^/.*$",
-          "originalSource": "/:path*"
+          "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/admin(?:\\/((?:[^\\/#\\?]+?)(?:\\/(?:[^\\/#\\?]+?))*))?(\\.json)?[\\/#\\?]?$",
+          "originalSource": "/admin/:path*"
         }
       ],
       "wasm": [],
       "assets": [],
       "env": {
-        "__NEXT_BUILD_ID": "development",
+        "__NEXT_BUILD_ID": "UtEkT_GuTaTGKoR5fQE5-",
         "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "X7l96qcSynXF2T03AgRDPHgxnMa7LkUfLTtVxOO9Nbc=",
-        "__NEXT_PREVIEW_MODE_ID": "5ff8536dfbfd6b4edd12c18bbb38c8d9",
-        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "5dfa35cf0fd2bf39de647ee09e8e15f9d1ec5579cbbfade6cacb5e40208fd3bb",
-        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "c051be830f763448990b0f475174ccdf33ff7ada5265cbe2f56d4a0cd6e21ab1"
+        "__NEXT_PREVIEW_MODE_ID": "13fd2b5f8c6e539dae88d70114600c89",
+        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "465125e34c0b0faef283ff6b2653169c8f45b04e4423e204d8d7d37779074aa3",
+        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "29211616699582da574f78cb227a25ece3e7e645843f255d6a6ccd4240ccfa96"
       }
     }
   },
