@@ -65,8 +65,8 @@ export interface Photo extends OrderItem {}
 
 export interface CartItem {
   id: string
-  photoFile: File | null
-  videoFile: File | null
+  photoFile?: File
+  videoFile?: File
   photoPreview: string
   videoPreview: string
   message: string

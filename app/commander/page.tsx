@@ -10,18 +10,7 @@ import CartItemBlock from './CartItemBlock'
 
 export default function Commander() {
   const router = useRouter()
-  const [cartItems, setCartItems] = useState<CartItem[]>([
-    {
-      id: '1',
-      photoFile: null,
-      videoFile: null,
-      photoPreview: '',
-      videoPreview: '',
-      message: '',
-      signature: '',
-      showMessage: false,
-    }
-  ])
+  const [cartItems, setCartItems] = useState<CartItem[]>([])
   const [customerInfo, setCustomerInfo] = useState({
     firstName: '',
     lastName: '',
@@ -50,6 +39,16 @@ export default function Commander() {
       } catch (e) {
         console.warn('Impossible de restaurer la configuration:', e)
       }
+    } else {
+      // Initialiser avec un premier item vide
+      setCartItems([{
+        id: '1',
+        photoPreview: '',
+        videoPreview: '',
+        message: '',
+        signature: '',
+        showMessage: false,
+      }])
     }
   }, [])
 
@@ -67,8 +66,6 @@ export default function Commander() {
 
     const newItem: CartItem = {
       id: Date.now().toString(),
-      photoFile: null,
-      videoFile: null,
       photoPreview: '',
       videoPreview: '',
       message: '',
@@ -190,8 +187,12 @@ export default function Commander() {
       formData.append('promoDiscount', promoDiscount.toString())
       
       cartItems.forEach((item, index) => {
-        formData.append(`items[${index}][photo]`, item.photoFile)
-        formData.append(`items[${index}][video]`, item.videoFile)
+        if (item.photoFile) {
+          formData.append(`items[${index}][photo]`, item.photoFile)
+        }
+        if (item.videoFile) {
+          formData.append(`items[${index}][video]`, item.videoFile)
+        }
         formData.append(`items[${index}][message]`, item.message || '')
         formData.append(`items[${index}][signature]`, item.signature || '')
       })
@@ -225,7 +226,8 @@ export default function Commander() {
 
     } catch (error) {
       console.error('❌ Erreur création commande:', error)
-      alert(`Erreur lors de la création de la commande:\n${error.message}`)
+      const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue'
+      alert(`Erreur lors de la création de la commande:\n${errorMessage}`)
     } finally {
       setIsProcessing(false)
     }
