@@ -127,9 +127,21 @@ export default function Commander() {
     const photoCount = cartItems.length
     if (photoCount === 0) return 0
 
-    const photoPrice = PRICING.photos[photoCount as keyof typeof PRICING.photos] || 8.50
-    const subtotal = (photoPrice * photoCount) + PRICING.shipping
+    let subtotal = 0
     
+    if (photoCount === 1) {
+      subtotal = PRICING.photos[1] // 9.50€
+    } else if (photoCount === 2) {
+      subtotal = PRICING.photos[1] + PRICING.photos[2] // 9.50€ + 7.50€ = 17€
+    } else if (photoCount === 5) {
+      subtotal = PRICING.photos[1] + PRICING.photos[2] + (PRICING.photos[3] * 2) + PRICING.photos[5] // 9.50€ + 7.50€ + (8.50€ * 2) + 7.50€ = 41.50€
+    } else {
+      // Pour 3-4 photos, utiliser le prix par photo
+      const photoPrice = PRICING.photos[photoCount as keyof typeof PRICING.photos] || 8.50
+      subtotal = photoPrice * photoCount
+    }
+    
+    subtotal += PRICING.shipping
     const total = subtotal - promoDiscount
     return Math.max(0, total)
   }
@@ -273,11 +285,11 @@ export default function Commander() {
                     Ajouter une photo magique ({cartItems.length}/5)
                   </button>
                   
-                  {/* Sticker de prix - seulement pour la 2ème photo */}
-                  {cartItems.length === 1 && (
+                  {/* Sticker de prix - seulement quand la première photo et vidéo sont uploadées */}
+                  {cartItems.length === 1 && cartItems[0]?.photoFile && cartItems[0]?.videoFile && (
                     <div className="absolute -bottom-2 -right-2 bg-gradient-to-r from-red-500 to-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg transform rotate-3 animate-pulse">
                       <span className="line-through text-red-200 mr-1">9,5€</span>
-                      <span className="text-white">8,5€</span>
+                      <span className="text-white">7,5€</span>
                     </div>
                   )}
                 </div>
@@ -385,7 +397,12 @@ export default function Commander() {
                   <span className="font-medium text-text-primary">{cartItems.length} photo(s) magique(s)</span>
                   <span className="font-semibold text-text-primary">
                     {cartItems.length > 0 ? 
-                      `${(PRICING.photos[cartItems.length as keyof typeof PRICING.photos] || 8.50) * cartItems.length}€` 
+                      `${(() => {
+                        if (cartItems.length === 1) return PRICING.photos[1];
+                        if (cartItems.length === 2) return PRICING.photos[1] + PRICING.photos[2];
+                        if (cartItems.length === 5) return PRICING.photos[1] + PRICING.photos[2] + (PRICING.photos[3] * 2) + PRICING.photos[5];
+                        return (PRICING.photos[cartItems.length as keyof typeof PRICING.photos] || 8.50) * cartItems.length;
+                      })()}€` 
                       : '0€'
                     }
                   </span>

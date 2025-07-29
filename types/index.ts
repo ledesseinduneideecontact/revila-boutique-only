@@ -77,10 +77,10 @@ export interface CartItem {
 export const PRICING = {
   photos: {
     1: 9.50,
-    2: 9.50, 
+    2: 7.50, 
     3: 8.50,
     4: 8.50,
-    5: 8.50
+    5: 7.50
   },
   shipping: 2.99
 }
