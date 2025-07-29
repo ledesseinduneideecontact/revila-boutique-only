@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Upload, X, Plus, Check, Lock, Star, Image, Video, MessageSquare, Copy } from 'lucide-react'
+import { Upload, X, Plus, Check, Lock, Star, Image, Video, MessageSquare, Copy, Tag } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { CartItem, PRICING } from '@/types'
@@ -120,7 +120,7 @@ export default function Commander() {
     updateCartItem(id, { videoFile: file, videoPreview: url })
   }
 
-  const calculateTotal = () => {
+  const calculateSubtotal = () => {
     const photoCount = cartItems.length
     if (photoCount === 0) return 0
 
@@ -138,9 +138,36 @@ export default function Commander() {
       subtotal = photoPrice * photoCount
     }
     
-    subtotal += PRICING.shipping
-    const total = subtotal - promoDiscount
+    return subtotal
+  }
+
+  const calculateTotal = () => {
+    const subtotal = calculateSubtotal()
+    const totalWithShipping = subtotal + PRICING.shipping
+    const total = totalWithShipping - promoDiscount
     return Math.max(0, total)
+  }
+
+  const applyPromoCode = () => {
+    const code = promoCode.trim().toUpperCase()
+    
+    if (code === 'NOEL') {
+      const subtotal = calculateSubtotal()
+      const discount = subtotal * 0.15 // 15% de réduction sur le sous-total
+      setPromoDiscount(discount)
+      setPromoApplied(true)
+      alert('🎄 Code promo NOEL appliqué ! 15% de réduction sur votre commande.')
+    } else {
+      setPromoDiscount(0)
+      setPromoApplied(false)
+      alert('❌ Code promo invalide. Essayez NOEL pour 15% de réduction.')
+    }
+  }
+
+  const removePromoCode = () => {
+    setPromoCode('')
+    setPromoDiscount(0)
+    setPromoApplied(false)
   }
 
   const validateForm = () => {
@@ -420,6 +447,53 @@ export default function Commander() {
             </CardContent>
           </Card>
 
+          {/* Section Code Promo */}
+          <Card className="border border-border-light shadow-light bg-gradient-to-br from-purple-50 to-pink-100 rounded-3xl overflow-hidden">
+            <CardHeader className="bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] text-white py-6 shadow-lg">
+              <CardTitle className="text-xl font-bold flex items-center gap-3">
+                <Tag className="w-5 h-5" />
+                Code promo
+              </CardTitle>
+              <p className="text-white/80 mt-1">Utilisez NOEL pour 15% de réduction</p>
+            </CardHeader>
+            <CardContent className="p-6 bg-white/50 backdrop-blur-sm">
+              <div className="flex gap-3">
+                <input
+                  type="text"
+                  placeholder="Entrez votre code promo"
+                  value={promoCode}
+                  onChange={(e) => setPromoCode(e.target.value)}
+                  className="flex-1 px-4 py-3 border-2 border-border-light rounded-xl focus:border-accent-primary focus:outline-none transition-all duration-300"
+                  disabled={promoApplied}
+                />
+                {!promoApplied ? (
+                  <Button
+                    type="button"
+                    onClick={applyPromoCode}
+                    className="px-6 py-3 bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] text-white rounded-xl hover:from-[#7C3AED] hover:to-[#DB2777] transition-all duration-300"
+                  >
+                    Appliquer
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    onClick={removePromoCode}
+                    className="px-6 py-3 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-all duration-300"
+                  >
+                    Retirer
+                  </Button>
+                )}
+              </div>
+              {promoApplied && (
+                <div className="mt-3 p-3 bg-green-100 border border-green-300 rounded-lg">
+                  <p className="text-green-800 font-medium">
+                    🎄 Code promo NOEL appliqué ! Réduction de {promoDiscount.toFixed(2)}€
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           {/* Section Récapitulatif */}
           <Card className="border border-border-light shadow-light bg-gradient-to-br from-orange-50 to-amber-100 rounded-3xl overflow-hidden">
             <CardHeader className="bg-gradient-to-r from-[#F64A00] to-[#FF6B35] text-white py-8 shadow-lg">
@@ -450,6 +524,17 @@ export default function Commander() {
                     {cartItems.length > 0 ? `${PRICING.shipping}€` : '0€'}
                   </span>
                 </div>
+                
+                {promoApplied && (
+                  <div className="flex justify-between items-center py-3 border-b border-green-300 bg-green-50 rounded-lg px-3">
+                    <span className="font-medium text-green-700 flex items-center gap-2">
+                      🎄 Réduction NOEL (15%)
+                    </span>
+                    <span className="font-semibold text-green-700">
+                      -{promoDiscount.toFixed(2)}€
+                    </span>
+                  </div>
+                )}
 
                 <div className="bg-section-recap rounded-2xl p-6 text-text-white">
                   <div className="flex justify-between items-center">

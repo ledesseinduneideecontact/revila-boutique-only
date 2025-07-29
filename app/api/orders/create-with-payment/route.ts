@@ -2,6 +2,21 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { stripe } from '@/lib/stripe'
 
+// Fonction de validation du code promo
+function validatePromoCode(code: string | null): { isValid: boolean; discount: number; message: string } {
+  if (!code) {
+    return { isValid: false, discount: 0, message: 'Aucun code promo fourni' }
+  }
+  
+  const upperCode = code.trim().toUpperCase()
+  
+  if (upperCode === 'NOEL') {
+    return { isValid: true, discount: 0.15, message: 'Code promo NOEL valide - 15% de réduction' }
+  }
+  
+  return { isValid: false, discount: 0, message: 'Code promo invalide' }
+}
+
 export async function POST(request: NextRequest) {
   console.log('🚀 Starting order creation with payment...')
   console.log('📋 Request headers:', Object.fromEntries(request.headers.entries()))
@@ -65,6 +80,17 @@ export async function POST(request: NextRequest) {
     const customerInfo = JSON.parse(customerInfoStr)
     const total = parseFloat(totalStr)
     const promoDiscount = promoDiscountStr ? parseFloat(promoDiscountStr) : 0
+
+    // Validation du code promo côté serveur
+    const promoValidation = validatePromoCode(promoCode)
+    console.log('🎄 Promo code validation:', promoValidation)
+    
+    if (promoCode && !promoValidation.isValid) {
+      return NextResponse.json(
+        { error: 'Code promo invalide', details: promoValidation.message },
+        { status: 400 }
+      )
+    }
 
     if (total <= 0) {
       throw new Error('Le montant doit être supérieur à 0€ pour un paiement')
@@ -257,22 +283,73 @@ export async function POST(request: NextRequest) {
       itemIndex++
     }
 
-    // Créer le PaymentIntent Stripe
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount: Math.round(total * 100), // Montant en centimes
-      currency: 'eur',
-      metadata: {
+    // Créer le PaymentIntent Stripe avec gestion d'erreur améliorée
+    let paymentIntent
+    try {
+      console.log('💳 Creating Stripe PaymentIntent for amount:', total)
+      
+      paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(total * 100), // Montant en centimes
+        currency: 'eur',
+        metadata: {
+          orderId: order.id,
+          orderNumber: order.order_number,
+          itemCount: cartItems.length.toString(),
+          customerEmail: customerInfo.email,
+          timestamp: new Date().toISOString()
+        },
+        receipt_email: customerInfo.email,
+        description: `Commande ${order.order_number} - ${cartItems.length} item(s)`,
+      })
+
+      console.log('✅ PaymentIntent created:', paymentIntent.id)
+
+    } catch (stripeError: any) {
+      console.error('❌ Stripe PaymentIntent creation failed:', stripeError)
+      
+      // Supprimer la commande si le payment intent échoue
+      await supabaseAdmin
+        .from('orders')
+        .delete()
+        .eq('id', order.id)
+      
+      return NextResponse.json({
+        error: 'Erreur de création du paiement',
+        details: stripeError.message,
+        stripe_error_type: stripeError.type,
         orderId: order.id,
-        orderNumber: order.order_number,
-        itemCount: cartItems.length.toString(),
-      },
-    })
+        orderNumber: order.order_number
+      }, { status: 500 })
+    }
 
     // Mettre à jour la commande avec l'ID du PaymentIntent
-    await supabaseAdmin
-      .from('orders')
-      .update({ payment_intent_id: paymentIntent.id })
-      .eq('id', order.id)
+    try {
+      await supabaseAdmin
+        .from('orders')
+        .update({ 
+          payment_intent_id: paymentIntent.id,
+          payment_status: 'pending'
+        })
+        .eq('id', order.id)
+
+      console.log('✅ Order updated with PaymentIntent ID')
+
+    } catch (updateError) {
+      console.error('❌ Failed to update order with PaymentIntent ID:', updateError)
+      
+      // Annuler le payment intent si la mise à jour échoue
+      try {
+        await stripe.paymentIntents.cancel(paymentIntent.id)
+        console.log('✅ PaymentIntent cancelled due to order update failure')
+      } catch (cancelError) {
+        console.error('❌ Failed to cancel PaymentIntent:', cancelError)
+      }
+      
+      return NextResponse.json({
+        error: 'Erreur de mise à jour de la commande',
+        details: updateError instanceof Error ? updateError.message : 'Unknown error'
+      }, { status: 500 })
+    }
 
     console.log('🎉 Order created successfully:', {
       orderId: order.id,
