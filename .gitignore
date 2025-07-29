@@ -3,4 +3,6 @@ node_modules/
 *.log 
 .DS_Store 
 build/ 
-dist/ 
+dist/
+.next/
+nul 
