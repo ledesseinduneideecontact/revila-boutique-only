@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { Plus, X, Copy, Image, Video, Upload, Crop } from 'lucide-react'
+import { Plus, X, Copy, Image, Video, Upload, Crop, ChevronDown, ChevronUp, MessageSquare } from 'lucide-react'
 import { CartItem } from '@/types'
 import PhotoCropper from '@/components/PhotoCropper'
 
@@ -236,6 +236,68 @@ export default function CartItemBlock({
               </div>
             )}
           </div>
+        </div>
+
+        {/* Section Message personnalisé */}
+        <div className="border-t border-gray-200 pt-4">
+          <button
+            type="button"
+            onClick={() => onUpdate(item.id, { showMessage: !item.showMessage })}
+            className="flex items-center justify-between w-full p-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"
+          >
+            <div className="flex items-center gap-2">
+              <MessageSquare className="w-5 h-5 text-gray-600" />
+              <span className="font-medium text-gray-700">+ Message personnalisé</span>
+            </div>
+            {item.showMessage ? (
+              <ChevronUp className="w-5 h-5 text-gray-600" />
+            ) : (
+              <ChevronDown className="w-5 h-5 text-gray-600" />
+            )}
+          </button>
+
+          {item.showMessage && (
+            <div className="mt-4 space-y-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Message personnalisé
+                </label>
+                <textarea
+                  value={item.message}
+                  onChange={(e) => onUpdate(item.id, { message: e.target.value })}
+                  placeholder="Écrivez votre message personnalisé ici..."
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                  rows={3}
+                  maxLength={500}
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  {item.message.length}/500 caractères
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Signature
+                </label>
+                <input
+                  type="text"
+                  value={item.signature}
+                  onChange={(e) => onUpdate(item.id, { signature: e.target.value })}
+                  placeholder="Votre signature..."
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  maxLength={100}
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  {item.signature.length}/100 caractères
+                </p>
+              </div>
+
+              <div className="text-xs text-gray-600 bg-white p-3 rounded border">
+                <strong>💡 Astuce :</strong> Ces informations seront imprimées au dos de votre photo magique. 
+                Utilisez des caractères simples pour une meilleure lisibilité.
+              </div>
+            </div>
+          )}
         </div>
 
       </div>
