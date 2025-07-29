@@ -238,7 +238,7 @@ export default function Commander() {
           
           {/* Section Photos */}
           <Card className="border border-border-light shadow-light bg-gradient-to-br from-blue-50 to-purple-100 rounded-3xl overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-blue-500 via-purple-500 to-indigo-600 text-white py-8 shadow-lg">
+            <CardHeader className="bg-gradient-to-r from-[#4F3CF6] to-[#2E7DFF] text-white py-8 shadow-lg">
               <CardTitle className="text-2xl font-bold flex items-center gap-3">
                 <Star className="w-6 h-6" />
                 Vos photos magiques
@@ -288,7 +288,7 @@ export default function Commander() {
 
           {/* Section Informations */}
           <Card className="border border-border-light shadow-light bg-gradient-to-br from-green-50 to-emerald-100 rounded-3xl overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-green-500 via-emerald-500 to-green-600 text-white py-8 shadow-lg">
+            <CardHeader className="bg-gradient-to-r from-[#009788] to-[#00BD7D] text-white py-8 shadow-lg">
               <CardTitle className="text-2xl font-bold flex items-center gap-3">
                 <MessageSquare className="w-6 h-6" />
                 Vos informations
@@ -373,7 +373,7 @@ export default function Commander() {
 
           {/* Section Récapitulatif */}
           <Card className="border border-border-light shadow-light bg-gradient-to-br from-orange-50 to-amber-100 rounded-3xl overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 text-white py-8 shadow-lg">
+            <CardHeader className="bg-gradient-to-r from-[#F64A00] to-[#FF6B35] text-white py-8 shadow-lg">
               <CardTitle className="text-2xl font-bold flex items-center gap-3">
                 <Check className="w-6 h-6" />
                 Récapitulatif de votre commande
@@ -417,7 +417,7 @@ export default function Commander() {
               type="submit" 
               size="lg" 
               disabled={isProcessing}
-              className="w-full max-w-md py-6 text-lg font-bold bg-orange-500 hover:bg-orange-600 text-white rounded-2xl shadow-light hover:shadow-xl transform hover:scale-105 transition-all duration-300"
+              className="w-full max-w-md py-6 text-lg font-bold bg-green-500 hover:bg-green-600 text-white rounded-2xl shadow-light hover:shadow-xl transform hover:scale-105 transition-all duration-300"
             >
               {isProcessing ? (
                 <div className="flex items-center gap-3">
