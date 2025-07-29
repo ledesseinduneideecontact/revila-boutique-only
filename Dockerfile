@@ -13,12 +13,22 @@ RUN npm ci
 # Copy source code
 COPY . .
 
-# Set build environment variables (dummy values for build)
-ENV NEXT_PUBLIC_SUPABASE_URL=https://dummy.supabase.co
-ENV NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy-key
-ENV SUPABASE_SERVICE_ROLE_KEY=dummy-service-key
-ENV STRIPE_SECRET_KEY=dummy-stripe-key
-ENV STRIPE_WEBHOOK_SECRET=dummy-webhook-secret
+# Build arguments for environment variables
+ARG NEXT_PUBLIC_SUPABASE_URL
+ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
+ARG SUPABASE_SERVICE_ROLE_KEY
+ARG STRIPE_SECRET_KEY
+ARG STRIPE_WEBHOOK_SECRET
+ARG NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+
+# Set environment variables for build
+ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL
+ENV NEXT_PUBLIC_SUPABASE_ANON_KEY=$NEXT_PUBLIC_SUPABASE_ANON_KEY
+ENV SUPABASE_SERVICE_ROLE_KEY=$SUPABASE_SERVICE_ROLE_KEY
+ENV STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY
+ENV STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET
+ENV NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+ENV NODE_ENV=production
 
 # Build the application
 RUN npm run build
@@ -40,22 +50,22 @@ COPY package*.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 # Copy built application from builder stage
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
 # Copy next.config.js if it exists
 COPY --from=builder /app/next.config.js ./
 
-# Set environment variables
+# Set environment variables (seront remplacées au runtime)
 ENV NODE_ENV=production
-ENV PORT=3002
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
 
 # Expose port
-EXPOSE 3002
+EXPOSE 3000
 
 # Switch to non-root user
 USER nextjs
 
 # Start the application
-CMD ["node", ".next/standalone/server.js"]
+CMD ["npm", "start"]

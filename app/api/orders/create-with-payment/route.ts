@@ -4,8 +4,42 @@ import { stripe } from '@/lib/stripe'
 
 export async function POST(request: NextRequest) {
   console.log('🚀 Starting order creation with payment...')
+  console.log('📋 Request headers:', Object.fromEntries(request.headers.entries()))
+  
   try {
+    // Vérifier que les variables d'environnement sont présentes
+    const missingVars = []
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL) missingVars.push('NEXT_PUBLIC_SUPABASE_URL')
+    if (!process.env.SUPABASE_SERVICE_ROLE_KEY) missingVars.push('SUPABASE_SERVICE_ROLE_KEY')
+    if (!process.env.STRIPE_SECRET_KEY) missingVars.push('STRIPE_SECRET_KEY')
+    
+    if (missingVars.length > 0) {
+      console.error('❌ Missing environment variables:', missingVars)
+      return NextResponse.json(
+        { 
+          error: 'Configuration manquante', 
+          details: `Variables d'environnement manquantes: ${missingVars.join(', ')}`,
+          missingVars,
+          help: 'Configurez ces variables dans Vercel > Settings > Environment Variables'
+        },
+        { status: 500 }
+      )
+    }
+
+    // Vérifier que les variables ne sont pas des valeurs factices
+    if (process.env.NEXT_PUBLIC_SUPABASE_URL === 'https://dummy.supabase.co') {
+      console.error('❌ Using dummy Supabase URL')
+      return NextResponse.json(
+        { 
+          error: 'Configuration invalide', 
+          details: 'URL Supabase factice détectée. Configurez les vraies variables d\'environnement.'
+        },
+        { status: 500 }
+      )
+    }
+
     const formData = await request.formData()
+    console.log('📦 FormData received, keys:', Array.from(formData.keys()))
     
     // Récupérer les données du formulaire
     const customerInfoStr = formData.get('customerInfo') as string
@@ -13,8 +47,19 @@ export async function POST(request: NextRequest) {
     const promoCode = formData.get('promoCode') as string | null
     const promoDiscountStr = formData.get('promoDiscount') as string
     
+    console.log('📊 Form data parsed:', {
+      hasCustomerInfo: !!customerInfoStr,
+      total: totalStr,
+      hasPromoCode: !!promoCode,
+      promoDiscount: promoDiscountStr
+    })
+    
     if (!customerInfoStr || !totalStr) {
-      throw new Error('Données manquantes')
+      console.error('❌ Missing required data:', { customerInfoStr: !!customerInfoStr, totalStr: !!totalStr })
+      return NextResponse.json(
+        { error: 'Données manquantes', details: 'customerInfo ou total manquant' },
+        { status: 400 }
+      )
     }
     
     const customerInfo = JSON.parse(customerInfoStr)

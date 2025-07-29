@@ -3,7 +3,10 @@
  * Gère les timeouts, retry et logging unifié
  */
 export async function triggerN8NWebhook(orderId: string, orderNumber?: string): Promise<boolean> {
-  const webhookUrl = process.env.N8N_WEBHOOK_NEW_ORDER_PROD || process.env.N8N_WEBHOOK_NEW_ORDER_TEST
+  // En développement, utiliser le webhook de test
+  const webhookUrl = process.env.NODE_ENV === 'development' 
+    ? process.env.N8N_WEBHOOK_NEW_ORDER_TEST 
+    : process.env.N8N_WEBHOOK_NEW_ORDER_PROD || process.env.N8N_WEBHOOK_NEW_ORDER_TEST
   
   if (!webhookUrl) {
     console.error('❌ URL webhook N8N manquante dans les variables d\'environnement')
@@ -71,12 +74,12 @@ export async function triggerN8NWebhook(orderId: string, orderNumber?: string): 
     const startTime = performance.now()
 
     try {
-      // Création du controller pour timeout de 30 secondes
+      // Création du controller pour timeout de 60 secondes
       const controller = new AbortController()
       const timeoutId = setTimeout(() => {
-        console.error(`❌ TIMEOUT N8N après 30s pour commande ${orderId}`)
+        console.error(`❌ TIMEOUT N8N après 60s pour commande ${orderId}`)
         controller.abort()
-      }, 30000)
+      }, 60000)
 
       console.log(`📡 Envoi fetch vers: ${webhookUrl}`)
       

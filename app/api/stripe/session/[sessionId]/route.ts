@@ -3,10 +3,10 @@ import { stripe } from '@/lib/stripe'
 
 export async function GET(
   request: NextRequest,
-  context: { params: Promise<{ sessionId: string }> }
+  { params }: { params: Promise<{ sessionId: string }> }
 ) {
   try {
-    const { sessionId } = await context.params
+    const { sessionId } = await params
 
     if (!sessionId) {
       return NextResponse.json(

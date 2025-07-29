@@ -207,11 +207,46 @@ export default function Commander() {
       })
 
       if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.details || 'Erreur lors de la création de la commande')
+        // Vérifier si la réponse contient du contenu avant de parser le JSON
+        const errorText = await response.text()
+        console.error('❌ API Error Response:', {
+          status: response.status,
+          statusText: response.statusText,
+          url: response.url,
+          content: errorText.substring(0, 500) // Limiter la taille pour l'affichage
+        })
+        
+        let errorData
+        try {
+          errorData = errorText ? JSON.parse(errorText) : {}
+        } catch (e) {
+          // Si ce n'est pas du JSON, c'est probablement une page HTML d'erreur
+          if (errorText.includes('<!DOCTYPE') || errorText.includes('<html')) {
+            errorData = { 
+              error: 'Erreur serveur', 
+              details: 'Le serveur a retourné une page d\'erreur HTML au lieu d\'une réponse JSON. Vérifiez les variables d\'environnement et les logs du serveur.' 
+            }
+          } else {
+            errorData = { error: 'Erreur serveur', details: errorText || 'Réponse vide' }
+          }
+        }
+        throw new Error(errorData.details || errorData.error || 'Erreur lors de la création de la commande')
       }
 
-      const { clientSecret, orderId, orderNumber, filesUploaded } = await response.json()
+      // Vérifier si la réponse contient du contenu avant de parser le JSON
+      const responseText = await response.text()
+      if (!responseText) {
+        throw new Error('Réponse vide du serveur')
+      }
+
+      let responseData
+      try {
+        responseData = JSON.parse(responseText)
+      } catch (e) {
+        throw new Error('Réponse invalide du serveur')
+      }
+
+      const { clientSecret, orderId, orderNumber, filesUploaded } = responseData
 
       sessionStorage.setItem('paymentData', JSON.stringify({
         clientSecret,

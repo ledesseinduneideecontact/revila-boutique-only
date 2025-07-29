@@ -3,10 +3,10 @@ import { supabaseAdmin } from '@/lib/supabase'
 
 export async function GET(
   request: NextRequest,
-  context: { params: Promise<{ paymentIntentId: string }> }
+  { params }: { params: Promise<{ paymentIntentId: string }> }
 ) {
   try {
-    const { paymentIntentId } = await context.params
+    const { paymentIntentId } = await params
 
     if (!paymentIntentId) {
       return NextResponse.json(
