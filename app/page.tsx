@@ -49,7 +49,6 @@ export default function Home() {
             <h1 className="text-5xl font-black text-accent-primary tracking-tight">
               REVELO
             </h1>
-            <p className="text-text-secondary mt-3 font-semibold text-lg">Photos magiques qui prennent vie</p>
           </div>
         </div>
       </header>
@@ -63,7 +62,7 @@ export default function Home() {
           
           <div className="mb-12">
             <img
-              src="/frontend-pictures/Aesthetic Download Our App With Phone Mockup Instagram Post.png"
+              src="/Aesthetic Download Our App With Phone Mockup Instagram Post.png"
               alt="Mockup de l'application avec téléphone"
               className="mx-auto max-w-full h-auto rounded-2xl shadow-2xl"
             />
@@ -121,7 +120,7 @@ export default function Home() {
             </div>
             <div className="order-1 md:order-2">
               <img
-                src="/frontend-pictures/Etape 1 - Image.png"
+                src="/Etape 1 - Image.png"
                 alt="Interface d'ajout de photos et vidéos"
                 className="w-full rounded-2xl shadow-lg"
               />
@@ -132,7 +131,7 @@ export default function Home() {
           <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
             <div>
               <img
-                src="/frontend-pictures/20250728-155409111-3.jpg"
+                src="/20250728-155409111-3.jpg"
                 alt="Photos reçues chez soi"
                 className="w-full rounded-2xl shadow-lg"
               />
@@ -159,7 +158,7 @@ export default function Home() {
             </div>
             <div className="order-1 md:order-2">
               <img
-                src="/frontend-pictures/20250728-155416484-3.jpg"
+                src="/20250728-155416484-3.jpg"
                 alt="Téléphone posé sur une photo"
                 className="w-full rounded-2xl shadow-lg"
               />
@@ -170,7 +169,7 @@ export default function Home() {
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
               <img
-                src="/frontend-pictures/20250728-161022410-3.jpg"
+                src="/20250728-161022410-3.jpg"
                 alt="Moment magique qui revit"
                 className="w-full rounded-2xl shadow-lg"
               />
@@ -188,41 +187,118 @@ export default function Home() {
       </section>
 
       {/* Section Cadeau parfait */}
-      <section className="py-20 px-4 bg-gradient-to-r from-orange-50 to-yellow-50">
-        <div className="container mx-auto max-w-4xl text-center">
-          <div className="flex items-center justify-center gap-3 mb-8">
-            <Gift className="w-8 h-8 text-orange-500" />
-            <h3 className="text-4xl font-bold text-gray-900">
-              Le cadeau parfait pour toutes les occasions
-            </h3>
-            <Users className="w-8 h-8 text-blue-500" />
-          </div>
-          
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-8 mt-12">
-            <div className="text-center p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow">
-              <PartyPopper className="w-12 h-12 text-purple-500 mx-auto mb-3" />
-              <span className="text-lg font-semibold">Soirées</span>
+      <section className="relative bg-gradient-to-r from-orange-50 to-yellow-50">
+        {/* Bande jaune inclinée */}
+        <div className="absolute top-0 left-0 w-full h-20 bg-gradient-to-r from-yellow-400 to-orange-400 transform -skew-y-2 origin-top-left"></div>
+        
+        <div className="relative py-20 px-4">
+          <div className="container mx-auto max-w-6xl">
+            {/* Section principale avec cadeau et personnages */}
+            <div className="grid md:grid-cols-2 gap-12 items-center mb-16">
+              {/* Côté gauche - Cadeau et texte */}
+              <div className="text-center md:text-left">
+                <div className="flex items-center justify-center md:justify-start gap-4 mb-6">
+                  <Gift className="w-16 h-16 text-orange-500" />
+                </div>
+                <h3 className="text-4xl md:text-5xl font-bold text-gray-900 leading-tight">
+                  Le cadeau parfait<br />
+                  pour toutes les<br />
+                  occasions
+                </h3>
+              </div>
+              
+              {/* Côté droit - Personnages */}
+              <div className="flex justify-center md:justify-end">
+                <div className="relative">
+                  {/* Disposition des avatars plus dense et plus grande comme dans l'image */}
+                  <div className="relative w-96 h-80">
+                    {/* Rangée du haut */}
+                    <div className="absolute top-0 left-8 w-20 h-20 bg-pink-200 rounded-full flex items-center justify-center shadow-lg">
+                      <span className="text-3xl">👩🏻</span>
+                    </div>
+                    <div className="absolute top-0 right-8 w-20 h-20 bg-purple-200 rounded-full flex items-center justify-center shadow-lg">
+                      <span className="text-3xl">👨🏽‍🦳</span>
+                    </div>
+                    
+                    {/* Rangée du milieu */}
+                    <div className="absolute top-20 left-0 w-18 h-18 bg-green-200 rounded-full flex items-center justify-center shadow-lg">
+                      <span className="text-2xl">👩🏽</span>
+                    </div>
+                    <div className="absolute top-16 left-1/2 transform -translate-x-1/2 w-22 h-22 bg-gray-100 rounded-full flex items-center justify-center shadow-lg">
+                      <span className="text-3xl">👨🏻‍🦲</span>
+                    </div>
+                    <div className="absolute top-20 right-0 w-18 h-18 bg-cyan-200 rounded-full flex items-center justify-center shadow-lg">
+                      <span className="text-2xl">👨🏻</span>
+                    </div>
+                    
+                    {/* Rangée du bas */}
+                    <div className="absolute bottom-16 left-12 w-18 h-18 bg-yellow-200 rounded-full flex items-center justify-center shadow-lg">
+                      <span className="text-2xl">👨🏽</span>
+                    </div>
+                    <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-20 h-20 bg-blue-200 rounded-full flex items-center justify-center shadow-lg">
+                      <span className="text-3xl">👩🏾</span>
+                    </div>
+                    <div className="absolute bottom-16 right-12 w-18 h-18 bg-red-200 rounded-full flex items-center justify-center shadow-lg">
+                      <span className="text-2xl">👨🏾</span>
+                    </div>
+                    
+                    {/* Avatars supplémentaires pour plus de densité */}
+                    <div className="absolute top-12 left-20 w-16 h-16 bg-orange-200 rounded-full flex items-center justify-center shadow-lg">
+                      <span className="text-2xl">👶🏻</span>
+                    </div>
+                    <div className="absolute top-12 right-20 w-16 h-16 bg-indigo-200 rounded-full flex items-center justify-center shadow-lg">
+                      <span className="text-2xl">👵🏻</span>
+                    </div>
+                    <div className="absolute bottom-8 left-24 w-16 h-16 bg-teal-200 rounded-full flex items-center justify-center shadow-lg">
+                      <span className="text-2xl">👨🏻‍🦱</span>
+                    </div>
+                    <div className="absolute bottom-8 right-24 w-16 h-16 bg-lime-200 rounded-full flex items-center justify-center shadow-lg">
+                      <span className="text-2xl">👩🏻‍🦱</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="text-center p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow">
-              <Camera className="w-12 h-12 text-blue-500 mx-auto mb-3" />
-              <span className="text-lg font-semibold">Vacances</span>
-            </div>
-            <div className="text-center p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow">
-              <Briefcase className="w-12 h-12 text-gray-600 mx-auto mb-3" />
-              <span className="text-lg font-semibold">Entreprises</span>
-            </div>
-            <div className="text-center p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow">
-              <Users className="w-12 h-12 text-green-500 mx-auto mb-3" />
-              <span className="text-lg font-semibold">Famille</span>
-            </div>
-            <div className="text-center p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow">
-              <Heart className="w-12 h-12 text-red-500 mx-auto mb-3" />
-              <span className="text-lg font-semibold">Mariage</span>
-            </div>
-            <div className="text-center p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow">
-              <Calendar className="w-12 h-12 text-orange-500 mx-auto mb-3" />
-              <span className="text-lg font-semibold">Anniversaire</span>
-            </div>
+            
+                         {/* Grille des occasions */}
+             <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mt-12">
+               <div className="group text-center p-8 bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer">
+                 <div className="w-16 h-16 mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 flex items-center justify-center">
+                   <span className="text-6xl">🎉</span>
+                 </div>
+                 <span className="text-lg font-semibold text-gray-800">Soirées</span>
+               </div>
+               <div className="group text-center p-8 bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer">
+                 <div className="w-16 h-16 mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 flex items-center justify-center">
+                   <span className="text-6xl">🍹</span>
+                 </div>
+                 <span className="text-lg font-semibold text-gray-800">Vacances</span>
+               </div>
+               <div className="group text-center p-8 bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer">
+                 <div className="w-16 h-16 mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 flex items-center justify-center">
+                   <span className="text-6xl">🖥️</span>
+                 </div>
+                 <span className="text-lg font-semibold text-gray-800">Entreprises</span>
+               </div>
+               <div className="group text-center p-8 bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer">
+                 <div className="w-16 h-16 mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 flex items-center justify-center">
+                   <span className="text-6xl">💕</span>
+                 </div>
+                 <span className="text-lg font-semibold text-gray-800">Anniversaire</span>
+               </div>
+               <div className="group text-center p-8 bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer">
+                 <div className="w-16 h-16 mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 flex items-center justify-center">
+                   <span className="text-6xl">👨‍👩‍👧</span>
+                 </div>
+                 <span className="text-lg font-semibold text-gray-800">Famille</span>
+               </div>
+               <div className="group text-center p-8 bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer">
+                 <div className="w-16 h-16 mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 flex items-center justify-center">
+                   <span className="text-6xl">💎</span>
+                 </div>
+                 <span className="text-lg font-semibold text-gray-800">Mariage</span>
+               </div>
+             </div>
           </div>
         </div>
       </section>
