@@ -2,23 +2,43 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Gift, Users, Heart, Calendar, Briefcase, PartyPopper, Camera, Smartphone, ChevronDown, Plus, Minus } from 'lucide-react'
+import { Gift, Users, Heart, Calendar, Briefcase, PartyPopper, Camera, Smartphone, ChevronDown, Plus, Minus, CheckCircle, AlertCircle, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export default function Home() {
-  const [phoneType, setPhoneType] = useState('apple')
+  const [phoneType, setPhoneType] = useState<string | null>(null)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
+  const [showIphoneList, setShowIphoneList] = useState(false)
 
   const applePhones = [
-    'iPhone 12', 'iPhone 12 Pro', 'iPhone 12 Pro Max', 'iPhone 13', 'iPhone 13 Pro', 
-    'iPhone 13 Pro Max', 'iPhone 14', 'iPhone 14 Pro', 'iPhone 14 Pro Max', 'iPhone 15', 
-    'iPhone 15 Pro', 'iPhone 15 Pro Max'
+    { name: 'iPhone 7 / 7 Plus', year: '2016', background: false, app: true, notes: 'Lecteur NFC via Centre de contrôle' },
+    { name: 'iPhone 8 / 8 Plus', year: '2017', background: false, app: true, notes: 'Idem iPhone 7' },
+    { name: 'iPhone X', year: '2017', background: false, app: true, notes: 'Pas de background scanning' },
+    { name: 'iPhone XR', year: '2018', background: true, app: false, notes: 'Première génération lecture auto' },
+    { name: 'iPhone XS / XS Max', year: '2018', background: true, app: false, notes: '' },
+    { name: 'iPhone 11 (toute la gamme)', year: '2019', background: true, app: false, notes: '' },
+    { name: 'iPhone SE (2ᵉ gén.)', year: '2020', background: true, app: false, notes: 'Basé sur A13' },
+    { name: 'iPhone 12 mini/12/12 Pro/12 Pro Max', year: '2020', background: true, app: false, notes: '' },
+    { name: 'iPhone 13 mini/13/13 Pro/13 Pro Max', year: '2021', background: true, app: false, notes: '' },
+    { name: 'iPhone SE (3ᵉ gén.)', year: '2022', background: true, app: false, notes: '' },
+    { name: 'iPhone 14 / 14 Plus / 14 Pro / 14 Pro Max', year: '2022', background: true, app: false, notes: '' },
+    { name: 'iPhone 15 famille', year: '2023', background: true, app: false, notes: '' },
+    { name: 'iPhone 16 famille', year: '2024', background: true, app: false, notes: '' }
   ]
 
   const androidPhones = [
-    'Samsung Galaxy S21', 'Samsung Galaxy S21+', 'Samsung Galaxy S22', 'Samsung Galaxy S23',
-    'Google Pixel 6', 'Google Pixel 7', 'Google Pixel 8', 'OnePlus 9', 'OnePlus 10',
-    'Huawei P40', 'Xiaomi Mi 11', 'Sony Xperia 1 III'
+    { brand: 'Samsung', models: 'Galaxy S2 → S25, Note 2 → Note 20 Ultra, Z Flip/Fold, séries A/M/F, XCover, Tab Active/Pro' },
+    { brand: 'Google', models: 'Nexus S/4/5/6/7/9/10/5X/6P, Pixel 1 → 9, Pixel a (3a/4a/5a/6a/7a/8a)' },
+    { brand: 'OnePlus', models: 'One, 3/3T, 5/5T, 6/6T, 7/7 Pro/T, 8 → 13 séries (CE/Pro/Ultra)' },
+    { brand: 'Xiaomi/Redmi/POCO', models: 'Mi 3 → 14 Pro, Mi Mix 1 → 4/Fold 1 → 3, 11/12/13 familles, Black Shark 4 → 5 Pro, Redmi K20/K30/K40/K60, Redmi Note 8T/9/10X Pro, Poco X3 NFC' },
+    { brand: 'Huawei/Honor', models: 'Ascend P2/P7 → Mate 50 Pro, Mate 8 → 40 Pro+, P9 → P60, Nova 5T → Nova 12, Honor 8 → Magic 4/5 et séries View/X/V' },
+    { brand: 'Sony', models: 'Xperia Z → Z5 Premium, XA → XA2/Ultra, XZ → XZ3, Xperia 1 (I → V), Xperia 5 (I → V), Xperia 10 (I → V)' },
+    { brand: 'LG', models: 'Optimus L5/L7/L9 II, G2 → G8X ThinQ, V10 → V60 ThinQ, Velvet, Wing, Q 6 → Q92, K 10/40/61/92' },
+    { brand: 'Motorola/Lenovo', models: 'Moto X/X30/X40, Moto G (2014) → G 86, Moto E4 → E13, Edge (20/30/40/60 Pro), Razr 2019/5G, ThinkPhone, Legion Phone Duel' },
+    { brand: 'OPPO/Realme/vivo', models: 'OPPO Find X → X7, Reno 2 → 10 Pro, Ace 2, K 5–10 Pro, Realme GT/9/10/11 Pro+, vivo X51 5G, X Fold → X Fold 3 Pro, iQOO Neo → 10' },
+    { brand: 'ASUS', models: 'Zenfone 4 → 10, ROG Phone 1 → 7 Ultimate, Padfone 2/Infinity' },
+    { brand: 'Nokia (HMD)', models: '3 → 9 PureView, XR 20/21, X 10/20/30, G 11/20/60/300, Lumia gamme NFC (610 → 950 XL)' },
+    { brand: 'Autres marques', models: 'Acer Liquid/CloudMobile, Alcatel Idol/1–5/V, BlackBerry KEYone → Key 2 LE, ZTE Axon 7 → 50 Ultra, Sharp Aquos, Meizu 16s → 18s Pro, Wiko View (2 → 3 Pro), Sunmi M2 Max, TCL 10/20' }
   ]
 
   const faqItems = [
@@ -35,8 +55,8 @@ export default function Home() {
       answer: "Nos photos magiques sont expédiées sous 3-5 jours ouvrés en France métropolitaine."
     },
     {
-      question: "Puis-je modifier la vidéo après commande ?",
-      answer: "Oui, vous pouvez modifier la vidéo associée à votre photo pendant 30 jours après réception."
+      question: "Comment sont stockées mes données ?",
+      answer: "Les données sont stockées via un service en ligne pour permettre à l'utilisateur qui possède la photo d'accéder à la vidéo. Toute autre personne qui n'a pas la photo ne peut pas accéder au lien de la vidéo."
     }
   ]
 
@@ -54,21 +74,21 @@ export default function Home() {
       </header>
 
       {/* Section Hero avec titre principal */}
-      <section className="py-20 px-4">
+      <section className="py-8 md:py-12 px-4">
         <div className="container mx-auto max-w-4xl text-center">
-          <h2 className="text-5xl md:text-6xl font-bold text-gray-900 mb-8">
+          <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900 mb-6">
             Et si vos photos pouvaient reprendre vie
           </h2>
           
-          <div className="mb-12">
+          <div className="mb-8">
             <img
               src="/Aesthetic Download Our App With Phone Mockup Instagram Post.png"
               alt="Mockup de l'application avec téléphone"
-              className="mx-auto max-w-full h-auto rounded-2xl shadow-2xl"
+              className="mx-auto max-w-sm md:max-w-md lg:max-w-lg h-auto rounded-2xl shadow-2xl"
             />
           </div>
           
-          <Button asChild size="lg" className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 text-xl rounded-full">
+          <Button asChild size="lg" className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 text-xl rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 hover:-translate-y-1">
             <Link href="/commander">
               Je commande
             </Link>
@@ -122,7 +142,7 @@ export default function Home() {
               <img
                 src="/Etape 1 - Image.png"
                 alt="Interface d'ajout de photos et vidéos"
-                className="w-full rounded-2xl shadow-lg"
+                className="w-full md:w-[15vw] mx-auto rounded-2xl shadow-lg"
               />
             </div>
           </div>
@@ -133,7 +153,7 @@ export default function Home() {
               <img
                 src="/20250728-155409111-3.jpg"
                 alt="Photos reçues chez soi"
-                className="w-full rounded-2xl shadow-lg"
+                className="w-full md:w-[15vw] mx-auto rounded-2xl shadow-lg"
               />
             </div>
             <div>
@@ -160,7 +180,7 @@ export default function Home() {
               <img
                 src="/20250728-155416484-3.jpg"
                 alt="Téléphone posé sur une photo"
-                className="w-full rounded-2xl shadow-lg"
+                className="w-full md:w-[15vw] mx-auto rounded-2xl shadow-lg"
               />
             </div>
           </div>
@@ -171,7 +191,7 @@ export default function Home() {
               <img
                 src="/20250728-161022410-3.jpg"
                 alt="Moment magique qui revit"
-                className="w-full rounded-2xl shadow-lg"
+                className="w-full md:w-[15vw] mx-auto rounded-2xl shadow-lg"
               />
             </div>
             <div>
@@ -332,14 +352,14 @@ export default function Home() {
       <section className="py-20 px-4">
         <div className="container mx-auto max-w-4xl">
           <h3 className="text-4xl font-bold text-center text-gray-900 mb-12">
-            Votre téléphone est-il compatible ?
+            Tuto démarrage
           </h3>
           
           {/* Toggle Apple/Android */}
           <div className="flex justify-center mb-8">
             <div className="bg-gray-200 rounded-full p-1 flex">
               <button
-                onClick={() => setPhoneType('apple')}
+                onClick={() => setPhoneType(phoneType === 'apple' ? null : 'apple')}
                 className={`px-6 py-3 rounded-full font-semibold transition-all ${
                   phoneType === 'apple' 
                     ? 'bg-white shadow-md text-gray-900' 
@@ -349,7 +369,7 @@ export default function Home() {
                 <span className="mr-2">🍎</span> Apple
               </button>
               <button
-                onClick={() => setPhoneType('android')}
+                onClick={() => setPhoneType(phoneType === 'android' ? null : 'android')}
                 className={`px-6 py-3 rounded-full font-semibold transition-all ${
                   phoneType === 'android' 
                     ? 'bg-white shadow-md text-gray-900' 
@@ -361,23 +381,283 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Liste des téléphones */}
-          <div className="bg-white rounded-2xl shadow-lg p-8 mb-12">
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {(phoneType === 'apple' ? applePhones : androidPhones).map((phone, index) => (
-                <div key={index} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                  <Smartphone className="w-5 h-5 text-blue-500" />
-                  <span className="text-gray-800">{phone}</span>
+          {/* Contenu selon le type de téléphone */}
+          {phoneType === 'apple' && (
+            <div className="bg-white rounded-2xl shadow-lg p-8 mb-12">
+              {/* Guide pas-à-pas pour iPhone */}
+              <div className="mb-8">
+                <h4 className="text-2xl font-bold text-gray-900 mb-6">Guide pas-à-pas pour iPhone</h4>
+                
+                {/* Étape 1: Localiser l'antenne NFC */}
+                <div className="mb-6 p-4 bg-blue-50 rounded-lg">
+                  <div className="flex items-start gap-3">
+                    <div className="bg-blue-500 text-white rounded-full p-2 mt-1">
+                      <span className="text-sm font-bold">1</span>
+                    </div>
+                    <div>
+                      <h5 className="font-semibold text-gray-900 mb-2">Localiser l'antenne NFC</h5>
+                      <p className="text-gray-700">L'antenne NFC se trouve derrière la caméra FaceTime, en haut du dos de votre iPhone (iPhone 7 et suivants).</p>
+                    </div>
+                  </div>
                 </div>
-              ))}
-            </div>
-          </div>
 
-          {/* Bouton Je créé */}
-          <div className="text-center">
-            <Button asChild size="lg" className="bg-green-600 hover:bg-green-700 text-white px-8 py-4 text-xl rounded-full">
+                {/* Étape 2: Activer la lecture NFC */}
+                <div className="mb-6 p-4 bg-green-50 rounded-lg">
+                  <div className="flex items-start gap-3">
+                    <div className="bg-green-500 text-white rounded-full p-2 mt-1">
+                      <span className="text-sm font-bold">2</span>
+                    </div>
+                    <div>
+                      <h5 className="font-semibold text-gray-900 mb-2">Activer la lecture NFC</h5>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-5 h-5 text-green-600" />
+                          <span className="text-gray-700"><strong>iPhone XS/XR et ultérieurs :</strong> NFC automatique (pas d'app requise)</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <AlertCircle className="w-5 h-5 text-orange-600" />
+                          <span className="text-gray-700"><strong>iPhone 7/8/X :</strong> Réglages → Centre de contrôle → ajouter "Lecteur de tags NFC"</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Étape 3: Scanner la puce */}
+                <div className="mb-6 p-4 bg-purple-50 rounded-lg">
+                  <div className="flex items-start gap-3">
+                    <div className="bg-purple-500 text-white rounded-full p-2 mt-1">
+                      <span className="text-sm font-bold">3</span>
+                    </div>
+                    <div>
+                      <h5 className="font-semibold text-gray-900 mb-2">Scanner la puce NFC</h5>
+                      <p className="text-gray-700">Approchez votre photo à 1-2 cm maximum de l'antenne NFC. Vous devriez sentir une vibration et voir la vidéo se lancer automatiquement.</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Résolution de problèmes */}
+                <div className="mb-6 p-4 bg-yellow-50 rounded-lg">
+                  <div className="flex items-start gap-3">
+                    <Info className="w-6 h-6 text-yellow-600 mt-1" />
+                    <div>
+                      <h5 className="font-semibold text-gray-900 mb-2">Problème ?</h5>
+                      <ul className="text-gray-700 space-y-1 text-sm">
+                        <li>• Vérifiez que votre iPhone a été déverrouillé depuis le dernier redémarrage</li>
+                        <li>• Assurez-vous qu'Apple Pay n'est pas actif</li>
+                        <li>• Votre iPhone doit avoir iOS 13 ou plus récent</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Liste des iPhone compatibles */}
+              <div className="border-t pt-6">
+                <button
+                  onClick={() => setShowIphoneList(!showIphoneList)}
+                  className="flex items-center justify-between w-full p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                >
+                  <span className="font-semibold text-gray-900">Voir la liste complète des iPhone compatibles</span>
+                  <ChevronDown className={`w-5 h-5 text-gray-600 transition-transform ${showIphoneList ? 'rotate-180' : ''}`} />
+                </button>
+                
+                {showIphoneList && (
+                  <div className="mt-4 space-y-2 max-h-96 overflow-y-auto">
+                    {applePhones.map((phone, index) => (
+                      <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <Smartphone className="w-5 h-5 text-blue-500" />
+                          <div>
+                            <span className="font-medium text-gray-900">{phone.name}</span>
+                            <span className="text-sm text-gray-500 ml-2">({phone.year})</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {phone.background && (
+                            <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Auto</span>
+                          )}
+                          {phone.app && (
+                            <span className="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded-full">App</span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+          
+          {phoneType === 'android' && (
+            <div className="bg-white rounded-2xl shadow-lg p-8 mb-12">
+              {/* Guide pas-à-pas pour Android */}
+              <div className="mb-8">
+                <h4 className="text-2xl font-bold text-gray-900 mb-6">Guide pas-à-pas pour Android</h4>
+                
+                {/* Étape 1: Activer le NFC */}
+                <div className="mb-6 p-4 bg-blue-50 rounded-lg">
+                  <div className="flex items-start gap-3">
+                    <div className="bg-blue-500 text-white rounded-full p-2 mt-1">
+                      <span className="text-sm font-bold">1</span>
+                    </div>
+                    <div>
+                      <h5 className="font-semibold text-gray-900 mb-2">Activer le NFC</h5>
+                      <div className="space-y-2">
+                        <p className="text-gray-700">Paramètres → Connexions / Appareils connectés / Sans fil</p>
+                        <p className="text-gray-700">Ouvrir « NFC » (parfois sous « Partage à proximité »)</p>
+                        <p className="text-gray-700">Basculer l'interrupteur sur « Activé »</p>
+                        <div className="flex items-center gap-2 mt-2">
+                          <Info className="w-5 h-5 text-blue-600" />
+                          <span className="text-sm text-gray-600">Ajouter l'icône NFC dans le panneau rapide pour un accès direct</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Étape 2: Localiser l'antenne NFC */}
+                <div className="mb-6 p-4 bg-green-50 rounded-lg">
+                  <div className="flex items-start gap-3">
+                    <div className="bg-green-500 text-white rounded-full p-2 mt-1">
+                      <span className="text-sm font-bold">2</span>
+                    </div>
+                    <div>
+                      <h5 className="font-semibold text-gray-900 mb-2">Localiser l'antenne NFC</h5>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-5 h-5 text-green-600" />
+                          <span className="text-gray-700"><strong>Samsung S/Note/Z :</strong> centre supérieur ou près du module photo</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-5 h-5 text-green-600" />
+                          <span className="text-gray-700"><strong>Google Pixel :</strong> sous le bloc photo arrière</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-5 h-5 text-green-600" />
+                          <span className="text-gray-700"><strong>Xiaomi/Redmi :</strong> partie centrale haute</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-5 h-5 text-green-600" />
+                          <span className="text-gray-700"><strong>OnePlus/OPPO/vivo :</strong> zone centrale, légèrement vers le haut</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle className="w-5 h-5 text-green-600" />
+                          <span className="text-gray-700"><strong>Sony Xperia :</strong> logo « NFC » imprimé sur la coque</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Étape 3: Scanner la puce */}
+                <div className="mb-6 p-4 bg-purple-50 rounded-lg">
+                  <div className="flex items-start gap-3">
+                    <div className="bg-purple-500 text-white rounded-full p-2 mt-1">
+                      <span className="text-sm font-bold">3</span>
+                    </div>
+                    <div>
+                      <h5 className="font-semibold text-gray-900 mb-2">Scanner la puce NFC</h5>
+                      <div className="space-y-2">
+                        <p className="text-gray-700">Déverrouiller le téléphone pour que le service NFC tourne</p>
+                        <p className="text-gray-700">Approcher la puce à 1–3 cm de l'antenne</p>
+                        <p className="text-gray-700">Un bip ou une vibration confirme la lecture</p>
+                        <div className="flex items-center gap-2 mt-2">
+                          <CheckCircle className="w-5 h-5 text-purple-600" />
+                          <span className="text-sm text-gray-600">Si la puce contient une URL, le navigateur s'ouvre automatiquement (Android 10+)</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Résolution de problèmes */}
+                <div className="mb-6 p-4 bg-yellow-50 rounded-lg">
+                  <div className="flex items-start gap-3">
+                    <Info className="w-6 h-6 text-yellow-600 mt-1" />
+                    <div>
+                      <h5 className="font-semibold text-gray-900 mb-2">Problèmes courants</h5>
+                      <div className="space-y-2 text-sm">
+                        <div className="flex items-start gap-2">
+                          <AlertCircle className="w-4 h-4 text-orange-600 mt-0.5" />
+                          <div>
+                            <span className="font-medium text-gray-800">Aucun signal :</span>
+                            <span className="text-gray-700"> NFC désactivé ou coque métallique → Activer NFC, retirer la coque</span>
+                          </div>
+                        </div>
+                        <div className="flex items-start gap-2">
+                          <AlertCircle className="w-4 h-4 text-orange-600 mt-0.5" />
+                          <div>
+                            <span className="font-medium text-gray-800">Lecture intermittente :</span>
+                            <span className="text-gray-700"> Mauvais alignement → Rechercher la zone d'antenne</span>
+                          </div>
+                        </div>
+                        <div className="flex items-start gap-2">
+                          <AlertCircle className="w-4 h-4 text-orange-600 mt-0.5" />
+                          <div>
+                            <span className="font-medium text-gray-800">Portefeuille au lieu de l'URL :</span>
+                            <span className="text-gray-700"> Paramètres → NFC → Paiement sans contact : sélectionner « Aucun »</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Liste des marques Android compatibles */}
+              <div className="border-t pt-6">
+                <button
+                  onClick={() => setShowIphoneList(!showIphoneList)}
+                  className="flex items-center justify-between w-full p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                >
+                  <span className="font-semibold text-gray-900">Voir la liste complète des marques Android compatibles</span>
+                  <ChevronDown className={`w-5 h-5 text-gray-600 transition-transform ${showIphoneList ? 'rotate-180' : ''}`} />
+                </button>
+                
+                {showIphoneList && (
+                  <div className="mt-4 space-y-2 max-h-96 overflow-y-auto">
+                    {androidPhones.map((brand, index) => (
+                      <div key={index} className="p-3 bg-gray-50 rounded-lg">
+                        <div className="flex items-start gap-3">
+                          <Smartphone className="w-5 h-5 text-green-500 mt-1" />
+                          <div className="flex-1">
+                            <span className="font-medium text-gray-900">{brand.brand}</span>
+                            <p className="text-sm text-gray-600 mt-1">{brand.models}</p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+        </div>
+      </section>
+
+      {/* Section Call-to-Action avec image de fond */}
+      <section className="relative py-16 md:py-20 overflow-hidden">
+        {/* Image de fond avec overlay */}
+        <div className="absolute inset-0 bg-gradient-to-r from-blue-900/80 to-purple-900/80">
+          <div className="absolute inset-0 bg-black/20"></div>
+        </div>
+        
+        {/* Contenu centré */}
+        <div className="relative z-10 container mx-auto px-4 text-center">
+          <div className="max-w-2xl mx-auto">
+            <h3 className="text-3xl md:text-4xl font-bold text-white mb-6">
+              Prêt à créer vos photos magiques ?
+            </h3>
+            <p className="text-lg md:text-xl text-gray-200 mb-8">
+              Transformez vos souvenirs en moments interactifs uniques
+            </p>
+            
+            {/* Bouton stylé */}
+            <Button asChild size="lg" className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-10 py-6 text-xl md:text-2xl rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-110 transition-all duration-300 hover:-translate-y-2 font-bold">
               <Link href="/commander">
-                Je créé
+                Je commande mes photos magiques
               </Link>
             </Button>
           </div>
