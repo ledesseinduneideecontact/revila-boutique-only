@@ -141,22 +141,31 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Section Hero avec titre principal */}
-      <section className="py-8 md:py-12 px-4">
-        <div className="container mx-auto max-w-4xl text-center">
-          <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900 mb-6">
-            Et si vos photos pouvaient reprendre vie
+      {/* Section Hero avec vidéo en arrière-plan */}
+      <section className="relative py-16 md:py-24 px-4 overflow-hidden">
+        {/* Vidéo en arrière-plan */}
+        <div className="absolute inset-0 z-0">
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="w-full h-full object-cover"
+            style={{ filter: 'brightness(0.7) saturate(0.8)' }}
+          >
+            <source src="/video-plage.mp4" type="video/mp4" />
+          </video>
+          {/* Overlay sombre pour assurer la lisibilité du texte */}
+          <div className="absolute inset-0 bg-black/40"></div>
+        </div>
+        
+        {/* Contenu centré */}
+        <div className="relative z-10 container mx-auto max-w-4xl text-center">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-8 drop-shadow-2xl">
+            Vos plus beaux souvenirs vont maintenant reprendre vie
           </h2>
           
-          <div className="mb-8">
-            <img
-              src="/Aesthetic Download Our App With Phone Mockup Instagram Post.png"
-              alt="Mockup de l'application avec téléphone"
-              className="mx-auto max-w-sm md:max-w-md lg:max-w-lg h-auto rounded-2xl shadow-2xl"
-            />
-          </div>
-          
-          <Button asChild size="lg" className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 text-xl rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 hover:-translate-y-1">
+          <Button asChild size="lg" className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 text-xl rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 hover:-translate-y-1 font-semibold">
             <Link href="/commander">
               Je commande
             </Link>
@@ -199,7 +208,7 @@ export default function Home() {
           {/* Étape 1 */}
           <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
             <div className="order-2 md:order-1">
-              <h4 className="text-2xl font-semibold text-gray-900 mb-4">
+              <h4 className="text-3xl md:text-4xl font-semibold text-gray-900 mb-4">
                 Ajoute tes photos et vidéos
               </h4>
               <p className="text-lg text-gray-600">
@@ -210,7 +219,7 @@ export default function Home() {
               <img
                 src="/Etape 1 - Image.png"
                 alt="Interface d'ajout de photos et vidéos"
-                className="w-full md:w-[15vw] mx-auto rounded-2xl shadow-lg"
+                className="w-full md:w-[25vw] mx-auto rounded-2xl shadow-lg"
               />
             </div>
           </div>
@@ -221,11 +230,11 @@ export default function Home() {
               <img
                 src="/20250728-155409111-3.jpg"
                 alt="Photos reçues chez soi"
-                className="w-full md:w-[15vw] mx-auto rounded-2xl shadow-lg"
+                className="w-full md:w-[25vw] mx-auto rounded-2xl shadow-lg"
               />
             </div>
             <div>
-              <h4 className="text-2xl font-semibold text-gray-900 mb-4">
+              <h4 className="text-3xl md:text-4xl font-semibold text-gray-900 mb-4">
                 Reçoit tes photos chez toi
               </h4>
               <p className="text-lg text-gray-600">
@@ -237,7 +246,7 @@ export default function Home() {
           {/* Étape 3 */}
           <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
             <div className="order-2 md:order-1">
-              <h4 className="text-2xl font-semibold text-gray-900 mb-4">
+              <h4 className="text-3xl md:text-4xl font-semibold text-gray-900 mb-4">
                 Pose ton téléphone sur la photo
               </h4>
               <p className="text-lg text-gray-600">
@@ -248,7 +257,7 @@ export default function Home() {
               <img
                 src="/20250728-155416484-3.jpg"
                 alt="Téléphone posé sur une photo"
-                className="w-full md:w-[15vw] mx-auto rounded-2xl shadow-lg"
+                className="w-full md:w-[25vw] mx-auto rounded-2xl shadow-lg"
               />
             </div>
           </div>
@@ -259,11 +268,11 @@ export default function Home() {
               <img
                 src="/20250728-161022410-3.jpg"
                 alt="Moment magique qui revit"
-                className="w-full md:w-[15vw] mx-auto rounded-2xl shadow-lg"
+                className="w-full md:w-[25vw] mx-auto rounded-2xl shadow-lg"
               />
             </div>
             <div>
-              <h4 className="text-2xl font-semibold text-gray-900 mb-4">
+              <h4 className="text-3xl md:text-4xl font-semibold text-gray-900 mb-4">
                 Ça y est ! Ton moment revie !
               </h4>
               <p className="text-lg text-gray-600">
