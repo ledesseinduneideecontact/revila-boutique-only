@@ -60,15 +60,83 @@ export default function Home() {
     }
   ]
 
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId)
+    if (element) {
+      element.scrollIntoView({ 
+        behavior: 'smooth',
+        block: 'start'
+      })
+    }
+  }
+
   return (
     <div className="min-h-screen bg-background">
-      {/* Header moderne - GARDÉ IDENTIQUE */}
-      <header className="bg-white py-8 shadow-xl border-b border-border-light">
+      {/* Header moderne avec barre d'onglets */}
+      <header className="bg-white py-6 shadow-xl border-b border-border-light sticky top-0 z-50">
         <div className="container mx-auto px-4">
-          <div className="text-center">
-            <h1 className="text-5xl font-black text-accent-primary tracking-tight">
-              REVELO
-            </h1>
+          <div className="flex items-center justify-between">
+            {/* Logo REVELO */}
+            <div className="flex-shrink-0">
+              <h1 className="text-3xl font-black text-accent-primary tracking-tight cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+                REVELO
+              </h1>
+            </div>
+
+            {/* Navigation centrale */}
+            <nav className="hidden md:flex items-center space-x-8">
+              <button
+                onClick={() => scrollToSection('comment-ca-marche')}
+                className="text-gray-700 hover:text-accent-primary font-medium transition-colors duration-200 py-2 px-3 rounded-lg hover:bg-gray-50"
+              >
+                Comment ça marche ?
+              </button>
+              <button
+                onClick={() => scrollToSection('tuto')}
+                className="text-gray-700 hover:text-accent-primary font-medium transition-colors duration-200 py-2 px-3 rounded-lg hover:bg-gray-50"
+              >
+                Tuto
+              </button>
+              <button
+                onClick={() => scrollToSection('faq')}
+                className="text-gray-700 hover:text-accent-primary font-medium transition-colors duration-200 py-2 px-3 rounded-lg hover:bg-gray-50"
+              >
+                FAQ
+              </button>
+            </nav>
+
+            {/* Bouton Commander */}
+            <div className="flex-shrink-0">
+              <Button asChild className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-6 py-2 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
+                <Link href="/commander">
+                  Commander
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          {/* Navigation mobile */}
+          <div className="md:hidden mt-4 pt-4 border-t border-gray-200">
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => scrollToSection('comment-ca-marche')}
+                className="text-sm text-gray-700 hover:text-accent-primary font-medium transition-colors duration-200 py-1 px-2 rounded"
+              >
+                Comment ça marche ?
+              </button>
+              <button
+                onClick={() => scrollToSection('tuto')}
+                className="text-sm text-gray-700 hover:text-accent-primary font-medium transition-colors duration-200 py-1 px-2 rounded"
+              >
+                Tuto
+              </button>
+              <button
+                onClick={() => scrollToSection('faq')}
+                className="text-sm text-gray-700 hover:text-accent-primary font-medium transition-colors duration-200 py-1 px-2 rounded"
+              >
+                FAQ
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -122,7 +190,7 @@ export default function Home() {
       </section>
 
       {/* Section Comment ça marche */}
-      <section className="py-20 px-4">
+      <section id="comment-ca-marche" className="py-20 px-4">
         <div className="container mx-auto max-w-6xl">
           <h3 className="text-4xl font-bold text-center text-gray-900 mb-16">
             Comment ça marche ?
@@ -324,7 +392,7 @@ export default function Home() {
       </section>
 
       {/* Section Méthode pas à pas */}
-      <section className="py-20 px-4 bg-gray-50">
+      <section id="tuto" className="py-20 px-4 bg-gray-50">
         <div className="container mx-auto max-w-4xl text-center">
           <h3 className="text-4xl font-bold text-gray-900 mb-4">
             Notre méthode pas à pas
@@ -665,7 +733,7 @@ export default function Home() {
       </section>
 
       {/* Section FAQ */}
-      <section className="py-20 px-4 bg-gray-50">
+      <section id="faq" className="py-20 px-4 bg-gray-50">
         <div className="container mx-auto max-w-4xl">
           <h3 className="text-4xl font-bold text-center text-gray-900 mb-4">
             Quick Answers
