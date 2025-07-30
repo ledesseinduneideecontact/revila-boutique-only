@@ -73,7 +73,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header moderne avec barre d'onglets */}
-      <header className="bg-white py-6 shadow-xl border-b border-border-light sticky top-0 z-50">
+      <header className="bg-white/95 backdrop-blur-sm py-6 shadow-xl border-b border-border-light sticky top-0 z-[100]">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between">
             {/* Logo REVELO */}
@@ -141,8 +141,8 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Section Hero avec vidéo en arrière-plan */}
-      <section className="relative py-16 md:py-24 px-4 overflow-hidden">
+      {/* Section Hero avec vidéo en arrière-plan - 100vh */}
+      <section className="relative h-screen px-4 overflow-hidden flex items-center justify-center">
         {/* Vidéo en arrière-plan */}
         <div className="absolute inset-0 z-0">
           <video
@@ -161,7 +161,7 @@ export default function Home() {
         
         {/* Contenu centré */}
         <div className="relative z-10 container mx-auto max-w-4xl text-center">
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-8 drop-shadow-2xl">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-white mb-8 drop-shadow-2xl">
             Vos plus beaux souvenirs vont maintenant reprendre vie
           </h2>
           
