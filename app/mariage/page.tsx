@@ -144,6 +144,17 @@ export default function MariagePage() {
         </div>
       </section>
 
+      {/* Section Image Salon des Mariés */}
+      <section className="py-20 px-4 bg-white">
+        <div className="container mx-auto max-w-4xl text-center">
+          <img
+            src="/salon-des-maries-lancement.webp"
+            alt="Salon des Mariés - Lancement"
+            className="w-full max-w-2xl mx-auto rounded-2xl shadow-2xl"
+          />
+        </div>
+      </section>
+
       {/* Section Call-to-Action */}
       <section className="py-20 px-4 bg-gradient-to-r from-rose-500 to-pink-500">
         <div className="container mx-auto max-w-4xl text-center">
@@ -151,13 +162,18 @@ export default function MariagePage() {
             Prêt à créer des souvenirs magiques ?
           </h2>
           <p className="text-xl text-rose-100 mb-8">
-            Contactez-nous pour personnaliser votre formule mariage
+            Disponible à partir du Salon des Mariés - 13 septembre 2025
           </p>
-          <Button asChild size="lg" className="bg-white text-rose-600 hover:bg-gray-100 px-8 py-4 text-xl rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 hover:-translate-y-1 font-bold">
-            <Link href="/commander">
-              Commander ma formule mariage
-            </Link>
+          <Button 
+            disabled 
+            size="lg" 
+            className="bg-white text-rose-600 hover:bg-gray-100 px-8 py-4 text-xl rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 hover:-translate-y-1 font-bold opacity-50 cursor-not-allowed"
+          >
+            Commander ma formule mariage
           </Button>
+          <p className="text-sm text-rose-200 mt-4">
+            ⏰ Bientôt disponible - Réservez votre place au Salon des Mariés !
+          </p>
         </div>
       </section>
 
