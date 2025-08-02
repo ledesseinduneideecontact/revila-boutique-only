@@ -1,8 +1,13 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { Inter, Fredoka } from 'next/font/google'
 import './globals.css'
 
 const inter = Inter({ subsets: ['latin'] })
+const fredoka = Fredoka({ 
+  weight: ['400', '500', '600', '700'],
+  subsets: ['latin'],
+  variable: '--font-fredoka'
+})
 
 export const metadata: Metadata = {
   title: 'REVIVE - Transformez vos photos en œuvres d\'art magiques',
@@ -16,7 +21,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr">
-      <body className={inter.className}>
+      <body className={`${inter.className} ${fredoka.variable}`}>
         {children}
       </body>
     </html>

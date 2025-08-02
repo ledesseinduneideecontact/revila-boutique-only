@@ -302,7 +302,7 @@ export default function Commander() {
         <div className="container mx-auto px-4">
           <div className="text-center">
             <h1 className="text-5xl font-black text-accent-primary tracking-tight">
-              REVELO
+              REVILA
             </h1>
             <p className="text-text-secondary mt-3 font-semibold text-lg">Les photos magiques qui prennent vie</p>
           </div>

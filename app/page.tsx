@@ -60,135 +60,187 @@ export default function Home() {
     }
   ]
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId)
-    if (element) {
-      element.scrollIntoView({ 
-        behavior: 'smooth',
-        block: 'start'
-      })
-    }
-  }
-
   return (
     <div className="min-h-screen bg-background">
-      {/* Header moderne avec barre d'onglets */}
-      <header className="bg-white/95 backdrop-blur-sm py-6 shadow-xl border-b border-border-light sticky top-0 z-[100]">
+      {/* Header moderne avec navigation */}
+      <header className="bg-white py-6 shadow-xl border-b border-border-light">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between">
-            {/* Logo REVELO */}
+            {/* Logo REVILA à gauche */}
             <div className="flex-shrink-0">
-              <h1 className="text-3xl font-black text-accent-primary tracking-tight cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-                REVELO
+              <h1 className="text-4xl font-black text-accent-primary tracking-tight">
+                REVILA
               </h1>
             </div>
-
-            {/* Navigation centrale */}
+            
+            {/* Navigation centrée */}
             <nav className="hidden md:flex items-center space-x-8">
-              <button
-                onClick={() => scrollToSection('comment-ca-marche')}
-                className="text-gray-700 hover:text-accent-primary font-medium transition-colors duration-200 py-2 px-3 rounded-lg hover:bg-gray-50"
+              <button 
+                onClick={() => document.getElementById('principe')?.scrollIntoView({ behavior: 'smooth' })}
+                className="text-gray-700 hover:text-orange-500 font-medium transition-colors"
               >
-                Comment ça marche ?
+                Principe
               </button>
-              <button
-                onClick={() => scrollToSection('tuto')}
-                className="text-gray-700 hover:text-accent-primary font-medium transition-colors duration-200 py-2 px-3 rounded-lg hover:bg-gray-50"
+              <button 
+                onClick={() => document.getElementById('comment-ca-marche')?.scrollIntoView({ behavior: 'smooth' })}
+                className="text-gray-700 hover:text-orange-500 font-medium transition-colors"
+              >
+                Comment ça marche
+              </button>
+              <button 
+                onClick={() => document.getElementById('tuto')?.scrollIntoView({ behavior: 'smooth' })}
+                className="text-gray-700 hover:text-orange-500 font-medium transition-colors"
               >
                 Tuto
               </button>
-              <button
-                onClick={() => scrollToSection('faq')}
-                className="text-gray-700 hover:text-accent-primary font-medium transition-colors duration-200 py-2 px-3 rounded-lg hover:bg-gray-50"
+              <button 
+                onClick={() => document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth' })}
+                className="text-gray-700 hover:text-orange-500 font-medium transition-colors"
               >
                 FAQ
               </button>
             </nav>
-
-            {/* Bouton Commander */}
+            
+            {/* Bouton Commander à droite */}
             <div className="flex-shrink-0">
-              <Button asChild className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-6 py-2 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
+              <Button asChild size="sm" className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-6 py-2 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
                 <Link href="/commander">
                   Commander
                 </Link>
               </Button>
             </div>
           </div>
-
-          {/* Navigation mobile */}
-          <div className="md:hidden mt-4 pt-4 border-t border-gray-200">
-            <div className="flex flex-wrap gap-2">
-              <button
-                onClick={() => scrollToSection('comment-ca-marche')}
-                className="text-sm text-gray-700 hover:text-accent-primary font-medium transition-colors duration-200 py-1 px-2 rounded"
-              >
-                Comment ça marche ?
-              </button>
-              <button
-                onClick={() => scrollToSection('tuto')}
-                className="text-sm text-gray-700 hover:text-accent-primary font-medium transition-colors duration-200 py-1 px-2 rounded"
-              >
-                Tuto
-              </button>
-              <button
-                onClick={() => scrollToSection('faq')}
-                className="text-sm text-gray-700 hover:text-accent-primary font-medium transition-colors duration-200 py-1 px-2 rounded"
-              >
-                FAQ
-              </button>
-            </div>
-          </div>
         </div>
       </header>
 
-      {/* Section Hero avec vidéo en arrière-plan - 100vh */}
-      <section className="relative h-screen px-4 overflow-hidden flex items-center justify-center">
+      {/* Bandeau supérieur avec vidéo d'intro en arrière-plan */}
+      <section className="relative h-screen overflow-hidden">
         {/* Vidéo en arrière-plan */}
-        <div className="absolute inset-0 z-0">
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover"
-            style={{ filter: 'brightness(0.7) saturate(0.8)' }}
-          >
-            <source src="/video-plage.mp4" type="video/mp4" />
-          </video>
-          {/* Overlay sombre pour assurer la lisibilité du texte */}
-          <div className="absolute inset-0 bg-black/40"></div>
-        </div>
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover"
+        >
+          <source src="/video-plage.mp4" type="video/mp4" />
+          {/* Fallback pour les navigateurs qui ne supportent pas la vidéo */}
+          <img
+            src="/Aesthetic Download Our App With Phone Mockup Instagram Post.png"
+            alt="Vidéo d'intro REVILA"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        </video>
         
-        {/* Contenu centré */}
-        <div className="relative z-10 container mx-auto max-w-4xl text-center">
-          <h2 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-white mb-8 drop-shadow-2xl">
-            Vos plus beaux souvenirs vont maintenant reprendre vie
-          </h2>
-          
-          <Button asChild size="lg" className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 text-xl rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 hover:-translate-y-1 font-semibold">
-            <Link href="/commander">
-              Je commande
-            </Link>
-          </Button>
+
+        
+        {/* Contenu superposé */}
+        <div className="relative z-10 flex items-center justify-center h-full px-4">
+          <div className="text-center max-w-4xl">
+            <h2 className="text-white mb-6 leading-tight">
+              <div className="text-4xl md:text-5xl lg:text-6xl font-black">
+                Vos plus beaux souvenirs
+              </div>
+              <div className="text-2xl md:text-3xl lg:text-4xl font-semibold text-blue-100">
+                vont maintenant reprendre vie
+              </div>
+            </h2>
+            <Button asChild size="lg" className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-8 py-4 text-xl rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 hover:-translate-y-1">
+              <Link href="/commander">
+                Je commande
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Étapes 3 et 4 déplacées */}
+      <section id="principe" className="py-20 px-4 bg-white">
+        <div className="container mx-auto max-w-6xl">
+          {/* Étape 3 */}
+          <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
+            <div className="order-2 md:order-1">
+              <div className="flex items-center gap-4 mb-4">
+                <div className="w-12 h-12 bg-orange-500 text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-lg">
+                  1
+                </div>
+                <h4 className="text-3xl md:text-4xl font-bold text-orange-500" style={{ fontFamily: 'var(--font-fredoka)' }}>
+                  Pose ton téléphone sur la photo magique
+                </h4>
+              </div>
+              <p className="text-lg text-gray-600">
+                La photo est associée à une vidéo souvenir.
+              </p>
+            </div>
+            <div className="order-1 md:order-2">
+              <video
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full md:w-[33vw] mx-auto rounded-2xl shadow-lg"
+                style={{ maxWidth: '500px' }}
+              >
+                <source src="/phone-on-picture.mp4" type="video/mp4" />
+                {/* Fallback pour les navigateurs qui ne supportent pas la vidéo */}
+                <img
+                  src="/20250728-155416484-3.jpg"
+                  alt="Téléphone posé sur une photo"
+                  className="w-full h-full object-cover"
+                />
+              </video>
+            </div>
+          </div>
+
+          {/* Étape 4 */}
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+              <video
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full md:w-[33vw] mx-auto rounded-2xl shadow-lg"
+                style={{ maxWidth: '500px' }}
+              >
+                <source src="/phone-play.mp4" type="video/mp4" />
+                {/* Fallback pour les navigateurs qui ne supportent pas la vidéo */}
+                <img
+                  src="/20250728-161022410-3.jpg"
+                  alt="Moment magique qui revit"
+                  className="w-full h-full object-cover"
+                />
+              </video>
+            </div>
+            <div>
+              <div className="flex items-center gap-4 mb-4">
+                <div className="w-12 h-12 bg-orange-500 text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-lg">
+                  2
+                </div>
+                <h4 className="text-3xl md:text-4xl font-bold text-orange-500" style={{ fontFamily: 'var(--font-fredoka)' }}>
+                  Ça y est ! Ton moment revie !
+                </h4>
+              </div>
+              <p className="text-lg text-gray-600">
+                La vidéo se lance automatiquement et ton souvenir reprend vie comme par magie !
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Section Vidéo découverte */}
       <section className="py-20 px-4 bg-gray-50">
         <div className="container mx-auto max-w-4xl text-center">
-          <h3 className="text-4xl font-bold text-gray-900 mb-4">
-            C'est ta 1ère fois ?
-          </h3>
-          <p className="text-2xl text-blue-600 mb-8 flex items-center justify-center gap-2">
-            Découvre le concept en vidéo <span className="text-3xl">📱</span>
-          </p>
+
+
           
           <div className="aspect-video max-w-3xl mx-auto rounded-2xl overflow-hidden shadow-2xl">
             <iframe
               width="100%"
               height="100%"
               src="https://www.youtube.com/embed/pb2mCS0OgAI"
-              title="Découvre le concept REVELO"
+                              title="Découvre le concept REVILA"
               frameBorder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
@@ -208,19 +260,35 @@ export default function Home() {
           {/* Étape 1 */}
           <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
             <div className="order-2 md:order-1">
-              <h4 className="text-3xl md:text-4xl font-semibold text-gray-900 mb-4">
-                Ajoute tes photos et vidéos
-              </h4>
+              <div className="flex items-center gap-4 mb-4">
+                <div className="w-12 h-12 bg-orange-500 text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-lg">
+                  1
+                </div>
+                <h4 className="text-3xl md:text-4xl font-bold text-orange-500" style={{ fontFamily: 'var(--font-fredoka)' }}>
+                  Ajoute tes photos et vidéos
+                </h4>
+              </div>
               <p className="text-lg text-gray-600">
                 Upload facilement tes photos préférées et associe-leur des vidéos mémorables sur notre plateforme.
               </p>
             </div>
             <div className="order-1 md:order-2">
-              <img
-                src="/Etape 1 - Image.png"
-                alt="Interface d'ajout de photos et vidéos"
-                className="w-full md:w-[25vw] mx-auto rounded-2xl shadow-lg"
-              />
+              <video
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full md:w-[40vw] mx-auto rounded-2xl shadow-lg"
+                style={{ maxWidth: '500px' }}
+              >
+                <source src="/upload-video-photo.mp4" type="video/mp4" />
+                {/* Fallback pour les navigateurs qui ne supportent pas la vidéo */}
+                <img
+                  src="/Etape 1 - Image.png"
+                  alt="Interface d'ajout de photos et vidéos"
+                  className="w-full h-full object-cover"
+                />
+              </video>
             </div>
           </div>
 
@@ -230,56 +298,25 @@ export default function Home() {
               <img
                 src="/20250728-155409111-3.jpg"
                 alt="Photos reçues chez soi"
-                className="w-full md:w-[25vw] mx-auto rounded-2xl shadow-lg"
+                className="w-full md:w-[15vw] mx-auto rounded-2xl shadow-lg"
               />
             </div>
             <div>
-              <h4 className="text-3xl md:text-4xl font-semibold text-gray-900 mb-4">
-                Reçoit tes photos chez toi
-              </h4>
+              <div className="flex items-center gap-4 mb-4">
+                <div className="w-12 h-12 bg-orange-500 text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-lg">
+                  2
+                </div>
+                <h4 className="text-3xl md:text-4xl font-bold text-orange-500" style={{ fontFamily: 'var(--font-fredoka)' }}>
+                  Envoie les photos où tu veux !
+                </h4>
+              </div>
               <p className="text-lg text-gray-600">
                 Nous imprimons tes photos magiques avec la technologie NFC intégrée et te les envoyons directement.
               </p>
             </div>
           </div>
 
-          {/* Étape 3 */}
-          <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
-            <div className="order-2 md:order-1">
-              <h4 className="text-3xl md:text-4xl font-semibold text-gray-900 mb-4">
-                Pose ton téléphone sur la photo
-              </h4>
-              <p className="text-lg text-gray-600">
-                Il suffit de poser ton smartphone sur la photo pour déclencher automatiquement la vidéo associée.
-              </p>
-            </div>
-            <div className="order-1 md:order-2">
-              <img
-                src="/20250728-155416484-3.jpg"
-                alt="Téléphone posé sur une photo"
-                className="w-full md:w-[25vw] mx-auto rounded-2xl shadow-lg"
-              />
-            </div>
-          </div>
 
-          {/* Étape 4 */}
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div>
-              <img
-                src="/20250728-161022410-3.jpg"
-                alt="Moment magique qui revit"
-                className="w-full md:w-[25vw] mx-auto rounded-2xl shadow-lg"
-              />
-            </div>
-            <div>
-              <h4 className="text-3xl md:text-4xl font-semibold text-gray-900 mb-4">
-                Ça y est ! Ton moment revie !
-              </h4>
-              <p className="text-lg text-gray-600">
-                La vidéo se lance automatiquement et ton souvenir reprend vie comme par magie !
-              </p>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -357,7 +394,16 @@ export default function Home() {
               </div>
             </div>
             
-                         {/* Grille des occasions */}
+            {/* Bouton Commander des photos - centré entre les deux colonnes */}
+            <div className="flex justify-center mt-12 mb-8">
+              <Button asChild size="lg" className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-8 py-4 text-xl rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 hover:-translate-y-1">
+                <Link href="/commander">
+                  Commander des photos
+                </Link>
+              </Button>
+            </div>
+            
+            {/* Grille des occasions */}
              <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mt-12">
                <div className="group text-center p-8 bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer">
                  <div className="w-16 h-16 mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 flex items-center justify-center">
@@ -415,7 +461,7 @@ export default function Home() {
               width="100%"
               height="100%"
               src="https://www.youtube.com/embed/pb2mCS0OgAI"
-              title="Méthode pas à pas REVELO"
+                              title="Méthode pas à pas REVILA"
               frameBorder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
@@ -716,10 +762,8 @@ export default function Home() {
 
       {/* Section Call-to-Action avec image de fond */}
       <section className="relative py-16 md:py-20 overflow-hidden">
-        {/* Image de fond avec overlay */}
-        <div className="absolute inset-0 bg-gradient-to-r from-blue-900/80 to-purple-900/80">
-          <div className="absolute inset-0 bg-black/20"></div>
-        </div>
+        {/* Overlay dégradé rouge-jaune avec ombre stylée */}
+        <div className="absolute inset-0 bg-gradient-to-br from-red-600/60 via-orange-500/50 to-yellow-400/40 shadow-2xl"></div>
         
         {/* Contenu centré */}
         <div className="relative z-10 container mx-auto px-4 text-center">
@@ -744,12 +788,10 @@ export default function Home() {
       {/* Section FAQ */}
       <section id="faq" className="py-20 px-4 bg-gray-50">
         <div className="container mx-auto max-w-4xl">
-          <h3 className="text-4xl font-bold text-center text-gray-900 mb-4">
-            Quick Answers
-          </h3>
-          <p className="text-xl text-center text-gray-600 mb-12">
-            Les réponses à vos questions les plus fréquentes
-          </p>
+
+                      <h3 className="text-3xl md:text-4xl font-bold text-center text-gray-900 mb-12">
+              Les réponses à vos questions les plus fréquentes
+            </h3>
           
           <div className="space-y-4">
             {faqItems.map((item, index) => (
@@ -779,7 +821,7 @@ export default function Home() {
       {/* Footer simple */}
       <footer className="bg-white py-12 border-t">
         <div className="container mx-auto px-4 text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">REVELO</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">REVILA</h2>
           <p className="text-gray-600">Photos magiques qui prennent vie</p>
         </div>
       </footer>

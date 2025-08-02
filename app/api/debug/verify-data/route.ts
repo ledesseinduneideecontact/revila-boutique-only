@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { supabaseAdmin } from '@/lib/supabase'
 
 /**
  * Route de vérification des données Supabase
@@ -7,6 +6,13 @@ import { supabaseAdmin } from '@/lib/supabase'
  */
 export async function GET(request: NextRequest) {
   try {
+    // Import dynamique pour éviter les erreurs de build
+    const { supabaseAdmin } = await import('@/lib/supabase')
+    
+    if (!supabaseAdmin) {
+      return NextResponse.json({ error: 'Supabase not configured' }, { status: 500 })
+    }
+    
     const { searchParams } = new URL(request.url)
     const orderId = searchParams.get('orderId')
 

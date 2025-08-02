@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { supabaseAdmin } from '@/lib/supabase'
-import { stripe } from '@/lib/stripe'
 
 export async function PUT(request: NextRequest) {
   console.log('🔄 Starting order update with files...')
   try {
+    // Import dynamique pour éviter les erreurs de build
+    const { supabaseAdmin } = await import('@/lib/supabase')
+    const { stripe } = await import('@/lib/stripe')
+    
     const formData = await request.formData()
     
     // Récupérer les données du formulaire

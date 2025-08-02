@@ -1,12 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { supabaseAdmin, enrichOrderItemsWithUrls } from '@/lib/supabase'
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    // Import dynamique pour éviter les erreurs de build
+    const { supabaseAdmin, enrichOrderItemsWithUrls } = await import('@/lib/supabase')
+    
     const { id } = await params
+    
+    if (!supabaseAdmin) {
+      return NextResponse.json({ error: 'Supabase not configured' }, { status: 500 })
+    }
+    
     const { data: order, error } = await supabaseAdmin
       .from('orders')
       .select(`
@@ -44,9 +51,16 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    // Import dynamique pour éviter les erreurs de build
+    const { supabaseAdmin } = await import('@/lib/supabase')
+    
     const { id } = await params
     const body = await request.json()
     const { status } = body
+
+    if (!supabaseAdmin) {
+      return NextResponse.json({ error: 'Supabase not configured' }, { status: 500 })
+    }
 
     const { error } = await supabaseAdmin
       .from('orders')
@@ -70,7 +84,15 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    // Import dynamique pour éviter les erreurs de build
+    const { supabaseAdmin } = await import('@/lib/supabase')
+    
     const { id } = await params
+    
+    if (!supabaseAdmin) {
+      return NextResponse.json({ error: 'Supabase not configured' }, { status: 500 })
+    }
+    
     // Supprimer d'abord les items associés
     await supabaseAdmin
       .from('order_items')

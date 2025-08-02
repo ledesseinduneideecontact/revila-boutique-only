@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { supabaseAdmin } from '@/lib/supabase'
 
 export async function POST(request: NextRequest) {
   try {
+    // Import dynamique pour éviter les erreurs de build
+    const { supabaseAdmin } = await import('@/lib/supabase')
+    
     const formData = await request.formData()
     
     // Récupérer les données du formulaire

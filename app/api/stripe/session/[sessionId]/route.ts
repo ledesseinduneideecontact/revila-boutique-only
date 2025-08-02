@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { stripe } from '@/lib/stripe'
 
 export async function GET(
   request: NextRequest,
@@ -16,6 +15,9 @@ export async function GET(
     }
 
     console.log('🔍 Retrieving Stripe session:', sessionId)
+
+    // Import dynamique de Stripe pour éviter les erreurs de build
+    const { stripe } = await import('@/lib/stripe')
 
     // Récupérer la session Stripe avec les données étendues
     const session = await stripe.checkout.sessions.retrieve(sessionId, {

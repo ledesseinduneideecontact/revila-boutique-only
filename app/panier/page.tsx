@@ -34,6 +34,34 @@ function CheckoutForm({
     try {
       console.log('💳 Confirmation du paiement avec clientSecret:', paymentData.clientSecret)
 
+      // Vérifier d'abord si le payment intent est toujours valide
+      try {
+        const validationResponse = await fetch(`/api/orders/validate-payment-intent/${paymentData.clientSecret.split('_secret_')[0]}`)
+        const validationData = await validationResponse.json()
+        
+        if (!validationResponse.ok) {
+          console.error('❌ Payment intent invalide:', validationData)
+          setError('Le paiement a expiré. Veuillez recommencer votre commande.')
+          sessionStorage.removeItem('paymentData')
+          return
+        }
+        
+        if (!validationData.validation.is_valid) {
+          console.error('❌ Payment intent status invalide:', validationData.paymentIntent.status)
+          setError('Le statut du paiement est invalide. Veuillez recommencer votre commande.')
+          sessionStorage.removeItem('paymentData')
+          return
+        }
+        
+        console.log('✅ Payment intent validé:', validationData.paymentIntent.status)
+        
+      } catch (validationError) {
+        console.error('❌ Erreur lors de la validation du payment intent:', validationError)
+        setError('Impossible de valider le paiement. Veuillez recommencer votre commande.')
+        sessionStorage.removeItem('paymentData')
+        return
+      }
+
       // Confirmer le paiement avec le clientSecret déjà créé
       const result = await stripe.confirmCardPayment(paymentData.clientSecret, {
         payment_method: {
@@ -54,7 +82,18 @@ function CheckoutForm({
 
       if (result.error) {
         console.error('❌ Erreur de paiement:', result.error)
-        setError(result.error.message || 'Erreur de paiement')
+        
+        // Gestion spécifique des erreurs Stripe
+        if (result.error.type === 'card_error') {
+          setError(`Erreur de carte: ${result.error.message}`)
+        } else if (result.error.type === 'validation_error') {
+          setError(`Erreur de validation: ${result.error.message}`)
+        } else if (result.error.type === 'invalid_request_error') {
+          setError('Le paiement a expiré ou est invalide. Veuillez recommencer votre commande.')
+          sessionStorage.removeItem('paymentData')
+        } else {
+          setError(result.error.message || 'Erreur de paiement')
+        }
       } else {
         // Paiement réussi - le webhook Stripe se chargera du reste
         console.log(`✅ Paiement réussi pour la commande ${paymentData.orderNumber} avec ${paymentData.filesUploaded} fichiers`)
@@ -173,7 +212,7 @@ export default function Panier() {
         <div className="container mx-auto px-4">
           <div className="text-center">
             <h1 className="text-5xl font-black text-accent-primary tracking-tight">
-              REVELO
+              REVILA
             </h1>
             <p className="text-text-secondary mt-3 font-semibold text-lg">Photos magiques qui prennent vie</p>
           </div>
