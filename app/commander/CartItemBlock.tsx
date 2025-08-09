@@ -153,7 +153,7 @@ export default function CartItemBlock({
                 style={{ perspective: '1000px' }}
               >
                 <div
-                  className={`relative w-full h-full transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] ${item.orientation === 'landscape' ? (isBackShown ? 'flip-landscape-to-back' : 'flip-landscape-to-front') : ''}`}
+                  className={`relative w-full h-full transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] ${item.orientation === 'landscape' ? (isBackShown ? 'twostep-landscape-to-back' : 'twostep-landscape-to-front') : ''}`}
                   style={{
                     aspectRatio: isBackShown ? '2 / 3' : (item.orientation === 'landscape' ? '3 / 2' : '2 / 3'),
                     transform: isBackShown ? 'rotateY(180deg)' : 'rotateY(0deg)',
