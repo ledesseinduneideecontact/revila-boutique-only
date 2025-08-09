@@ -33,6 +33,7 @@ export default function CartItemBlock({
   const [isBackShown, setIsBackShown] = useState(false)
   const [showMessageNudge, setShowMessageNudge] = useState(false)
   const [showSignatureNudge, setShowSignatureNudge] = useState(false)
+  const [shapePortrait, setShapePortrait] = useState(false)
 
   const isPreviewReady = Boolean(item.photoPreview && item.videoPreview)
 
@@ -51,6 +52,18 @@ export default function CartItemBlock({
       return () => clearTimeout(t)
     }
   }, [item.message, item.signature])
+
+  // Synchronise le ratio avec l'animation 2 temps en paysage
+  useEffect(() => {
+    if (item.orientation !== 'landscape') {
+      setShapePortrait(true)
+      return
+    }
+    const mid = setTimeout(() => {
+      setShapePortrait(isBackShown)
+    }, 330)
+    return () => clearTimeout(mid)
+  }, [isBackShown, item.orientation])
   
   // États pour le recadrage
   const [showCropper, setShowCropper] = useState(false)
@@ -155,7 +168,7 @@ export default function CartItemBlock({
                 <div
                   className={`relative w-full h-full transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] ${item.orientation === 'landscape' ? (isBackShown ? 'twostep-landscape-to-back' : 'twostep-landscape-to-front') : ''}`}
                   style={{
-                    aspectRatio: isBackShown ? '2 / 3' : (item.orientation === 'landscape' ? '3 / 2' : '2 / 3'),
+                    aspectRatio: item.orientation === 'landscape' ? (shapePortrait ? '2 / 3' : '3 / 2') : '2 / 3',
                     transform: isBackShown ? 'rotateY(180deg)' : 'rotateY(0deg)',
                     transformStyle: 'preserve-3d'
                   }}
