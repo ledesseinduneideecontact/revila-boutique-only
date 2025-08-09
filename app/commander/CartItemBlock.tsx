@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { Caveat } from 'next/font/google'
 import { Plus, X, Copy, Image, Video, Upload, Crop, ChevronDown, ChevronUp, MessageSquare, Play, XCircle, Gift } from 'lucide-react'
 import { CartItem } from '@/types'
@@ -31,6 +31,26 @@ export default function CartItemBlock({
   const videoInputRef = useRef<HTMLInputElement>(null)
   const [isPreviewPlaying, setIsPreviewPlaying] = useState(false)
   const [isBackShown, setIsBackShown] = useState(false)
+  const [showMessageNudge, setShowMessageNudge] = useState(false)
+  const [showSignatureNudge, setShowSignatureNudge] = useState(false)
+
+  const isPreviewReady = Boolean(item.photoPreview && item.videoPreview)
+
+  useEffect(() => {
+    if (isPreviewReady && !item.message) {
+      setShowMessageNudge(true)
+      const t = setTimeout(() => setShowMessageNudge(false), 3000)
+      return () => clearTimeout(t)
+    }
+  }, [isPreviewReady, item.message])
+
+  useEffect(() => {
+    if (item.message && !item.signature) {
+      setShowSignatureNudge(true)
+      const t = setTimeout(() => setShowSignatureNudge(false), 3000)
+      return () => clearTimeout(t)
+    }
+  }, [item.message, item.signature])
   
   // États pour le recadrage
   const [showCropper, setShowCropper] = useState(false)
@@ -127,18 +147,19 @@ export default function CartItemBlock({
         <div className="grid md:grid-cols-2 gap-6">
           {/* Colonne gauche: Aperçu 10x15 + aperçu étiquette */}
           <div className="space-y-4">
-            <div
-              className="w-full max-w-[360px] mx-auto rounded-xl border border-gray-200 overflow-hidden bg-gray-50"
-              style={{ perspective: '1000px' }}
-            >
+            {isPreviewReady ? (
               <div
-                className="relative w-full h-full transition-transform duration-500"
-                style={{
-                  aspectRatio: isBackShown ? '2 / 3' : (item.orientation === 'landscape' ? '3 / 2' : '2 / 3'),
-                  transform: isBackShown ? 'rotateY(180deg)' : 'rotateY(0deg)',
-                  transformStyle: 'preserve-3d'
-                }}
+                className={`w-full max-w-[360px] mx-auto rounded-xl border border-gray-200 overflow-hidden bg-gray-50 transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${isPreviewReady ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}
+                style={{ perspective: '1000px' }}
               >
+                <div
+                  className="relative w-full h-full transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)]"
+                  style={{
+                    aspectRatio: '2 / 3',
+                    transform: isBackShown ? 'rotateY(180deg)' : 'rotateY(0deg)',
+                    transformStyle: 'preserve-3d'
+                  }}
+                >
                 {/* Face avant */}
                 <div className="absolute inset-0" style={{ backfaceVisibility: 'hidden' }}>
                   {isPreviewPlaying && item.videoPreview ? (
@@ -210,33 +231,46 @@ export default function CartItemBlock({
                     </div>
                     <div className="p-4 flex-1">
                       <div className="bg-white border border-gray-200 rounded-xl p-4 h-full flex flex-col">
-                        <div className="text-xs text-gray-500 mb-2">Aperçu de l'étiquette</div>
-                        <div
-                          className={`${caveat.className} text-[clamp(14px,2.4vw,18px)] text-gray-800 whitespace-pre-wrap min-h-[56px] outline-none`}
-                          contentEditable
-                          suppressContentEditableWarning
-                          onInput={(e) => onUpdate(item.id, { message: (e.currentTarget.textContent || '').slice(0, 160) })}
-                        >
-                          {item.message || '—'}
-                        </div>
+                        {/* Message editable */}
+                        <textarea
+                          value={item.message}
+                          onChange={(e) => onUpdate(item.id, { message: e.target.value.slice(0, 160) })}
+                          placeholder={showMessageNudge ? 'Écrivez un petit mot…' : ''}
+                          className={`${caveat.className} text-[clamp(14px,2.4vw,18px)] text-gray-800 whitespace-pre-wrap min-h-[56px] bg-transparent resize-none focus:outline-none`}
+                          rows={3}
+                          maxLength={160}
+                        />
+                        {/* Nudge message */}
+                        {showMessageNudge && !item.message && (
+                          <div className="text-xs text-blue-600 mt-2 animate-pulse">Ajoutez un message personnalisé ✍️</div>
+                        )}
                         <div className="mt-auto text-right">
-                          <span
-                            className={`${caveat.className} text-[clamp(16px,2.8vw,22px)] font-semibold text-gray-800 underline underline-offset-2 outline-none`}
-                            contentEditable
-                            suppressContentEditableWarning
-                            onInput={(e) => onUpdate(item.id, { signature: (e.currentTarget.textContent || '').slice(0, 24) })}
-                          >
-                            {item.signature || ''}
-                          </span>
+                          <input
+                            type="text"
+                            value={item.signature}
+                            onChange={(e) => onUpdate(item.id, { signature: e.target.value.slice(0, 24) })}
+                            placeholder={showSignatureNudge ? 'Votre signature…' : ''}
+                            className={`${caveat.className} text-[clamp(16px,2.8vw,22px)] font-semibold text-gray-800 underline underline-offset-2 bg-transparent focus:outline-none text-right w-full`}
+                            maxLength={24}
+                          />
+                          {showSignatureNudge && !item.signature && (
+                            <div className="text-xs text-blue-600 mt-1 animate-pulse">Laissez votre signature ✒️</div>
+                          )}
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
+            ) : (
+              <div className="w-full max-w-[360px] mx-auto rounded-xl border border-dashed border-gray-300 bg-gray-50 p-6 text-center text-gray-600 select-none">
+                <div className="mb-2 font-medium">Aperçu indisponible</div>
+                <div className="text-sm">Ajoutez une photo et une vidéo pour voir la prévisualisation.</div>
+              </div>
+            )}
 
-            {/* Boutons Avant / Dos */}
+            {/* Boutons Avant / Dos (uniquement quand l'aperçu est prêt) */}
+            {isPreviewReady && (
             <div className="flex justify-center gap-3">
               <button
                 type="button"
@@ -253,6 +287,7 @@ export default function CartItemBlock({
                 Dos
               </button>
             </div>
+            )}
 
             {/* Aperçu étiquette (déplacé dans le panneau message) */}
 
@@ -409,7 +444,6 @@ export default function CartItemBlock({
                   {/* Bloc bas arrondi */}
                   <div className="p-4">
                     <div className="bg-white border border-gray-200 rounded-xl p-4">
-                      <div className="text-xs text-gray-500 mb-2">Aperçu de l'étiquette</div>
                       <div className={`${caveat.className} text-base text-gray-800 whitespace-pre-wrap min-h-[56px]`}>
                         {item.message || '—'}
                       </div>
