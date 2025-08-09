@@ -149,14 +149,16 @@ export default function CartItemBlock({
           <div className="space-y-4">
             {isPreviewReady ? (
               <div
-                className={`w-full max-w-[360px] mx-auto rounded-xl border border-gray-200 overflow-hidden bg-gray-50 transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${isPreviewReady ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}
+                className={`w-full max-w-[360px] mx-auto rounded-xl border border-gray-200 overflow-hidden bg-white transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${isPreviewReady ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}
                 style={{ perspective: '1000px' }}
               >
                 <div
-                  className="relative w-full h-full transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)]"
+                  className={`relative w-full h-full transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] ${item.orientation === 'landscape' ? (isBackShown ? 'flip-landscape-to-back' : 'flip-landscape-to-front') : ''}`}
                   style={{
-                    aspectRatio: '2 / 3',
-                    transform: isBackShown ? 'rotateY(180deg)' : 'rotateY(0deg)',
+                    aspectRatio: isBackShown ? '2 / 3' : (item.orientation === 'landscape' ? '3 / 2' : '2 / 3'),
+                    transform: item.orientation === 'landscape'
+                      ? undefined
+                      : (isBackShown ? 'rotateY(180deg)' : 'rotateY(0deg)'),
                     transformStyle: 'preserve-3d'
                   }}
                 >
@@ -222,7 +224,7 @@ export default function CartItemBlock({
                   style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
                 >
                   <div className="w-full h-full flex flex-col">
-                    <div className="w-full bg-gray-100 flex justify-center p-2">
+                    <div className="w-full bg-white flex justify-center p-2">
                       <img
                         src="/etiquette-carre.jpg"
                         alt="Etiquette haut"
@@ -242,7 +244,12 @@ export default function CartItemBlock({
                         />
                         {/* Nudge message */}
                         {showMessageNudge && !item.message && (
-                          <div className="text-xs text-blue-600 mt-2 animate-pulse">Ajoutez un message personnalisé ✍️</div>
+                          <div className="relative mt-2 nudge-3s">
+                            <div className="absolute -top-3 left-2 w-0 h-0 border-l-8 border-l-transparent border-b-8 border-b-blue-500 border-r-8 border-r-transparent"></div>
+                            <div className="text-xs text-white bg-blue-500 inline-block px-2 py-1 rounded">
+                              Vous pouvez laisser un message personnalisé au dos de cette photo
+                            </div>
+                          </div>
                         )}
                         <div className="mt-auto text-right">
                           <input
@@ -262,6 +269,7 @@ export default function CartItemBlock({
                   </div>
                 </div>
               </div>
+            </div>
             ) : (
               <div className="w-full max-w-[360px] mx-auto rounded-xl border border-dashed border-gray-300 bg-gray-50 p-6 text-center text-gray-600 select-none">
                 <div className="mb-2 font-medium">Aperçu indisponible</div>
@@ -284,7 +292,7 @@ export default function CartItemBlock({
                 onClick={() => setIsBackShown(true)}
                 className={`px-4 py-1 rounded-lg border ${isBackShown ? 'bg-black text-white' : 'bg-white text-black'}`}
               >
-                Dos
+                Ajouter un message personnalisé
               </button>
             </div>
             )}
