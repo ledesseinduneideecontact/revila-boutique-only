@@ -30,13 +30,8 @@ export default function CartItemBlock({
   const photoInputRef = useRef<HTMLInputElement>(null)
   const videoInputRef = useRef<HTMLInputElement>(null)
   const [isPreviewPlaying, setIsPreviewPlaying] = useState(false)
-  const [isBackShown, setIsBackShown] = useState(false)
   const [showMessageNudge, setShowMessageNudge] = useState(false)
   const [showSignatureNudge, setShowSignatureNudge] = useState(false)
-  const [shapePortrait, setShapePortrait] = useState(false)
-  const [isFlipping, setIsFlipping] = useState(false)
-
-  const FLIP_DURATION_MS = 1000
 
   const isPreviewReady = Boolean(item.photoPreview && item.videoPreview)
 
@@ -56,17 +51,7 @@ export default function CartItemBlock({
     }
   }, [item.message, item.signature])
 
-  // Synchronise le ratio avec l'animation 2 temps en paysage
-  useEffect(() => {
-    if (item.orientation !== 'landscape') {
-      setShapePortrait(true)
-      return
-    }
-    const mid = setTimeout(() => {
-      setShapePortrait(isBackShown)
-    }, Math.floor(FLIP_DURATION_MS * 0.45))
-    return () => clearTimeout(mid)
-  }, [isBackShown, item.orientation])
+  // Pas de flip désormais
   
   // États pour le recadrage
   const [showCropper, setShowCropper] = useState(false)
@@ -291,25 +276,7 @@ export default function CartItemBlock({
               </div>
             )}
 
-            {/* Boutons Avant / Dos (uniquement quand l'aperçu est prêt) */}
-            {isPreviewReady && (
-            <div className="flex justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => setIsBackShown(false)}
-                className={`px-4 py-1 rounded-lg border ${!isBackShown ? 'bg-black text-white' : 'bg-white text-black'}`}
-              >
-                Avant
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsBackShown(true)}
-                className={`px-4 py-1 rounded-lg border ${isBackShown ? 'bg-black text-white' : 'bg-white text-black'}`}
-              >
-                Ajouter un message personnalisé
-              </button>
-            </div>
-            )}
+            {/* Boutons retirés */}
 
             {/* Aperçu étiquette (déplacé dans le panneau message) */}
 
