@@ -249,6 +249,15 @@ export async function POST(request: NextRequest) {
         
         // Créer l'enregistrement de l'item de commande
         console.log(`📸 Creating order item ${position}...`)
+        // Déterminer si c'est un cadeau et les informations d'adresse
+        const isGift = Boolean(giftFirstName || giftLastName || giftAddress || giftPostalCode || giftCity)
+        const recipientName = isGift 
+          ? `${giftFirstName || ''} ${giftLastName || ''}`.trim()
+          : `${firstName} ${lastName}`.trim()
+        const recipientAddress = isGift ? giftAddress : address
+        const recipientPostalCode = isGift ? giftPostalCode : postalCode
+        const recipientCity = isGift ? giftCity : city
+
         const { error: itemError } = await supabaseAdmin
           .from('order_items')
           .insert({
@@ -266,7 +275,11 @@ export async function POST(request: NextRequest) {
             message_signature: signature?.trim() || null,
             unit_price: subtotalAmount / (itemIndex + 1),
             gcs_upload_status: 'uploaded',
-            gift_address: giftAddressText,
+            cadeau: isGift,
+            nom: recipientName || null,
+            adresse: recipientAddress || null,
+            code_postal: recipientPostalCode || null,
+            ville: recipientCity || null,
           })
         
         if (itemError) {

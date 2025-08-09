@@ -405,9 +405,16 @@ export default function CartItemBlock({
             <div className="mt-3 grid md:grid-cols-2 gap-3 bg-white border border-emerald-200 rounded-lg p-3">
               <input
                 type="text"
-                placeholder="Destinataire"
-                value={item.giftRecipient || ''}
-                onChange={(e) => onUpdate(item.id, { giftRecipient: e.target.value })}
+                placeholder="Prénom"
+                value={item.giftFirstName || ''}
+                onChange={(e) => onUpdate(item.id, { giftFirstName: e.target.value })}
+                className="w-full px-3 py-2 border rounded-lg"
+              />
+              <input
+                type="text"
+                placeholder="Nom"
+                value={item.giftLastName || ''}
+                onChange={(e) => onUpdate(item.id, { giftLastName: e.target.value })}
                 className="w-full px-3 py-2 border rounded-lg"
               />
               <input
@@ -434,9 +441,9 @@ export default function CartItemBlock({
               <input
                 type="text"
                 placeholder="Pays"
-                value={item.giftCountry || ''}
-                onChange={(e) => onUpdate(item.id, { giftCountry: e.target.value })}
-                className="px-3 py-2 border rounded-lg"
+                value="France"
+                readOnly
+                className="px-3 py-2 border rounded-lg bg-gray-100 cursor-not-allowed"
               />
               <p className="text-xs text-gray-500 md:col-span-2">Cette adresse sera utilisée uniquement pour cette photo magique.</p>
             </div>

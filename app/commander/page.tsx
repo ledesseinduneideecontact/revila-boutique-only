@@ -505,10 +505,9 @@ export default function Commander() {
                 <input
                   type="text"
                   placeholder="Pays *"
-                  value={customerInfo.country}
-                  onChange={(e) => setCustomerInfo({ ...customerInfo, country: e.target.value })}
-                  className="w-full px-4 py-3 border-2 border-border-light rounded-xl focus:border-accent-primary focus:outline-none transition-all duration-300"
-                  required
+                  value="France"
+                  readOnly
+                  className="w-full px-4 py-3 border-2 border-border-light rounded-xl bg-gray-100 cursor-not-allowed"
                 />
               </div>
             </CardContent>

@@ -76,10 +76,11 @@ export interface CartItem {
   // Cadeau par item
   giftEnabled?: boolean
   giftRecipient?: string
+  giftFirstName?: string
+  giftLastName?: string
   giftAddress?: string
   giftPostalCode?: string
   giftCity?: string
-  giftCountry?: string
   // Orientation de la photo pour l'aperçu et le recadrage
   orientation?: 'portrait' | 'landscape'
   // Source originale haute résolution pour permettre un re-recadrage propre
