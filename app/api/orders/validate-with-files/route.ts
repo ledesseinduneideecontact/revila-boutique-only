@@ -76,6 +76,7 @@ export async function POST(request: NextRequest) {
       const videoFile = formData.get(`items[${itemIndex}][video]`) as File
       const message = formData.get(`items[${itemIndex}][message]`) as string
       const signature = formData.get(`items[${itemIndex}][signature]`) as string
+      const giftAddress = formData.get(`items[${itemIndex}][adresse]`) as string
       
       if (!photoFile || !videoFile || !message || !signature) {
         break // Plus d'items
@@ -133,6 +134,7 @@ export async function POST(request: NextRequest) {
             message_signature: signature,
             unit_price: subtotalAmount / (itemIndex + 1),
             gcs_upload_status: 'uploaded',
+            gift_address: giftAddress && giftAddress.trim() !== '' ? giftAddress : null,
           })
           
         cartItems.push({

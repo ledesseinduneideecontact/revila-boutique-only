@@ -6,8 +6,9 @@ import { X, Check, RotateCw } from 'lucide-react'
 
 interface PhotoCropperProps {
   imageSrc: string
-  onCropComplete: (croppedImage: File) => void
+  onCropComplete: (croppedImage: File, meta: { orientation: 'portrait' | 'landscape' }) => void
   onCancel: () => void
+  initialOrientation?: 'portrait' | 'landscape'
 }
 
 interface Point {
@@ -22,15 +23,16 @@ interface Area {
   height: number
 }
 
-export default function PhotoCropper({ imageSrc, onCropComplete, onCancel }: PhotoCropperProps) {
+export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initialOrientation = 'portrait' }: PhotoCropperProps) {
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 })
   const [zoom, setZoom] = useState(1)
   const [rotation, setRotation] = useState(0)
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null)
   const [isProcessing, setIsProcessing] = useState(false)
 
-  // Ratio pour format photo 10cm x 15cm
-  const PHOTO_ASPECT_RATIO = 2 / 3 // Format portrait (10/15)
+  // Ratio pour format photo 10cm x 15cm (portrait) ou 15x10 (paysage)
+  const [orientation, setOrientation] = useState<'portrait' | 'landscape'>(initialOrientation)
+  const PHOTO_ASPECT_RATIO = orientation === 'portrait' ? 2 / 3 : 3 / 2
 
   const onCropCompleteCallback = useCallback(
     (croppedArea: Area, croppedAreaPixels: Area) => {
@@ -56,8 +58,10 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel }: Pho
       })
 
       // Calculer les dimensions finales en respectant le ratio et la qualité d'impression
-      const targetWidth = 1500 // Largeur cible pour 15cm à 300 DPI
-      const targetHeight = Math.round(targetWidth / PHOTO_ASPECT_RATIO) // Hauteur proportionnelle
+      // Dimension cible: côté long ~1800px (≈ 15cm @ 300DPI), respecte l'orientation
+      const longSide = 1800
+      const targetWidth = orientation === 'portrait' ? Math.round(longSide * (2/3)) : longSide
+      const targetHeight = orientation === 'portrait' ? longSide : Math.round(longSide * (2/3))
       
       canvas.width = targetWidth
       canvas.height = targetHeight
@@ -91,7 +95,7 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel }: Pho
             type: 'image/jpeg',
             lastModified: Date.now(),
           })
-          onCropComplete(croppedFile)
+          onCropComplete(croppedFile, { orientation })
         }
         setIsProcessing(false)
       }, 'image/jpeg', 0.9)
@@ -110,7 +114,7 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel }: Pho
         <div className="flex justify-between items-center mb-6">
           <div>
             <h3 className="text-xl font-bold text-gray-800">Recadrer votre photo</h3>
-            <p className="text-sm text-gray-600">Format d'impression 10cm × 15cm</p>
+            <p className="text-sm text-gray-600">Format d'impression 10×15 ou 15×10</p>
           </div>
           <button
             onClick={onCancel}
@@ -144,6 +148,24 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel }: Pho
 
         {/* Contrôles */}
         <div className="space-y-4 mb-6">
+          {/* Orientation */}
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-medium text-gray-700">Orientation:</span>
+            <button
+              type="button"
+              onClick={() => setOrientation('portrait')}
+              className={`px-3 py-1 rounded border text-sm ${orientation==='portrait' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}`}
+            >
+              10×15 (portrait)
+            </button>
+            <button
+              type="button"
+              onClick={() => setOrientation('landscape')}
+              className={`px-3 py-1 rounded border text-sm ${orientation==='landscape' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}`}
+            >
+              15×10 (paysage)
+            </button>
+          </div>
           
           {/* Zoom */}
           <div>

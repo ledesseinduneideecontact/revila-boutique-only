@@ -58,6 +58,7 @@ export interface OrderItem {
   is_printed?: boolean
   last_verified_at?: string
   created_at: string
+  gift_address?: string
 }
 
 // Alias pour compatibilité
@@ -72,6 +73,17 @@ export interface CartItem {
   message: string
   signature: string
   showMessage: boolean
+  // Cadeau par item
+  giftEnabled?: boolean
+  giftRecipient?: string
+  giftAddress?: string
+  giftPostalCode?: string
+  giftCity?: string
+  giftCountry?: string
+  // Orientation de la photo pour l'aperçu et le recadrage
+  orientation?: 'portrait' | 'landscape'
+  // Source originale haute résolution pour permettre un re-recadrage propre
+  photoOriginalUrl?: string
 }
 
 export const PRICING = {

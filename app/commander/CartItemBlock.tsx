@@ -1,9 +1,12 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { Plus, X, Copy, Image, Video, Upload, Crop, ChevronDown, ChevronUp, MessageSquare } from 'lucide-react'
+import { Caveat } from 'next/font/google'
+import { Plus, X, Copy, Image, Video, Upload, Crop, ChevronDown, ChevronUp, MessageSquare, Play, XCircle, Gift } from 'lucide-react'
 import { CartItem } from '@/types'
 import PhotoCropper from '@/components/PhotoCropper'
+
+const caveat = Caveat({ subsets: ['latin'], weight: ['400', '700'] })
 
 interface CartItemBlockProps {
   item: CartItem
@@ -26,6 +29,8 @@ export default function CartItemBlock({
 }: CartItemBlockProps) {
   const photoInputRef = useRef<HTMLInputElement>(null)
   const videoInputRef = useRef<HTMLInputElement>(null)
+  const [isPreviewPlaying, setIsPreviewPlaying] = useState(false)
+  const [isBackShown, setIsBackShown] = useState(false)
   
   // États pour le recadrage
   const [showCropper, setShowCropper] = useState(false)
@@ -53,7 +58,12 @@ export default function CartItemBlock({
 
   // Nouvelle fonction pour gérer la sélection de photo
   const handlePhotoSelection = (file: File) => {
+    // Nettoyer l'ancienne source si c'était un blob
+    if (item.photoOriginalUrl && item.photoOriginalUrl.startsWith('blob:')) {
+      try { URL.revokeObjectURL(item.photoOriginalUrl) } catch {}
+    }
     const url = URL.createObjectURL(file)
+    onUpdate(item.id, { photoOriginalUrl: url })
     setOriginalImageSrc(url)
     setShowCropper(true)
   }
@@ -69,22 +79,22 @@ export default function CartItemBlock({
   }
 
   // Gérer la validation du recadrage
-  const handleCropComplete = (croppedFile: File) => {
+  const handleCropComplete = (croppedFile: File, meta: { orientation: 'portrait' | 'landscape' }) => {
     onPhotoUpload(item.id, croppedFile)
+    onUpdate(item.id, { orientation: meta.orientation })
     setShowCropper(false)
-    URL.revokeObjectURL(originalImageSrc) // Nettoyer l'URL temporaire
+    // Ne pas révoquer ici pour garder la source disponible au re-recadrage
   }
 
   // Gérer l'annulation du recadrage
   const handleCropCancel = () => {
     setShowCropper(false)
-    URL.revokeObjectURL(originalImageSrc) // Nettoyer l'URL temporaire
+    // Garder la source pour un recadrage ultérieur
   }
 
   return (
     <>
       <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 space-y-6 border border-orange-200 shadow-sm">
-        
         {/* Header avec numéro et boutons */}
         <div className="flex justify-between items-center">
           <h4 className="font-bold text-lg text-gray-800 flex items-center gap-2">
@@ -113,9 +123,144 @@ export default function CartItemBlock({
           </div>
         </div>
 
-        {/* Upload Photo et Vidéo côte à côte */}
-        <div className="grid grid-cols-2 gap-6">
-          
+        {/* Prévisualisation (gauche) + Uploads (droite) */}
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Colonne gauche: Aperçu 10x15 + aperçu étiquette */}
+          <div className="space-y-4">
+            <div
+              className="w-full max-w-[360px] mx-auto rounded-xl border border-gray-200 overflow-hidden bg-gray-50"
+              style={{ perspective: '1000px' }}
+            >
+              <div
+                className="relative w-full h-full transition-transform duration-500"
+                style={{
+                  aspectRatio: isBackShown ? '2 / 3' : (item.orientation === 'landscape' ? '3 / 2' : '2 / 3'),
+                  transform: isBackShown ? 'rotateY(180deg)' : 'rotateY(0deg)',
+                  transformStyle: 'preserve-3d'
+                }}
+              >
+                {/* Face avant */}
+                <div className="absolute inset-0" style={{ backfaceVisibility: 'hidden' }}>
+                  {isPreviewPlaying && item.videoPreview ? (
+                    <div className="w-full h-full relative">
+                      <video
+                        src={item.videoPreview}
+                        className="w-full h-full object-contain"
+                        autoPlay
+                        controls
+                        muted
+                        playsInline
+                        onEnded={() => setIsPreviewPlaying(false)}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setIsPreviewPlaying(false)}
+                        className="absolute top-2 right-2 bg-black/60 text-white rounded-full p-1"
+                        aria-label="Fermer la lecture"
+                      >
+                        <XCircle className="w-5 h-5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (item.videoPreview) setIsPreviewPlaying(true)
+                      }}
+                      className="w-full h-full relative group"
+                      title={item.videoPreview ? 'Cliquer pour lire la vidéo' : 'Ajoutez une vidéo pour activer la lecture'}
+                    >
+                      {item.photoPreview ? (
+                        <img
+                          src={item.photoPreview}
+                          alt="Aperçu 10x15"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center text-gray-500">
+                          <Image className="w-10 h-10 mb-2" />
+                          <span className="text-sm">Aperçu 10×15</span>
+                          <span className="text-xs text-gray-400">Téléversez d'abord une photo</span>
+                        </div>
+                      )}
+                      {item.videoPreview && (
+                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                          <div className="bg-white/90 text-gray-800 rounded-full px-3 py-1 flex items-center gap-2 shadow">
+                            <Play className="w-4 h-4" />
+                            <span className="text-xs font-medium">Lire la vidéo</span>
+                          </div>
+                        </div>
+                      )}
+                    </button>
+                  )}
+                </div>
+
+                {/* Face arrière */}
+                <div
+                  className="absolute inset-0 bg-white"
+                  style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
+                >
+                  <div className="w-full h-full flex flex-col">
+                    <div className="w-full bg-gray-100 flex justify-center p-2">
+                      <img
+                        src="/etiquette-carre.jpg"
+                        alt="Etiquette haut"
+                        className="max-w-[80%] h-auto object-contain"
+                      />
+                    </div>
+                    <div className="p-4 flex-1">
+                      <div className="bg-white border border-gray-200 rounded-xl p-4 h-full flex flex-col">
+                        <div className="text-xs text-gray-500 mb-2">Aperçu de l'étiquette</div>
+                        <div
+                          className={`${caveat.className} text-[clamp(14px,2.4vw,18px)] text-gray-800 whitespace-pre-wrap min-h-[56px] outline-none`}
+                          contentEditable
+                          suppressContentEditableWarning
+                          onInput={(e) => onUpdate(item.id, { message: (e.currentTarget.textContent || '').slice(0, 160) })}
+                        >
+                          {item.message || '—'}
+                        </div>
+                        <div className="mt-auto text-right">
+                          <span
+                            className={`${caveat.className} text-[clamp(16px,2.8vw,22px)] font-semibold text-gray-800 underline underline-offset-2 outline-none`}
+                            contentEditable
+                            suppressContentEditableWarning
+                            onInput={(e) => onUpdate(item.id, { signature: (e.currentTarget.textContent || '').slice(0, 24) })}
+                          >
+                            {item.signature || ''}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Boutons Avant / Dos */}
+            <div className="flex justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setIsBackShown(false)}
+                className={`px-4 py-1 rounded-lg border ${!isBackShown ? 'bg-black text-white' : 'bg-white text-black'}`}
+              >
+                Avant
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsBackShown(true)}
+                className={`px-4 py-1 rounded-lg border ${isBackShown ? 'bg-black text-white' : 'bg-white text-black'}`}
+              >
+                Dos
+              </button>
+            </div>
+
+            {/* Aperçu étiquette (déplacé dans le panneau message) */}
+
+            {/* Cadeau: panneau déroulant (déplacé sous message personnalisé) */}
+          </div>
+
+          {/* Colonne droite: Uploads photo/vidéo */}
+          <div className="space-y-6">
           {/* Photo Upload */}
           <div className="space-y-3">
             <label className="block text-sm font-semibold text-gray-700">📸 Photo</label>
@@ -125,23 +270,16 @@ export default function CartItemBlock({
               accept="image/*"
               className="hidden"
               onChange={(e) => {
-                console.log('📸 Photo input changed!', e.target.files)
                 const file = e.target.files?.[0]
                 if (file) {
-                  console.log('📸 Photo file selected:', file.name)
                   handlePhotoSelection(file)
                 }
               }}
             />
-            
             {item.photoPreview ? (
               <div className="relative group">
                 <div className="w-full h-32 bg-gray-50 rounded-lg border-2 border-gray-200 overflow-hidden flex items-center justify-center">
-                  <img
-                    src={item.photoPreview}
-                    alt="Aperçu photo"
-                    className="max-w-full max-h-full object-contain"
-                  />
+                    <img src={item.photoPreview} alt="Aperçu photo" className="max-w-full max-h-full object-contain" />
                 </div>
                 <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center gap-2">
                   <button
@@ -154,8 +292,9 @@ export default function CartItemBlock({
                   <button
                     type="button"
                     onClick={() => {
-                      if (item.photoPreview) {
-                        setOriginalImageSrc(item.photoPreview)
+                        const sourceUrl = item.photoOriginalUrl || item.photoPreview
+                        if (sourceUrl) {
+                          setOriginalImageSrc(sourceUrl)
                         setShowCropper(true)
                       }
                     }}
@@ -190,44 +329,41 @@ export default function CartItemBlock({
               accept="video/*"
               className="hidden"
               onChange={(e) => {
-                console.log('🎬 Video input changed!', e.target.files)
                 const file = e.target.files?.[0]
                 if (file) {
-                  console.log('🎬 Video file selected:', file.name)
                   onVideoUpload(item.id, file)
                 }
               }}
             />
-            
-            {item.videoPreview ? (
-              <div className="relative group">
-                <div className="w-full h-32 bg-gray-50 rounded-lg border-2 border-gray-200 overflow-hidden flex items-center justify-center">
-                  <video
-                    src={item.videoPreview}
-                    className="max-w-full max-h-full object-contain"
-                    controls
-                  />
+              {item.videoPreview ? (
+                <div className="relative group">
+                  <div className="w-full h-32 bg-gray-50 rounded-lg border-2 border-gray-200 overflow-hidden flex items-center justify-center">
+                    <video src={item.videoPreview} className="max-w-full max-h-full object-contain" controls />
+                  </div>
+                  {/* Overlay centré pour changer la vidéo */}
+                  <div className="absolute inset-0 rounded-lg bg-black/0 group-hover:bg-black/30 transition flex items-center justify-center opacity-0 group-hover:opacity-100">
+                    <button
+                      type="button"
+                      onClick={() => videoInputRef.current?.click()}
+                      className="px-3 py-1 bg-white/90 text-gray-800 rounded text-xs font-medium shadow"
+                    >
+                      Changer la vidéo
+                    </button>
+                  </div>
+                  {/* Bouton discret en haut à droite */}
+                  <button
+                    type="button"
+                    onClick={() => videoInputRef.current?.click()}
+                    className="absolute top-2 right-2 bg-black/70 text-white p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <Upload className="w-4 h-4" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => videoInputRef.current?.click()}
-                  className="absolute top-2 right-2 bg-black/70 text-white p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity"
-                >
-                  <Upload className="w-4 h-4" />
-                </button>
-              </div>
-            ) : (
+              ) : (
               <div
                 onDrop={handleVideoDrop}
                 onDragOver={(e) => e.preventDefault()}
-                onClick={() => {
-                  console.log('🎬 Video zone clicked!', videoInputRef.current)
-                  if (videoInputRef.current) {
-                    videoInputRef.current.click()
-                  } else {
-                    console.error('❌ Video input ref is null!')
-                  }
-                }}
+                  onClick={() => videoInputRef.current?.click()}
                 className="w-full h-32 border-2 border-dashed border-gray-300 rounded-lg hover:border-orange-400 hover:bg-orange-50 transition-colors cursor-pointer flex flex-col items-center justify-center text-gray-600"
               >
                 <Video className="w-8 h-8 mb-2" />
@@ -235,6 +371,7 @@ export default function CartItemBlock({
                 <span className="text-xs text-gray-500">ou cliquez pour parcourir</span>
               </div>
             )}
+            </div>
           </div>
         </div>
 
@@ -257,11 +394,38 @@ export default function CartItemBlock({
           </button>
 
           {item.showMessage && (
-            <div className="mt-4 space-y-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <div className="grid md:grid-cols-2 gap-4">
+                {/* Aperçu étiquette à gauche */}
+                <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                  {/* Bandeau haut image */}
+                  <div className="w-full bg-gray-100 flex justify-center">
+                    <img
+                      src="/etiquette-carre.jpg"
+                      alt="Etiquette haut"
+                      className="w-[40vw] max-w-full h-auto object-contain"
+                    />
+                  </div>
+                  {/* Bloc bas arrondi */}
+                  <div className="p-4">
+                    <div className="bg-white border border-gray-200 rounded-xl p-4">
+                      <div className="text-xs text-gray-500 mb-2">Aperçu de l'étiquette</div>
+                      <div className={`${caveat.className} text-base text-gray-800 whitespace-pre-wrap min-h-[56px]`}>
+                        {item.message || '—'}
+                      </div>
+                      <div className="mt-3 text-right">
+                        <span className={`${caveat.className} text-lg font-semibold text-gray-800 underline underline-offset-2`}>
+                          {item.signature || ''}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Formulaire message à droite */}
+                <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Message personnalisé
-                </label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Message personnalisé</label>
                 <textarea
                   value={item.message}
                   onChange={(e) => onUpdate(item.id, { message: e.target.value })}
@@ -270,15 +434,10 @@ export default function CartItemBlock({
                   rows={3}
                   maxLength={500}
                 />
-                <p className="text-xs text-gray-500 mt-1">
-                  {item.message.length}/500 caractères
-                </p>
+                    <p className="text-xs text-gray-500 mt-1">{item.message.length}/500 caractères</p>
               </div>
-
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Signature
-                </label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Signature</label>
                 <input
                   type="text"
                   value={item.signature}
@@ -287,19 +446,74 @@ export default function CartItemBlock({
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   maxLength={100}
                 />
-                <p className="text-xs text-gray-500 mt-1">
-                  {item.signature.length}/100 caractères
-                </p>
+                    <p className="text-xs text-gray-500 mt-1">{item.signature.length}/100 caractères</p>
+                  </div>
+                  <div className="text-xs text-gray-600 bg-white p-3 rounded border">
+                    <strong>💡 Astuce :</strong> Ces informations seront imprimées au dos de votre photo magique. Utilisez des caractères simples pour une meilleure lisibilité.
+                  </div>
+                </div>
               </div>
 
-              <div className="text-xs text-gray-600 bg-white p-3 rounded border">
-                <strong>💡 Astuce :</strong> Ces informations seront imprimées au dos de votre photo magique. 
-                Utilisez des caractères simples pour une meilleure lisibilité.
-              </div>
+              {/* Fin panneau message */}
             </div>
           )}
         </div>
 
+      </div>
+
+      {/* Section indépendante: Envoyer comme cadeau */}
+      <div className="mt-4">
+        <button
+          type="button"
+          onClick={() => onUpdate(item.id, { giftEnabled: !item.giftEnabled })}
+          className="flex items-center justify-between w-full p-3 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition-colors"
+        >
+          <div className="flex items-center gap-2 text-emerald-700">
+            <Gift className="w-5 h-5" />
+            <span className="font-medium">{item.giftEnabled ? 'Envoyer comme cadeau (ouvert)' : 'Envoyer comme cadeau'}</span>
+          </div>
+          {item.giftEnabled ? <ChevronUp className="w-5 h-5 text-emerald-700" /> : <ChevronDown className="w-5 h-5 text-emerald-700" />}
+        </button>
+        {item.giftEnabled && (
+          <div className="mt-3 grid md:grid-cols-2 gap-3 bg-white border border-emerald-200 rounded-lg p-3">
+            <input
+              type="text"
+              placeholder="Destinataire"
+              value={item.giftRecipient || ''}
+              onChange={(e) => onUpdate(item.id, { giftRecipient: e.target.value })}
+              className="w-full px-3 py-2 border rounded-lg"
+            />
+            <input
+              type="text"
+              placeholder="Adresse postale"
+              value={item.giftAddress || ''}
+              onChange={(e) => onUpdate(item.id, { giftAddress: e.target.value })}
+              className="w-full px-3 py-2 border rounded-lg md:col-span-2"
+            />
+            <input
+              type="text"
+              placeholder="Code postal"
+              value={item.giftPostalCode || ''}
+              onChange={(e) => onUpdate(item.id, { giftPostalCode: e.target.value })}
+              className="px-3 py-2 border rounded-lg"
+            />
+            <input
+              type="text"
+              placeholder="Ville"
+              value={item.giftCity || ''}
+              onChange={(e) => onUpdate(item.id, { giftCity: e.target.value })}
+              className="px-3 py-2 border rounded-lg"
+            />
+            <input
+              type="text"
+              placeholder="Pays"
+              value={item.giftCountry || ''}
+              onChange={(e) => onUpdate(item.id, { giftCountry: e.target.value })}
+              className="px-3 py-2 border rounded-lg"
+            />
+            <p className="text-xs text-gray-500 md:col-span-2">Cette adresse sera utilisée uniquement pour cette photo magique.</p>
+          </div>
+        )}
       </div>
 
       {/* Modal de recadrage */}
@@ -308,6 +522,7 @@ export default function CartItemBlock({
           imageSrc={originalImageSrc}
           onCropComplete={handleCropComplete}
           onCancel={handleCropCancel}
+          initialOrientation={item.orientation || 'portrait'}
         />
       )}
     </>

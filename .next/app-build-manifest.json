@@ -1,5 +1,10 @@
 {
   "pages": {
+    "/api/health/route": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/api/health/route.js"
+    ],
     "/layout": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
@@ -11,15 +16,11 @@
       "static/chunks/main-app.js",
       "static/chunks/app/page.js"
     ],
-    "/tuto/page": [
+    "/commander/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/tuto/page.js"
-    ],
-    "/mariage/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/mariage/page.js"
+      "static/css/app/commander/page.css",
+      "static/chunks/app/commander/page.js"
     ]
   }
 }

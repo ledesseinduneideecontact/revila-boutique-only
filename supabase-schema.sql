@@ -90,6 +90,8 @@ ALTER TABLE order_items ADD COLUMN IF NOT EXISTS message_text text;
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS message_signature character varying(255);
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS nfc_tag_id character varying(100);
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS is_printed boolean default false;
+-- Adresse cadeau par item (texte libre multi-lignes)
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS gift_address text;
 
 -- ⚠️ ANCIENS BUCKETS (obsolètes - remplacés par revive.v3)
 -- INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

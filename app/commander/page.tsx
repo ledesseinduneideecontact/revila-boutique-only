@@ -48,6 +48,8 @@ export default function Commander() {
         message: '',
         signature: '',
         showMessage: false,
+          giftEnabled: false,
+          orientation: 'portrait'
       }])
     }
   }, [])
@@ -71,6 +73,9 @@ export default function Commander() {
       message: '',
       signature: '',
       showMessage: false,
+      giftEnabled: false,
+      orientation: 'portrait',
+      photoOriginalUrl: ''
     }
     const newItems = [...cartItems, newItem]
     setCartItems(newItems)
@@ -99,6 +104,14 @@ export default function Commander() {
       message: itemToDuplicate.message,
       signature: itemToDuplicate.signature,
       showMessage: itemToDuplicate.showMessage,
+      giftEnabled: itemToDuplicate.giftEnabled ?? false,
+      giftRecipient: itemToDuplicate.giftRecipient,
+      giftAddress: itemToDuplicate.giftAddress,
+      giftPostalCode: itemToDuplicate.giftPostalCode,
+      giftCity: itemToDuplicate.giftCity,
+      giftCountry: itemToDuplicate.giftCountry,
+      orientation: itemToDuplicate.orientation || 'portrait',
+      photoOriginalUrl: itemToDuplicate.photoOriginalUrl
     }
     setCartItems([...cartItems, newItem])
   }
@@ -143,7 +156,8 @@ export default function Commander() {
 
   const calculateTotal = () => {
     const subtotal = calculateSubtotal()
-    const totalWithShipping = subtotal + PRICING.shipping
+    const shipping = cartItems.length > 0 ? PRICING.shipping : 0
+    const totalWithShipping = subtotal + shipping
     const total = totalWithShipping - promoDiscount
     return Math.max(0, total)
   }
@@ -222,6 +236,19 @@ export default function Commander() {
         }
         formData.append(`items[${index}][message]`, item.message || '')
         formData.append(`items[${index}][signature]`, item.signature || '')
+        // Adresse cadeau optionnelle par item (si activée)
+        const hasGift = item.giftEnabled && (item.giftAddress || item.giftPostalCode || item.giftCity || item.giftCountry || item.giftRecipient)
+        if (hasGift) {
+          const adresse = [
+            item.giftRecipient ? `Destinataire: ${item.giftRecipient}` : '',
+            item.giftAddress || '',
+            [item.giftPostalCode || '', item.giftCity || ''].filter(Boolean).join(' '),
+            item.giftCountry || ''
+          ].filter(Boolean).join('\n')
+          formData.append(`items[${index}][adresse]`, adresse)
+        } else {
+          formData.append(`items[${index}][adresse]`, '')
+        }
       })
 
       if (total <= 0) {
@@ -454,7 +481,7 @@ export default function Commander() {
                 <Tag className="w-5 h-5" />
                 Code promo
               </CardTitle>
-              <p className="text-white/80 mt-1">Utilisez NOEL pour 15% de réduction</p>
+               {/* Indication promo retirée sur demande */}
             </CardHeader>
             <CardContent className="p-6 bg-white/50 backdrop-blur-sm">
               <div className="flex gap-3">

@@ -172,6 +172,7 @@ export async function POST(request: NextRequest) {
       const videoFile = formData.get(`items[${itemIndex}][video]`) as File
       const message = formData.get(`items[${itemIndex}][message]`) as string
       const signature = formData.get(`items[${itemIndex}][signature]`) as string
+      const giftAddress = formData.get(`items[${itemIndex}][adresse]`) as string
       
       console.log(`📋 Item ${itemIndex} data:`, {
         hasPhoto: !!photoFile && photoFile.size > 0,
@@ -212,6 +213,7 @@ export async function POST(request: NextRequest) {
           .upload(photoPath, photoFile, {
             cacheControl: '3600',
             upsert: true
+            gift_address: giftAddress && giftAddress.trim() !== '' ? giftAddress : null,
           })
         
         if (photoUploadError) {
