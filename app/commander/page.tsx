@@ -79,6 +79,12 @@ export default function Commander() {
     }
     const newItems = [...cartItems, newItem]
     setCartItems(newItems)
+    // Replier les volets des autres items et focus sur le nouveau
+    setCartItems(prev => prev.map((it, idx) => idx === prev.length - 1 ? it : { ...it, showMessage: false, giftEnabled: false }))
+    setTimeout(() => {
+      const el = document.getElementById(`cart-item-${newItem.id}`)
+      el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 50)
     console.log('✅ Item added successfully! New items:', newItems.length)
   }
 
@@ -113,7 +119,13 @@ export default function Commander() {
       orientation: itemToDuplicate.orientation || 'portrait',
       photoOriginalUrl: itemToDuplicate.photoOriginalUrl
     }
-    setCartItems([...cartItems, newItem])
+    const next = [...cartItems, newItem]
+    setCartItems(next)
+    setCartItems(prev => prev.map((it, idx) => idx === prev.length - 1 ? it : { ...it, showMessage: false, giftEnabled: false }))
+    setTimeout(() => {
+      const el = document.getElementById(`cart-item-${newItem.id}`)
+      el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 50)
   }
 
   const updateCartItem = (id: string, updates: Partial<CartItem>) => {
@@ -151,12 +163,34 @@ export default function Commander() {
       subtotal = photoPrice * photoCount
     }
     
+    // Ajouter 2€ par item avec option cadeau renseignée
+    const giftOptions = cartItems.reduce((sum, it) => {
+      const hasGift = it.giftEnabled && (
+        it.giftRecipient || it.giftAddress || it.giftPostalCode || it.giftCity || it.giftCountry
+      )
+      return sum + (hasGift ? 1 : 0)
+    }, 0)
     return subtotal
+  }
+
+  const getGiftCompletedCount = () => {
+    return cartItems.reduce((sum, it) => {
+      const complete = !!(it.giftEnabled && it.giftRecipient && it.giftAddress && it.giftPostalCode && it.giftCity && it.giftCountry)
+      return sum + (complete ? 1 : 0)
+    }, 0)
+  }
+
+  const getShippingAmount = () => {
+    if (cartItems.length === 0) return 0
+    const giftCount = getGiftCompletedCount()
+    if (giftCount === 0) return PRICING.shipping // 2.99€
+    if (giftCount === cartItems.length) return 2 * giftCount // 2€ par photo, pas de 2.99
+    return PRICING.shipping + 2 * giftCount // 2.99 + 2x
   }
 
   const calculateTotal = () => {
     const subtotal = calculateSubtotal()
-    const shipping = cartItems.length > 0 ? PRICING.shipping : 0
+    const shipping = getShippingAmount()
     const totalWithShipping = subtotal + shipping
     const total = totalWithShipping - promoDiscount
     return Math.max(0, total)
@@ -302,13 +336,19 @@ export default function Commander() {
 
       const { clientSecret, orderId, orderNumber, filesUploaded } = responseData
 
+      // Calculs détaillés pour cohérence d'affichage dans /panier
+      const shipping = getShippingAmount()
+      const subtotal = calculateSubtotal()
+
       sessionStorage.setItem('paymentData', JSON.stringify({
         clientSecret,
         orderId,
         orderNumber,
         customerInfo,
         total: total <= 0 ? 0.01 : total,
-        filesUploaded
+        filesUploaded,
+        shipping,
+        subtotal
       }))
       
       router.push('/panier')
@@ -547,9 +587,7 @@ export default function Commander() {
                 </div>
                 <div className="flex justify-between items-center py-3 border-b border-border-light">
                   <span className="font-medium text-text-primary">Livraison</span>
-                  <span className="font-semibold text-text-primary">
-                    {cartItems.length > 0 ? `${PRICING.shipping}€` : '0€'}
-                  </span>
+                  <span className="font-semibold text-text-primary">{getShippingAmount().toFixed(2)}€</span>
                 </div>
                 
                 {promoApplied && (

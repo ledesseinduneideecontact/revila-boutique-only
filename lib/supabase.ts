@@ -5,15 +5,22 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
-// Créer les clients seulement si les variables sont présentes
-export const supabase = supabaseUrl && supabaseAnonKey 
-  ? createClient(supabaseUrl, supabaseAnonKey)
-  : null
+// Création sûre pour éviter un crash si l'URL est invalide
+function safeCreate(url?: string, key?: string) {
+  try {
+    if (!url || !key) return null
+    // Valide l'URL
+    // eslint-disable-next-line no-new
+    new URL(url)
+    return createClient(url, key)
+  } catch {
+    return null
+  }
+}
 
-// Client avec les droits service role pour les opérations admin
-export const supabaseAdmin = supabaseUrl && supabaseServiceKey
-  ? createClient(supabaseUrl, supabaseServiceKey)
-  : null
+// Clients Supabase (retournent null si variables manquantes/invalides)
+export const supabase = safeCreate(supabaseUrl, supabaseAnonKey)
+export const supabaseAdmin = safeCreate(supabaseUrl, supabaseServiceKey)
 
 /**
  * Génère l'URL publique d'un fichier stocké dans Supabase Storage

@@ -32,6 +32,7 @@ export default function CartItemBlock({
   const [isPreviewPlaying, setIsPreviewPlaying] = useState(false)
   const [showMessageNudge, setShowMessageNudge] = useState(false)
   const [showSignatureNudge, setShowSignatureNudge] = useState(false)
+  
 
   const isPreviewReady = Boolean(item.photoPreview && item.videoPreview)
 
@@ -115,7 +116,7 @@ export default function CartItemBlock({
 
   return (
     <>
-      <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 space-y-6 border border-orange-200 shadow-sm">
+      <div id={`cart-item-${item.id}`} className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 space-y-6 border border-orange-200 shadow-sm">
         {/* Header avec numéro et boutons */}
         <div className="flex justify-between items-center">
           <h4 className="font-bold text-lg text-gray-800 flex items-center gap-2">
@@ -125,18 +126,15 @@ export default function CartItemBlock({
             Photo magique #{index + 1}
           </h4>
           <div className="flex items-center gap-2">
-            <div className="relative">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => onDuplicate(item.id)}
                 className="text-orange-500 hover:text-orange-700 hover:bg-orange-50 rounded-full p-2 transition-colors"
-                title="Dupliquer ce bloc"
+                title="Dupliquer"
               >
                 <Copy className="h-5 w-5" />
               </button>
-              <div className="absolute right-0 mt-1 bg-white border rounded shadow hidden group-hover:flex">
-                <button type="button" onClick={() => { onDuplicate(item.id); onDuplicate(item.id); onDuplicate(item.id); onDuplicate(item.id); }} className="px-2 py-1 text-xs hover:bg-gray-50">+4</button>
-              </div>
             </div>
             <button
               type="button"
@@ -150,18 +148,20 @@ export default function CartItemBlock({
         </div>
 
         {/* Prévisualisation (gauche) + Uploads (droite) */}
-        <div className="grid md:grid-cols-2 gap-6">
-          {/* Colonne gauche: Aperçu 10x15 + aperçu étiquette */}
-          <div className="space-y-4">
-            {isPreviewReady ? (
-              <div className="w-full max-w-[360px] mx-auto border border-gray-200 overflow-hidden bg-[#F3F3F3]">
+        <div className={`grid gap-6 ${isPreviewReady ? 'md:grid-cols-2' : ''}`}>
+          {/* Colonne gauche: Aperçu 10x15 */}
+          {isPreviewReady && (
+          <div className={`space-y-4 transition-all duration-300 ${isPreviewReady ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4 pointer-events-none'}`}>
+            <div className="w-full max-w-[360px] mx-auto border border-gray-200 overflow-hidden bg-[#F3F3F3]">
                 <div className="w-full relative" style={{ aspectRatio: item.orientation === 'landscape' ? '3 / 2' : '2 / 3' }}>
-                  <div className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center">
-                    <div className="bg-black/60 text-white rounded-full px-3 py-1 flex items-center gap-2 shadow">
-                      <Play className="w-4 h-4" />
-                      <span className="text-xs font-medium">Cliquer pour prévisualiser</span>
+                  {!isPreviewPlaying && !!item.videoPreview && (
+                    <div className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center">
+                      <div className="bg-black/60 text-white rounded-full px-3 py-1 flex items-center gap-2 shadow">
+                        <Play className="w-4 h-4" />
+                        <span className="text-xs font-medium">Cliquer pour prévisualiser</span>
+                      </div>
                     </div>
-                  </div>
+                  )}
                   <button
                     type="button"
                     onClick={() => { if (item.videoPreview) setIsPreviewPlaying(true) }}
@@ -185,24 +185,13 @@ export default function CartItemBlock({
                 </div>
                 {/* Bloc d'étiquette supprimé pour simplification */}
               </div>
-            ) : (
-              <div className="w-full max-w-[360px] mx-auto rounded-xl border border-dashed border-gray-300 bg-gray-50 p-6 text-center text-gray-600 select-none">
-                <div className="mb-2 font-medium">Aperçu indisponible</div>
-                <div className="text-sm">Ajoutez une photo et une vidéo pour voir la prévisualisation.</div>
-              </div>
-            )}
-
-            {/* Boutons retirés */}
-
-            {/* Aperçu étiquette (déplacé dans le panneau message) */}
-
-            {/* Cadeau: panneau déroulant (déplacé sous message personnalisé) */}
           </div>
+          )}
 
           {/* Colonne droite: Uploads photo/vidéo */}
-          <div className="space-y-6">
+          <div className={`space-y-6 transition-all duration-300 ${isPreviewReady ? 'max-w-none md:max-w-full translate-x-0' : 'max-w-md mx-auto md:col-span-2 mt-0'}`}>
           {/* Photo Upload */}
-          <div className="space-y-3">
+          <div className={`space-y-3 ${isPreviewReady ? '' : 'mt-0'}`}>
             <label className="block text-sm font-semibold text-gray-700">📸 Photo</label>
             <input
               ref={photoInputRef}
@@ -218,7 +207,7 @@ export default function CartItemBlock({
             />
             {item.photoPreview ? (
               <div className="relative group">
-                <div className="w-full h-32 bg-gray-50 rounded-lg border-2 border-gray-200 overflow-hidden flex items-center justify-center">
+              <div className="w-full h-40 bg-gray-50 rounded-lg border-2 border-gray-200 overflow-hidden flex items-center justify-center px-6">
                     <img src={item.photoPreview} alt="Aperçu photo" className="max-w-full max-h-full object-contain" />
                 </div>
                 <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center gap-2">
@@ -250,7 +239,7 @@ export default function CartItemBlock({
                 onDrop={handlePhotoDrop}
                 onDragOver={(e) => e.preventDefault()}
                 onClick={openPhotoPicker}
-                className="w-full h-32 border-2 border-dashed border-gray-300 rounded-lg hover:border-orange-400 hover:bg-orange-50 transition-colors cursor-pointer flex flex-col items-center justify-center text-gray-600"
+                className="w-full h-40 border-2 border-dashed border-gray-300 rounded-lg hover:border-orange-400 hover:bg-orange-50 transition-colors cursor-pointer flex flex-col items-center justify-center text-gray-600 px-6"
               >
                 <Image className="w-8 h-8 mb-2" />
                 <span className="text-sm font-medium">Glissez votre photo ici</span>
@@ -261,7 +250,7 @@ export default function CartItemBlock({
           </div>
 
           {/* Video Upload */}
-          <div className="space-y-3">
+          <div className={`space-y-3 ${isPreviewReady ? '' : 'mt-0'}`}>
             <label className="block text-sm font-semibold text-gray-700">🎬 Vidéo</label>
             <input
               ref={videoInputRef}
@@ -277,7 +266,7 @@ export default function CartItemBlock({
             />
               {item.videoPreview ? (
                 <div className="relative group">
-                  <div className="w-full h-32 bg-gray-50 rounded-lg border-2 border-gray-200 overflow-hidden flex items-center justify-center">
+              <div className="w-full h-40 bg-gray-50 rounded-lg border-2 border-gray-200 overflow-hidden flex items-center justify-center px-6">
                     <video src={item.videoPreview} className="max-w-full max-h-full object-contain" controls />
                   </div>
                   {/* Overlay centré pour changer la vidéo */}
@@ -304,7 +293,7 @@ export default function CartItemBlock({
                 onDrop={handleVideoDrop}
                 onDragOver={(e) => e.preventDefault()}
                   onClick={() => videoInputRef.current?.click()}
-                className="w-full h-32 border-2 border-dashed border-gray-300 rounded-lg hover:border-orange-400 hover:bg-orange-50 transition-colors cursor-pointer flex flex-col items-center justify-center text-gray-600"
+                className="w-full h-40 border-2 border-dashed border-gray-300 rounded-lg hover:border-orange-400 hover:bg-orange-50 transition-colors cursor-pointer flex flex-col items-center justify-center text-gray-600 px-6"
               >
                 <Video className="w-8 h-8 mb-2" />
                 <span className="text-sm font-medium">Glissez votre vidéo ici</span>
@@ -350,7 +339,7 @@ export default function CartItemBlock({
                   {/* Bloc bas arrondi */}
                   <div className="p-4">
                     <div className="bg-white border border-gray-200 rounded-xl p-4">
-                      <div className={`${caveat.className} text-base text-gray-800 whitespace-pre-wrap min-h-[56px]`}>
+                      <div className={`${caveat.className} text-base text-gray-800 whitespace-pre-wrap break-words min-h-[56px]`}>
                         {item.message || '—'}
                       </div>
                       <div className="mt-3 text-right">
@@ -366,15 +355,15 @@ export default function CartItemBlock({
                 <div className="space-y-4">
               <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Message personnalisé</label>
-                <textarea
-                  value={item.message}
-                  onChange={(e) => onUpdate(item.id, { message: e.target.value })}
-                  placeholder="Écrivez votre message personnalisé ici..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-                  rows={3}
-                  maxLength={500}
-                />
-                    <p className="text-xs text-gray-500 mt-1">{item.message.length}/500 caractères</p>
+                    <textarea
+                      value={item.message}
+                      onChange={(e) => onUpdate(item.id, { message: e.target.value.slice(0, 250) })}
+                      placeholder="Écrivez votre message personnalisé ici..."
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none break-words"
+                      rows={4}
+                      maxLength={250}
+                    />
+                    <p className="text-xs text-gray-500 mt-1">{item.message.length}/250 caractères</p>
               </div>
               <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Signature</label>
@@ -399,61 +388,61 @@ export default function CartItemBlock({
           )}
         </div>
 
-      </div>
+        {/* Section indépendante: Envoyer comme cadeau (toujours sous Message personnalisé) */}
+        <div className="mt-4">
+          <button
+            type="button"
+            onClick={() => onUpdate(item.id, { giftEnabled: !item.giftEnabled })}
+            className="flex items-center justify-between w-full p-3 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition-colors"
+          >
+            <div className="flex items-center gap-2 text-emerald-700">
+              <Gift className="w-5 h-5" />
+              <span className="font-medium">{item.giftEnabled ? 'Envoyer comme cadeau (2€) (ouvert)' : 'Envoyer comme cadeau (2€)'}</span>
+            </div>
+            {item.giftEnabled ? <ChevronUp className="w-5 h-5 text-emerald-700" /> : <ChevronDown className="w-5 h-5 text-emerald-700" />}
+          </button>
+          {item.giftEnabled && (
+            <div className="mt-3 grid md:grid-cols-2 gap-3 bg-white border border-emerald-200 rounded-lg p-3">
+              <input
+                type="text"
+                placeholder="Destinataire"
+                value={item.giftRecipient || ''}
+                onChange={(e) => onUpdate(item.id, { giftRecipient: e.target.value })}
+                className="w-full px-3 py-2 border rounded-lg"
+              />
+              <input
+                type="text"
+                placeholder="Adresse postale"
+                value={item.giftAddress || ''}
+                onChange={(e) => onUpdate(item.id, { giftAddress: e.target.value })}
+                className="w-full px-3 py-2 border rounded-lg md:col-span-2"
+              />
+              <input
+                type="text"
+                placeholder="Code postal"
+                value={item.giftPostalCode || ''}
+                onChange={(e) => onUpdate(item.id, { giftPostalCode: e.target.value })}
+                className="px-3 py-2 border rounded-lg"
+              />
+              <input
+                type="text"
+                placeholder="Ville"
+                value={item.giftCity || ''}
+                onChange={(e) => onUpdate(item.id, { giftCity: e.target.value })}
+                className="px-3 py-2 border rounded-lg"
+              />
+              <input
+                type="text"
+                placeholder="Pays"
+                value={item.giftCountry || ''}
+                onChange={(e) => onUpdate(item.id, { giftCountry: e.target.value })}
+                className="px-3 py-2 border rounded-lg"
+              />
+              <p className="text-xs text-gray-500 md:col-span-2">Cette adresse sera utilisée uniquement pour cette photo magique.</p>
+            </div>
+          )}
+        </div>
 
-      {/* Section indépendante: Envoyer comme cadeau */}
-      <div className="mt-4">
-        <button
-          type="button"
-          onClick={() => onUpdate(item.id, { giftEnabled: !item.giftEnabled })}
-          className="flex items-center justify-between w-full p-3 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition-colors"
-        >
-          <div className="flex items-center gap-2 text-emerald-700">
-            <Gift className="w-5 h-5" />
-            <span className="font-medium">{item.giftEnabled ? 'Envoyer comme cadeau (ouvert)' : 'Envoyer comme cadeau'}</span>
-          </div>
-          {item.giftEnabled ? <ChevronUp className="w-5 h-5 text-emerald-700" /> : <ChevronDown className="w-5 h-5 text-emerald-700" />}
-        </button>
-        {item.giftEnabled && (
-          <div className="mt-3 grid md:grid-cols-2 gap-3 bg-white border border-emerald-200 rounded-lg p-3">
-            <input
-              type="text"
-              placeholder="Destinataire"
-              value={item.giftRecipient || ''}
-              onChange={(e) => onUpdate(item.id, { giftRecipient: e.target.value })}
-              className="w-full px-3 py-2 border rounded-lg"
-            />
-            <input
-              type="text"
-              placeholder="Adresse postale"
-              value={item.giftAddress || ''}
-              onChange={(e) => onUpdate(item.id, { giftAddress: e.target.value })}
-              className="w-full px-3 py-2 border rounded-lg md:col-span-2"
-            />
-            <input
-              type="text"
-              placeholder="Code postal"
-              value={item.giftPostalCode || ''}
-              onChange={(e) => onUpdate(item.id, { giftPostalCode: e.target.value })}
-              className="px-3 py-2 border rounded-lg"
-            />
-            <input
-              type="text"
-              placeholder="Ville"
-              value={item.giftCity || ''}
-              onChange={(e) => onUpdate(item.id, { giftCity: e.target.value })}
-              className="px-3 py-2 border rounded-lg"
-            />
-            <input
-              type="text"
-              placeholder="Pays"
-              value={item.giftCountry || ''}
-              onChange={(e) => onUpdate(item.id, { giftCountry: e.target.value })}
-              className="px-3 py-2 border rounded-lg"
-            />
-            <p className="text-xs text-gray-500 md:col-span-2">Cette adresse sera utilisée uniquement pour cette photo magique.</p>
-          </div>
-        )}
       </div>
 
       {/* Modal de recadrage */}

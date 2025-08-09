@@ -206,6 +206,20 @@ export async function POST(request: NextRequest) {
       const photoPath = `${basePath}/${photoFileName}`
       const videoPath = `${basePath}/${videoFileName}`
       
+      // Construire l'adresse cadeau utilisée pour stockage:
+      // - si giftAddress fourni pour l'item → l'utiliser
+      // - sinon, fallback sur l'adresse acheteur (adresse de commande)
+      const giftAddressText = (giftAddress && giftAddress.trim() !== '')
+        ? giftAddress
+        : [
+            customerInfo.firstName || customerInfo.lastName
+              ? `Destinataire: ${[customerInfo.firstName, customerInfo.lastName].filter(Boolean).join(' ')}`
+              : null,
+            customerInfo.address || null,
+            [customerInfo.postalCode || null, customerInfo.city || null].filter(Boolean).join(' '),
+            customerInfo.country || null
+          ].filter(Boolean).join('\n') || null
+
       try {
         // Upload photo dans le bucket revive.v3
         const { error: photoUploadError } = await supabaseAdmin.storage
@@ -213,7 +227,6 @@ export async function POST(request: NextRequest) {
           .upload(photoPath, photoFile, {
             cacheControl: '3600',
             upsert: true
-            gift_address: giftAddress && giftAddress.trim() !== '' ? giftAddress : null,
           })
         
         if (photoUploadError) {
@@ -253,11 +266,14 @@ export async function POST(request: NextRequest) {
             message_signature: signature?.trim() || null,
             unit_price: subtotalAmount / (itemIndex + 1),
             gcs_upload_status: 'uploaded',
+            gift_address: giftAddressText,
           })
         
         if (itemError) {
           console.error(`❌ Order item ${position} creation error:`, itemError)
-          throw itemError
+          const message = (itemError as any)?.message || 'Insert order_items error'
+          const details = (itemError as any)?.details || ''
+          throw new Error(`Order item insert failed: ${message} ${details}`)
         }
         console.log(`✅ Order item ${position} created`)
           
@@ -367,12 +383,12 @@ export async function POST(request: NextRequest) {
       orderNumber: order.order_number,
       filesUploaded: cartItems.length,
     })
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error creating order with payment:', error)
     return NextResponse.json(
       { 
         error: 'Erreur lors de la création de la commande avec paiement',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: error?.message || 'Unknown error'
       },
       { status: 500 }
     )

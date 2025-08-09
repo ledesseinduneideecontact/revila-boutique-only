@@ -122,22 +122,31 @@ function CheckoutForm({
           </CardTitle>
         </CardHeader>
         <CardContent className="p-6 bg-white/50 backdrop-blur-sm">
-          <CardElement
-            options={{
-              style: {
-                base: {
-                  fontSize: '16px',
-                  color: '#424770',
-                  '::placeholder': {
-                    color: '#aab7c4',
+          <div className="space-y-4">
+            <CardElement
+              options={{
+                style: {
+                  base: {
+                    fontSize: '16px',
+                    color: '#424770',
+                    '::placeholder': {
+                      color: '#aab7c4',
+                    },
+                  },
+                  invalid: {
+                    color: '#9e2146',
                   },
                 },
-                invalid: {
-                  color: '#9e2146',
-                },
-              },
-            }}
-          />
+                hidePostalCode: true,
+                disableLink: true, // Désactive le bouton Link
+                hideIcon: false,
+                iconStyle: 'solid',
+              }}
+            />
+            <p className="text-sm text-gray-600 text-center">
+              Entrez vos informations de carte bancaire ci-dessus
+            </p>
+          </div>
         </CardContent>
       </Card>
 
@@ -161,10 +170,20 @@ function CheckoutForm({
       <Button
         type="submit"
         size="lg"
-        className="w-full"
+        className="w-full bg-green-600 hover:bg-green-700 text-white py-6 text-lg font-bold shadow-lg"
         disabled={!stripe || isProcessing}
       >
-        {isProcessing ? 'Traitement...' : `Payer ${paymentData.total.toFixed(2)}€`}
+        {isProcessing ? (
+          <span className="flex items-center justify-center gap-2">
+            <span className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></span>
+            Traitement en cours...
+          </span>
+        ) : (
+          <span className="flex items-center justify-center gap-3">
+            <Check className="w-6 h-6" />
+            Valider la commande • {paymentData.total.toFixed(2)}€
+          </span>
+        )}
       </Button>
     </form>
   )
@@ -233,95 +252,92 @@ export default function Panier() {
           <div></div> {/* Spacer for centering */}
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8">
-          {/* Récapitulatif */}
-          <div className="space-y-6">
-            <Card className="border border-border-light shadow-light bg-gradient-to-br from-green-50 to-green-100 rounded-3xl overflow-hidden">
-              <CardHeader className="bg-gradient-to-r from-green-500 via-emerald-500 to-teal-500 text-text-white py-6 shadow-lg">
-                <CardTitle className="text-xl font-bold flex items-center gap-3">
-                  <Check className="w-5 h-5" />
-                  Récapitulatif de la commande
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-6 space-y-4 bg-white/50 backdrop-blur-sm">
-                <div className="space-y-2">
-                  <div className="flex justify-between">
-                    <span>Commande {paymentData.orderNumber}</span>
-                    <span>{paymentData.filesUploaded} fichiers uploadés</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Sous-total</span>
-                    <span>{(paymentData.total - PRICING.shipping).toFixed(2)}€</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Livraison</span>
-                    <span>{PRICING.shipping}€</span>
-                  </div>
-                  <div className="flex justify-between font-bold text-lg pt-2 border-t">
-                    <span>Total</span>
-                    <span>{paymentData.total.toFixed(2)}€</span>
-                  </div>
+        <div className="max-w-2xl mx-auto space-y-6">
+          {/* Récapitulatif de la commande */}
+          <Card className="border border-border-light shadow-light bg-gradient-to-br from-green-50 to-green-100 rounded-3xl overflow-hidden">
+            <CardHeader className="bg-gradient-to-r from-green-500 via-emerald-500 to-teal-500 text-text-white py-6 shadow-lg">
+              <CardTitle className="text-xl font-bold flex items-center gap-3">
+                <Check className="w-5 h-5" />
+                Récapitulatif de la commande
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6 space-y-4 bg-white/50 backdrop-blur-sm">
+              <div className="space-y-2">
+                <div className="flex justify-between">
+                  <span>Commande</span>
+                  <span className="font-medium">{paymentData.orderNumber}</span>
                 </div>
-              </CardContent>
-            </Card>
+                <div className="flex justify-between">
+                  <span>Sous-total</span>
+                  <span>{(paymentData.subtotal ?? (paymentData.total - PRICING.shipping)).toFixed(2)}€</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Livraison</span>
+                  <span>{(paymentData.shipping ?? PRICING.shipping).toFixed(2)}€</span>
+                </div>
+                <div className="flex justify-between font-bold text-lg pt-2 border-t">
+                  <span>Total</span>
+                  <span>{paymentData.total.toFixed(2)}€</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
+          {/* Vos informations */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Vos informations</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="font-semibold">
+                {paymentData.customerInfo.firstName} {paymentData.customerInfo.lastName}
+              </p>
+              <p>{paymentData.customerInfo.address}</p>
+              <p>
+                {paymentData.customerInfo.postalCode} {paymentData.customerInfo.city}
+              </p>
+              <p>{paymentData.customerInfo.country}</p>
+              <p className="mt-2 text-gray-600">{paymentData.customerInfo.email}</p>
+              {paymentData.customerInfo.phone && (
+                <p className="text-gray-600">{paymentData.customerInfo.phone}</p>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Informations de paiement */}
+          {stripeBlocked ? (
             <Card>
               <CardHeader>
-                <CardTitle>Adresse de livraison</CardTitle>
+                <CardTitle>🛡️ Bloqueur de publicités détecté</CardTitle>
               </CardHeader>
-              <CardContent>
-                <p className="font-semibold">
-                  {paymentData.customerInfo.firstName} {paymentData.customerInfo.lastName}
+              <CardContent className="space-y-4">
+                <p className="text-sm text-gray-600">
+                  Votre bloqueur de publicités empêche le chargement du système de paiement sécurisé Stripe.
                 </p>
-                <p>{paymentData.customerInfo.address}</p>
-                <p>
-                  {paymentData.customerInfo.postalCode} {paymentData.customerInfo.city}
-                </p>
-                <p>{paymentData.customerInfo.country}</p>
-                <p className="mt-2 text-gray-600">{paymentData.customerInfo.email}</p>
-                {paymentData.customerInfo.phone && (
-                  <p className="text-gray-600">{paymentData.customerInfo.phone}</p>
-                )}
+                <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-soft">
+                  <p className="font-medium text-yellow-800 mb-2">Solutions :</p>
+                  <ol className="list-decimal list-inside text-sm text-yellow-700 space-y-1">
+                    <li>Désactivez temporairement votre bloqueur pour localhost</li>
+                    <li>Ajoutez *.stripe.com à votre liste blanche</li>
+                    <li>Testez en mode navigation privée</li>
+                  </ol>
+                </div>
+                <Button
+                  onClick={() => window.location.reload()}
+                  className="w-full"
+                  variant="outline"
+                >
+                  🔄 Réessayer après désactivation du bloqueur
+                </Button>
               </CardContent>
             </Card>
-          </div>
-
-          {/* Formulaire de paiement */}
-          <div>
-            {stripeBlocked ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle>🛡️ Bloqueur de publicités détecté</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="text-sm text-gray-600">
-                    Votre bloqueur de publicités empêche le chargement du système de paiement sécurisé Stripe.
-                  </p>
-                  <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-soft">
-                    <p className="font-medium text-yellow-800 mb-2">Solutions :</p>
-                    <ol className="list-decimal list-inside text-sm text-yellow-700 space-y-1">
-                      <li>Désactivez temporairement votre bloqueur pour localhost</li>
-                      <li>Ajoutez *.stripe.com à votre liste blanche</li>
-                      <li>Testez en mode navigation privée</li>
-                    </ol>
-                  </div>
-                  <Button
-                    onClick={() => window.location.reload()}
-                    className="w-full"
-                    variant="outline"
-                  >
-                    🔄 Réessayer après désactivation du bloqueur
-                  </Button>
-                </CardContent>
-              </Card>
-            ) : (
-              <Elements stripe={stripePromise}>
-                <CheckoutForm
-                  paymentData={paymentData}
-                />
-              </Elements>
-            )}
-          </div>
+          ) : (
+            <Elements stripe={stripePromise}>
+              <CheckoutForm
+                paymentData={paymentData}
+              />
+            </Elements>
+          )}
         </div>
       </div>
     </div>
