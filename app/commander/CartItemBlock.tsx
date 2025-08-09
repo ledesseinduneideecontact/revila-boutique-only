@@ -149,126 +149,31 @@ export default function CartItemBlock({
           {/* Colonne gauche: Aperçu 10x15 + aperçu étiquette */}
           <div className="space-y-4">
             {isPreviewReady ? (
-              <div
-                className={`w-full ${shapePortrait ? 'max-w-[360px]' : 'max-w-[420px]'} mx-auto rounded-xl border border-gray-200 overflow-hidden bg-[#F3F3F3] transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${isPreviewReady ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}
-                style={{ perspective: '1000px' }}
-              >
-                <div
-                  className={`relative w-full h-full transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] ${item.orientation === 'landscape' ? (isBackShown ? 'twostep-landscape-to-back' : 'twostep-landscape-to-front') : ''}`}
-                  style={{
-                    aspectRatio: item.orientation === 'landscape' ? (shapePortrait ? '2 / 3' : '3 / 2') : '2 / 3',
-                    transform: isBackShown ? 'rotateY(180deg)' : 'rotateY(0deg)',
-                    transformStyle: 'preserve-3d'
-                  }}
-                >
-                {/* Face avant */}
-                <div className="absolute inset-0" style={{ backfaceVisibility: 'hidden' }}>
-                  {isPreviewPlaying && item.videoPreview ? (
-                    <div className="w-full h-full relative">
-                      <video
-                        src={item.videoPreview}
-                        className="w-full h-full object-contain"
-                        autoPlay
-                        controls
-                        muted
-                        playsInline
-                        onEnded={() => setIsPreviewPlaying(false)}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setIsPreviewPlaying(false)}
-                        className="absolute top-2 right-2 bg-black/60 text-white rounded-full p-1"
-                        aria-label="Fermer la lecture"
-                      >
-                        <XCircle className="w-5 h-5" />
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (item.videoPreview) setIsPreviewPlaying(true)
-                      }}
-                      className="w-full h-full relative group"
-                      title={item.videoPreview ? 'Cliquer pour lire la vidéo' : 'Ajoutez une vidéo pour activer la lecture'}
-                    >
-                      {item.photoPreview ? (
-                        <img
-                          src={item.photoPreview}
-                          alt="Aperçu 10x15"
-                          className="w-full h-full object-cover"
-                        />
+              <div className="w-full max-w-[360px] mx-auto border border-gray-200 overflow-hidden bg-[#F3F3F3]">
+                <div className="w-full" style={{ aspectRatio: item.orientation === 'landscape' ? '3 / 2' : '2 / 3' }}>
+                  <button
+                    type="button"
+                    onClick={() => { if (item.videoPreview) setIsPreviewPlaying(true) }}
+                    className="w-full h-full relative group"
+                    title={item.videoPreview ? 'Cliquer pour lire la vidéo' : 'Ajoutez une vidéo pour activer la lecture'}
+                  >
+                    {isPreviewPlaying && item.videoPreview ? (
+                      <video src={item.videoPreview} className="w-full h-full object-contain" autoPlay controls muted playsInline onEnded={() => setIsPreviewPlaying(false)} />
+                    ) : (
+                      item.photoPreview ? (
+                        <img src={item.photoPreview} alt="Aperçu 10x15" className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex flex-col items-center justify-center text-gray-500">
                           <Image className="w-10 h-10 mb-2" />
                           <span className="text-sm">Aperçu 10×15</span>
                           <span className="text-xs text-gray-400">Téléversez d'abord une photo</span>
                         </div>
-                      )}
-                      {item.videoPreview && (
-                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                          <div className="bg-white/90 text-gray-800 rounded-full px-3 py-1 flex items-center gap-2 shadow">
-                            <Play className="w-4 h-4" />
-                            <span className="text-xs font-medium">Lire la vidéo</span>
-                          </div>
-                        </div>
-                      )}
-                    </button>
-                  )}
+                      )
+                    )}
+                  </button>
                 </div>
-
-                {/* Face arrière */}
-                <div
-                  className="absolute inset-0 bg-white"
-                  style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
-                >
-                  <div className="w-full h-full flex flex-col">
-                    <div className="w-full bg-white flex justify-center p-2">
-                      <img
-                        src="/etiquette-carre.jpg"
-                        alt="Etiquette haut"
-                        className="max-w-[80%] h-auto object-contain"
-                      />
-                    </div>
-                    <div className="p-4 flex-1">
-                      <div className="bg-white border border-gray-200 rounded-xl p-4 h-full flex flex-col">
-                        {/* Message editable */}
-                        <textarea
-                          value={item.message}
-                          onChange={(e) => onUpdate(item.id, { message: e.target.value.slice(0, 160) })}
-                          placeholder={showMessageNudge ? 'Écrivez un petit mot…' : ''}
-                          className={`${caveat.className} text-[clamp(14px,2.4vw,18px)] text-gray-800 whitespace-pre-wrap min-h-[56px] bg-transparent resize-none focus:outline-none`}
-                          rows={3}
-                          maxLength={160}
-                        />
-                        {/* Nudge message */}
-                        {showMessageNudge && !item.message && (
-                          <div className="relative mt-2 nudge-3s">
-                            <div className="absolute -top-3 left-2 w-0 h-0 border-l-8 border-l-transparent border-b-8 border-b-blue-500 border-r-8 border-r-transparent"></div>
-                            <div className="text-xs text-white bg-blue-500 inline-block px-2 py-1 rounded">
-                              Vous pouvez laisser un message personnalisé au dos de cette photo
-                            </div>
-                          </div>
-                        )}
-                        <div className="mt-auto text-right">
-                          <input
-                            type="text"
-                            value={item.signature}
-                            onChange={(e) => onUpdate(item.id, { signature: e.target.value.slice(0, 24) })}
-                            placeholder={showSignatureNudge ? 'Votre signature…' : ''}
-                            className={`${caveat.className} text-[clamp(16px,2.8vw,22px)] font-semibold text-gray-800 underline underline-offset-2 bg-transparent focus:outline-none text-right w-full`}
-                            maxLength={24}
-                          />
-                          {showSignatureNudge && !item.signature && (
-                            <div className="text-xs text-blue-600 mt-1 animate-pulse">Laissez votre signature ✒️</div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                {/* Bloc d'étiquette supprimé pour simplification */}
               </div>
-            </div>
             ) : (
               <div className="w-full max-w-[360px] mx-auto rounded-xl border border-dashed border-gray-300 bg-gray-50 p-6 text-center text-gray-600 select-none">
                 <div className="mb-2 font-medium">Aperçu indisponible</div>
