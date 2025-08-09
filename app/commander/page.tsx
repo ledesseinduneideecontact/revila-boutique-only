@@ -474,16 +474,16 @@ export default function Commander() {
             </CardContent>
           </Card>
 
-          {/* Section Code Promo */}
-          <Card className="border border-border-light shadow-light bg-gradient-to-br from-purple-50 to-pink-100 rounded-3xl overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] text-white py-6 shadow-lg">
+          {/* Section Code Promo (sobre en gris) */}
+          <Card className="border border-border-light shadow-light bg-gradient-to-br from-gray-50 to-gray-100 rounded-3xl overflow-hidden">
+            <CardHeader className="bg-gray-800 text-white py-6 shadow-lg">
               <CardTitle className="text-xl font-bold flex items-center gap-3">
                 <Tag className="w-5 h-5" />
                 Code promo
               </CardTitle>
                {/* Indication promo retirée sur demande */}
             </CardHeader>
-            <CardContent className="p-6 bg-white/50 backdrop-blur-sm">
+            <CardContent className="p-6 bg-white">
               <div className="flex gap-3">
                 <input
                   type="text"
@@ -497,7 +497,7 @@ export default function Commander() {
                   <Button
                     type="button"
                     onClick={applyPromoCode}
-                    className="px-6 py-3 bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] text-white rounded-xl hover:from-[#7C3AED] hover:to-[#DB2777] transition-all duration-300"
+                    className="px-6 py-3 bg-gray-800 text-white rounded-xl hover:bg-gray-700 transition-all duration-300"
                   >
                     Appliquer
                   </Button>

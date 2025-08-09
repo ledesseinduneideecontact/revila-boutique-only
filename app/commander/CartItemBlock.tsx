@@ -125,14 +125,19 @@ export default function CartItemBlock({
             Photo magique #{index + 1}
           </h4>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onDuplicate(item.id)}
-              className="text-orange-500 hover:text-orange-700 hover:bg-orange-50 rounded-full p-2 transition-colors"
-              title="Dupliquer ce bloc"
-            >
-              <Copy className="h-5 w-5" />
-            </button>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => onDuplicate(item.id)}
+                className="text-orange-500 hover:text-orange-700 hover:bg-orange-50 rounded-full p-2 transition-colors"
+                title="Dupliquer ce bloc"
+              >
+                <Copy className="h-5 w-5" />
+              </button>
+              <div className="absolute right-0 mt-1 bg-white border rounded shadow hidden group-hover:flex">
+                <button type="button" onClick={() => { onDuplicate(item.id); onDuplicate(item.id); onDuplicate(item.id); onDuplicate(item.id); }} className="px-2 py-1 text-xs hover:bg-gray-50">+4</button>
+              </div>
+            </div>
             <button
               type="button"
               onClick={() => onRemove(item.id)}
@@ -150,7 +155,13 @@ export default function CartItemBlock({
           <div className="space-y-4">
             {isPreviewReady ? (
               <div className="w-full max-w-[360px] mx-auto border border-gray-200 overflow-hidden bg-[#F3F3F3]">
-                <div className="w-full" style={{ aspectRatio: item.orientation === 'landscape' ? '3 / 2' : '2 / 3' }}>
+                <div className="w-full relative" style={{ aspectRatio: item.orientation === 'landscape' ? '3 / 2' : '2 / 3' }}>
+                  <div className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center">
+                    <div className="bg-black/60 text-white rounded-full px-3 py-1 flex items-center gap-2 shadow">
+                      <Play className="w-4 h-4" />
+                      <span className="text-xs font-medium">Cliquer pour prévisualiser</span>
+                    </div>
+                  </div>
                   <button
                     type="button"
                     onClick={() => { if (item.videoPreview) setIsPreviewPlaying(true) }}
@@ -314,6 +325,7 @@ export default function CartItemBlock({
             <div className="flex items-center gap-2">
               <MessageSquare className="w-5 h-5 text-gray-600" />
               <span className="font-medium text-gray-700">+ Message personnalisé</span>
+              <span className="text-xs text-gray-500 ml-2">(facultatif)</span>
             </div>
             {item.showMessage ? (
               <ChevronUp className="w-5 h-5 text-gray-600" />
