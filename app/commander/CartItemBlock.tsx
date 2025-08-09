@@ -149,16 +149,14 @@ export default function CartItemBlock({
           <div className="space-y-4">
             {isPreviewReady ? (
               <div
-                className={`w-full max-w-[360px] mx-auto rounded-xl border border-gray-200 overflow-hidden bg-white transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${isPreviewReady ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}
+                className={`w-full max-w-[360px] mx-auto rounded-xl border border-gray-200 overflow-hidden bg-[#F3F3F3] transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${isPreviewReady ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}
                 style={{ perspective: '1000px' }}
               >
                 <div
                   className={`relative w-full h-full transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] ${item.orientation === 'landscape' ? (isBackShown ? 'flip-landscape-to-back' : 'flip-landscape-to-front') : ''}`}
                   style={{
                     aspectRatio: isBackShown ? '2 / 3' : (item.orientation === 'landscape' ? '3 / 2' : '2 / 3'),
-                    transform: item.orientation === 'landscape'
-                      ? undefined
-                      : (isBackShown ? 'rotateY(180deg)' : 'rotateY(0deg)'),
+                    transform: isBackShown ? 'rotateY(180deg)' : 'rotateY(0deg)',
                     transformStyle: 'preserve-3d'
                   }}
                 >
