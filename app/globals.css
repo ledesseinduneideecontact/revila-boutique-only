@@ -21,8 +21,8 @@
   100% { transform: rotateY(0deg) rotateZ(0deg) scale(1); }
 }
 
-.twostep-landscape-to-back { animation: two-step-landscape-to-back 700ms cubic-bezier(.2,.8,.2,1) forwards; }
-.twostep-landscape-to-front { animation: two-step-landscape-to-front 700ms cubic-bezier(.2,.8,.2,1) forwards; }
+.twostep-landscape-to-back { animation: two-step-landscape-to-back 1000ms cubic-bezier(.2,.8,.2,1) forwards; }
+.twostep-landscape-to-front { animation: two-step-landscape-to-front 1000ms cubic-bezier(.2,.8,.2,1) forwards; }
 
 /* Nudge de 3 secondes pour guider la saisie */
 @keyframes nudge-fade {

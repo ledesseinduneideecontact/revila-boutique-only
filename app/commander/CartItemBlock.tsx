@@ -34,6 +34,9 @@ export default function CartItemBlock({
   const [showMessageNudge, setShowMessageNudge] = useState(false)
   const [showSignatureNudge, setShowSignatureNudge] = useState(false)
   const [shapePortrait, setShapePortrait] = useState(false)
+  const [isFlipping, setIsFlipping] = useState(false)
+
+  const FLIP_DURATION_MS = 1000
 
   const isPreviewReady = Boolean(item.photoPreview && item.videoPreview)
 
@@ -61,7 +64,7 @@ export default function CartItemBlock({
     }
     const mid = setTimeout(() => {
       setShapePortrait(isBackShown)
-    }, 330)
+    }, Math.floor(FLIP_DURATION_MS * 0.45))
     return () => clearTimeout(mid)
   }, [isBackShown, item.orientation])
   
@@ -162,7 +165,7 @@ export default function CartItemBlock({
           <div className="space-y-4">
             {isPreviewReady ? (
               <div
-                className={`w-full max-w-[360px] mx-auto rounded-xl border border-gray-200 overflow-hidden bg-[#F3F3F3] transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${isPreviewReady ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}
+                className={`w-full ${shapePortrait ? 'max-w-[360px]' : 'max-w-[420px]'} mx-auto rounded-xl border border-gray-200 overflow-hidden bg-[#F3F3F3] transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${isPreviewReady ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}
                 style={{ perspective: '1000px' }}
               >
                 <div
