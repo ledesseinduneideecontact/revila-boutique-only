@@ -205,10 +205,14 @@ export default function Commander() {
       setPromoDiscount(discount)
       setPromoApplied(true)
       alert('🎄 Code promo NOEL appliqué ! 15% de réduction sur votre commande.')
+    } else if (code === 'PRESTIGE') {
+      setPromoDiscount(0)
+      setPromoApplied(true)
+      alert('✨ Code PRESTIGE appliqué ! Vous recevrez des avantages exclusifs par email.')
     } else {
       setPromoDiscount(0)
       setPromoApplied(false)
-      alert('❌ Code promo invalide. Essayez NOEL pour 15% de réduction.')
+      alert('❌ Code promo invalide.')
     }
   }
 

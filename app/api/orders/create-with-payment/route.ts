@@ -280,6 +280,7 @@ export async function POST(request: NextRequest) {
             adresse: recipientAddress || null,
             code_postal: recipientPostalCode || null,
             ville: recipientCity || null,
+            categorie: 'photo-10x15',
           })
         
         if (itemError) {
