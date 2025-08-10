@@ -527,7 +527,7 @@ export default function Commander() {
                {/* Indication promo retirée sur demande */}
             </CardHeader>
             <CardContent className="p-6 bg-white">
-              <div className="flex gap-3">
+              <div className="flex flex-col md:flex-row gap-3">
                 <input
                   type="text"
                   placeholder="Entrez votre code promo"
@@ -540,7 +540,7 @@ export default function Commander() {
                   <Button
                     type="button"
                     onClick={applyPromoCode}
-                    className="px-6 py-3 bg-gray-800 text-white rounded-xl hover:bg-gray-700 transition-all duration-300"
+                    className="w-full md:w-auto px-6 py-3 bg-gray-800 text-white rounded-xl hover:bg-gray-700 transition-all duration-300"
                   >
                     Appliquer
                   </Button>
@@ -548,7 +548,7 @@ export default function Commander() {
                   <Button
                     type="button"
                     onClick={removePromoCode}
-                    className="px-6 py-3 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-all duration-300"
+                    className="w-full md:w-auto px-6 py-3 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-all duration-300"
                   >
                     Retirer
                   </Button>

@@ -107,14 +107,14 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initi
   }, [croppedAreaPixels, imageSrc, rotation, onCropComplete])
 
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center">
-      <div className="bg-white rounded-2xl p-6 max-w-4xl w-full mx-4 max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl p-4 md:p-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
         
         {/* Header */}
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex justify-between items-center mb-4 md:mb-6">
           <div>
-            <h3 className="text-xl font-bold text-gray-800">Recadrer votre photo</h3>
-            <p className="text-sm text-gray-600">Format d'impression 10×15 ou 15×10</p>
+            <h3 className="text-lg md:text-xl font-bold text-gray-800">Recadrer votre photo</h3>
+            <p className="text-xs md:text-sm text-gray-600">Format d'impression 10×15 ou 15×10</p>
           </div>
           <button
             onClick={onCancel}
@@ -125,7 +125,7 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initi
         </div>
 
         {/* Zone de recadrage */}
-        <div className="relative h-96 bg-gray-100 rounded-lg overflow-hidden mb-6">
+        <div className="relative h-64 md:h-96 bg-gray-100 rounded-lg overflow-hidden mb-4 md:mb-6">
           <Cropper
             image={imageSrc}
             crop={crop}
@@ -147,29 +147,31 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initi
         </div>
 
         {/* Contrôles */}
-        <div className="space-y-4 mb-6">
+        <div className="space-y-3 md:space-y-4 mb-4 md:mb-6">
           {/* Orientation */}
-          <div className="flex items-center gap-3">
-            <span className="text-sm font-medium text-gray-700">Orientation:</span>
-            <button
-              type="button"
-              onClick={() => setOrientation('portrait')}
-              className={`px-3 py-1 rounded border text-sm ${orientation==='portrait' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}`}
-            >
-              10×15 (portrait)
-            </button>
-            <button
-              type="button"
-              onClick={() => setOrientation('landscape')}
-              className={`px-3 py-1 rounded border text-sm ${orientation==='landscape' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}`}
-            >
-              15×10 (paysage)
-            </button>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3">
+            <span className="text-xs md:text-sm font-medium text-gray-700">Orientation:</span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setOrientation('portrait')}
+                className={`px-2 md:px-3 py-1 rounded border text-xs md:text-sm ${orientation==='portrait' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}`}
+              >
+                10×15 (portrait)
+              </button>
+              <button
+                type="button"
+                onClick={() => setOrientation('landscape')}
+                className={`px-2 md:px-3 py-1 rounded border text-xs md:text-sm ${orientation==='landscape' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}`}
+              >
+                15×10 (paysage)
+              </button>
+            </div>
           </div>
           
           {/* Zoom */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-xs md:text-sm font-medium text-gray-700 mb-1 md:mb-2">
               Zoom: {Math.round(zoom * 100)}%
             </label>
             <input
@@ -184,8 +186,8 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initi
           </div>
 
           {/* Rotation */}
-          <div className="flex items-center gap-4">
-            <label className="text-sm font-medium text-gray-700">
+          <div className="flex items-center gap-2 md:gap-4">
+            <label className="text-xs md:text-sm font-medium text-gray-700 whitespace-nowrap">
               Rotation: {rotation}°
             </label>
             <input
@@ -199,7 +201,7 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initi
             />
             <button
               onClick={() => setRotation((prev) => (prev + 90) % 360)}
-              className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-full p-2 transition-colors"
+              className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-full p-1 md:p-2 transition-colors"
               title="Rotation 90°"
             >
               <RotateCw className="w-4 h-4" />
@@ -208,27 +210,28 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initi
         </div>
 
         {/* Actions */}
-        <div className="flex gap-3 justify-end">
+        <div className="flex gap-2 md:gap-3 justify-end">
           <button
             onClick={onCancel}
-            className="px-6 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors font-medium"
+            className="px-4 md:px-6 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors font-medium text-sm md:text-base"
           >
             Annuler
           </button>
           <button
             onClick={createCroppedImage}
             disabled={isProcessing || !croppedAreaPixels}
-            className="px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white rounded-lg transition-colors font-medium flex items-center gap-2"
+            className="px-4 md:px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white rounded-lg transition-colors font-medium flex items-center gap-2 text-sm md:text-base"
           >
             {isProcessing ? (
               <>
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                Traitement...
+                <span className="hidden sm:inline">Traitement...</span>
               </>
             ) : (
               <>
                 <Check className="w-4 h-4" />
-                Valider le recadrage
+                <span className="hidden sm:inline">Valider le recadrage</span>
+                <span className="sm:hidden">Valider</span>
               </>
             )}
           </button>

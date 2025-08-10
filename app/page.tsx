@@ -1,12 +1,27 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { Gift, Users, Heart, Calendar, Briefcase, PartyPopper, Camera, Smartphone, ChevronDown, Plus, Minus, CheckCircle, AlertCircle, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export default function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const checkDevice = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+    
+    checkDevice()
+    window.addEventListener('resize', checkDevice)
+    
+    return () => {
+      window.removeEventListener('resize', checkDevice)
+    }
+  }, [])
 
   const faqItems = [
     {
@@ -81,47 +96,39 @@ export default function Home() {
       </header>
 
       {/* Bandeau supérieur avec vidéo d'intro en arrière-plan */}
-      <section className="relative h-screen overflow-hidden">
-        {/* Vidéo en arrière-plan */}
+      <section 
+        className="relative overflow-hidden bg-white flex items-center justify-center"
+        style={{ height: isMobile ? 'auto' : 'calc(100vh - 88px)' }}
+      >
+        {/* Vidéo responsive sans encadré */}
         <video
+          ref={videoRef}
           autoPlay
           loop
           muted
           playsInline
-          className="absolute inset-0 w-full h-full object-cover"
+          className="object-contain"
+          style={{
+            width: isMobile ? '100vw' : 'auto',
+            height: isMobile ? 'auto' : '100%',
+            maxWidth: '100%',
+            maxHeight: '100%'
+          }}
         >
-          <source src="/maries-heureux.mp4" type="video/mp4" />
+          <source src="/video-header-site.mp4" type="video/mp4" />
           {/* Fallback pour les navigateurs qui ne supportent pas la vidéo */}
           <img
             src="/Aesthetic Download Our App With Phone Mockup Instagram Post.png"
             alt="Vidéo d'intro REVILA"
-            className="absolute inset-0 w-full h-full object-cover"
+            className="object-contain"
+            style={{
+              width: isMobile ? '100vw' : 'auto',
+              height: isMobile ? 'auto' : '100%',
+              maxWidth: '100%',
+              maxHeight: '100%'
+            }}
           />
         </video>
-        
-
-        
-        {/* Contenu superposé */}
-        <div className="relative z-10 flex items-center justify-center h-full px-4">
-          <div className="text-center max-w-4xl">
-            {/* Fond élégant derrière le texte */}
-            <div className="bg-black/30 backdrop-blur-sm rounded-3xl p-8 md:p-12 border border-white/20 shadow-2xl">
-              <h2 className="text-white mb-6 leading-tight">
-                <div className="text-4xl md:text-5xl lg:text-6xl font-black drop-shadow-lg">
-                  Vos plus beaux souvenirs
-                </div>
-                <div className="text-2xl md:text-3xl lg:text-4xl font-semibold text-blue-100 drop-shadow-lg">
-                  vont maintenant reprendre vie
-                </div>
-              </h2>
-              <Button asChild size="lg" className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-8 py-4 text-xl rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 hover:-translate-y-1">
-                <Link href="/commander">
-                  Je commande
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </div>
       </section>
 
       {/* Étapes 3 et 4 déplacées */}
@@ -406,7 +413,7 @@ export default function Home() {
             </p>
             
             {/* Bouton stylé */}
-            <Button asChild size="lg" className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-10 py-6 text-xl md:text-2xl rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-110 transition-all duration-300 hover:-translate-y-2 font-bold">
+            <Button asChild size="lg" className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-6 md:px-10 py-4 md:py-6 text-lg md:text-2xl rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-110 transition-all duration-300 hover:-translate-y-2 font-bold">
               <Link href="/commander">
                 Je commande mes photos magiques
               </Link>
@@ -420,20 +427,20 @@ export default function Home() {
         <img
           src="/Remerciements uniques.png"
           alt="Remerciements uniques"
-          className="w-1/3 mx-auto"
+          className="w-full md:w-1/3 mx-auto object-contain"
         />
         <img
           src="/formule-dediee.png"
           alt="Formule dédiée"
-          className="w-1/3 mx-auto"
+          className="w-full md:w-1/3 mx-auto object-contain"
         />
         <img
           src="/5918268d-6cad-41df-9815-862753c8622c.png"
           alt="Image supplémentaire"
-          className="w-1/3 mx-auto"
+          className="w-full md:w-1/3 mx-auto object-contain"
         />
-        <div className="text-center mt-8">
-          <Button asChild size="lg" className="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white px-8 py-4 text-xl rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 hover:-translate-y-1 font-bold border-2 border-white">
+        <div className="text-center mt-8 px-4">
+          <Button asChild size="lg" className="w-1/2 md:w-auto bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white px-4 md:px-8 py-4 text-lg md:text-xl rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 hover:-translate-y-1 font-bold border-2 border-white">
             <Link href="/mariage">
               Découvrir la formule mariage
             </Link>
@@ -475,10 +482,29 @@ export default function Home() {
       </section>
 
       {/* Footer simple */}
-      <footer className="bg-white py-12 border-t">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">REVILA</h2>
-          <p className="text-gray-600">Photos magiques qui prennent vie</p>
+      <footer className="bg-white border-t relative overflow-hidden">
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="flex items-center justify-between h-40 md:h-48">
+            {/* Image gauche */}
+            <img 
+              src="/70.png" 
+              alt="Décoration" 
+              className="h-full w-auto object-contain"
+            />
+            
+            {/* Contenu central */}
+            <div className="text-center py-12">
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">REVILA</h2>
+              <p className="text-gray-600">Photos magiques qui prennent vie</p>
+            </div>
+            
+            {/* Image droite */}
+            <img 
+              src="/69.png" 
+              alt="Décoration" 
+              className="h-full w-auto object-contain"
+            />
+          </div>
         </div>
       </footer>
     </div>
