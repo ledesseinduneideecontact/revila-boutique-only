@@ -173,6 +173,10 @@ export async function POST(request: NextRequest) {
       const message = formData.get(`items[${itemIndex}][message]`) as string
       const signature = formData.get(`items[${itemIndex}][signature]`) as string
       const giftAddress = formData.get(`items[${itemIndex}][adresse]`) as string
+      const giftFirstName = formData.get(`items[${itemIndex}][giftFirstName]`) as string
+      const giftLastName = formData.get(`items[${itemIndex}][giftLastName]`) as string
+      const giftPostalCode = formData.get(`items[${itemIndex}][giftPostalCode]`) as string
+      const giftCity = formData.get(`items[${itemIndex}][giftCity]`) as string
       
       console.log(`📋 Item ${itemIndex} data:`, {
         hasPhoto: !!photoFile && photoFile.size > 0,
@@ -253,10 +257,10 @@ export async function POST(request: NextRequest) {
         const isGift = Boolean(giftFirstName || giftLastName || giftAddress || giftPostalCode || giftCity)
         const recipientName = isGift 
           ? `${giftFirstName || ''} ${giftLastName || ''}`.trim()
-          : `${firstName} ${lastName}`.trim()
-        const recipientAddress = isGift ? giftAddress : address
-        const recipientPostalCode = isGift ? giftPostalCode : postalCode
-        const recipientCity = isGift ? giftCity : city
+          : `${customerInfo.firstName} ${customerInfo.lastName}`.trim()
+        const recipientAddress = isGift ? giftAddress : customerInfo.address
+        const recipientPostalCode = isGift ? giftPostalCode : customerInfo.postalCode
+        const recipientCity = isGift ? giftCity : customerInfo.city
 
         const { error: itemError } = await supabaseAdmin
           .from('order_items')

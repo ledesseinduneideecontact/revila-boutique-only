@@ -115,7 +115,6 @@ export default function Commander() {
       giftAddress: itemToDuplicate.giftAddress,
       giftPostalCode: itemToDuplicate.giftPostalCode,
       giftCity: itemToDuplicate.giftCity,
-      giftCountry: itemToDuplicate.giftCountry,
       orientation: itemToDuplicate.orientation || 'portrait',
       photoOriginalUrl: itemToDuplicate.photoOriginalUrl
     }
@@ -166,7 +165,7 @@ export default function Commander() {
     // Ajouter 2€ par item avec option cadeau renseignée
     const giftOptions = cartItems.reduce((sum, it) => {
       const hasGift = it.giftEnabled && (
-        it.giftRecipient || it.giftAddress || it.giftPostalCode || it.giftCity || it.giftCountry
+        it.giftRecipient || it.giftAddress || it.giftPostalCode || it.giftCity
       )
       return sum + (hasGift ? 1 : 0)
     }, 0)
@@ -175,7 +174,7 @@ export default function Commander() {
 
   const getGiftCompletedCount = () => {
     return cartItems.reduce((sum, it) => {
-      const complete = !!(it.giftEnabled && it.giftRecipient && it.giftAddress && it.giftPostalCode && it.giftCity && it.giftCountry)
+      const complete = !!(it.giftEnabled && it.giftRecipient && it.giftAddress && it.giftPostalCode && it.giftCity)
       return sum + (complete ? 1 : 0)
     }, 0)
   }
@@ -275,13 +274,12 @@ export default function Commander() {
         formData.append(`items[${index}][message]`, item.message || '')
         formData.append(`items[${index}][signature]`, item.signature || '')
         // Adresse cadeau optionnelle par item (si activée)
-        const hasGift = item.giftEnabled && (item.giftAddress || item.giftPostalCode || item.giftCity || item.giftCountry || item.giftRecipient)
+        const hasGift = item.giftEnabled && (item.giftAddress || item.giftPostalCode || item.giftCity || item.giftRecipient)
         if (hasGift) {
           const adresse = [
             item.giftRecipient ? `Destinataire: ${item.giftRecipient}` : '',
             item.giftAddress || '',
-            [item.giftPostalCode || '', item.giftCity || ''].filter(Boolean).join(' '),
-            item.giftCountry || ''
+            [item.giftPostalCode || '', item.giftCity || ''].filter(Boolean).join(' ')
           ].filter(Boolean).join('\n')
           formData.append(`items[${index}][adresse]`, adresse)
         } else {
