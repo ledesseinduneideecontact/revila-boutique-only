@@ -97,7 +97,7 @@ export default function Home() {
 
       {/* Bandeau supérieur avec vidéo d'intro en arrière-plan */}
       <section 
-        className="relative overflow-hidden bg-white flex items-center justify-center"
+        className="relative bg-gradient-to-b from-white to-gray-50 flex items-center justify-center"
         style={{ height: isMobile ? 'auto' : 'calc(100vh - 88px)' }}
       >
         {/* Vidéo responsive sans encadré */}
@@ -131,8 +131,23 @@ export default function Home() {
         </video>
       </section>
 
+      {/* Section explicative Revila */}
+      <section className="py-16 px-4 bg-gradient-to-b from-gray-50 to-white">
+        <div className="container mx-auto max-w-4xl text-center">
+          <h3 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">
+            Qu'est-ce que Revila ?
+          </h3>
+          <p className="text-lg md:text-xl text-gray-600 leading-relaxed">
+            Revila, ce sont des photos magiques qui permettent de faire revivre vos souvenirs précieux. 
+            Grâce à la technologie NFC intégrée, il vous suffit de poser votre téléphone sur la photo 
+            pour qu'une vidéo associée se lance automatiquement. Chaque photo devient ainsi une porte 
+            vers un moment unique, transformant vos souvenirs statiques en expériences vivantes et interactives.
+          </p>
+        </div>
+      </section>
+
       {/* Section Cadeau parfait */}
-      <div className="relative py-20 px-4">
+      <div className="relative py-20 px-4 bg-gradient-to-b from-white to-orange-50">
         <div className="container mx-auto max-w-6xl">
           <div className="grid md:grid-cols-2 gap-12 items-center mb-16">
             <div className="text-center md:text-left">
@@ -198,7 +213,7 @@ export default function Home() {
       </div>
 
       {/* Section Comment ça marche */}
-      <section id="comment-ca-marche" className="py-20 px-4">
+      <section id="comment-ca-marche" className="py-20 px-4 bg-gradient-to-b from-orange-50 to-white">
         <div className="container mx-auto max-w-6xl">
           <h3 className="text-4xl md:text-6xl font-bold text-center text-gray-900 mb-16">
             Comment ça marche ?
@@ -241,7 +256,7 @@ export default function Home() {
       </section>
 
       {/* Étapes 3 et 4 déplacées */}
-      <section id="principe" className="py-20 px-4 bg-white">
+      <section id="principe" className="py-20 px-4 bg-gradient-to-b from-white to-gray-50">
         <div className="container mx-auto max-w-6xl">
           {/* Étape 3 */}
           <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
@@ -316,7 +331,7 @@ export default function Home() {
       </section>
 
       {/* Section Vidéo découverte */}
-      <section className="py-20 px-4 bg-gray-50">
+      <section className="py-20 px-4 bg-gradient-to-b from-gray-50 to-white">
         <div className="container mx-auto max-w-4xl text-center">
           <div className="aspect-video max-w-3xl mx-auto rounded-2xl overflow-hidden shadow-2xl">
             <iframe
@@ -333,57 +348,39 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Section explicative Revila */}
-      <section className="py-16 px-4 bg-white">
-        <div className="container mx-auto max-w-4xl text-center">
-          <h3 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">
-            Qu'est-ce que Revila ?
-          </h3>
-          <p className="text-lg md:text-xl text-gray-600 leading-relaxed">
-            Revila, ce sont des photos magiques qui permettent de faire revivre vos souvenirs précieux. 
-            Grâce à la technologie NFC intégrée, il vous suffit de poser votre téléphone sur la photo 
-            pour qu'une vidéo associée se lance automatiquement. Chaque photo devient ainsi une porte 
-            vers un moment unique, transformant vos souvenirs statiques en expériences vivantes et interactives.
-          </p>
-        </div>
-      </section>
-
       {/* Section Call-to-Action avec image de fond */}
-      <section className="relative py-16 md:py-20 overflow-hidden">
-        {/* Overlay dégradé rouge-jaune avec ombre stylée */}
-        <div className="absolute inset-0 bg-gradient-to-br from-red-600/60 via-orange-500/50 to-yellow-400/40 shadow-2xl"></div>
+      <section className="relative py-16 md:py-20 bg-gradient-to-br from-orange-500 via-red-500 to-pink-500">
         
         {/* Contenu centré */}
         <div className="relative z-10 container mx-auto px-4 text-center">
           <div className="max-w-2xl mx-auto">
-            <h3 className="text-3xl md:text-4xl font-bold text-white mb-6">
+            <h3 className="text-3xl md:text-4xl font-bold text-white mb-6 drop-shadow-lg">
               Prêt à créer vos photos magiques ?
             </h3>
-            <p className="text-lg md:text-xl text-gray-200 mb-8">
+            <p className="text-lg md:text-xl text-white/90 mb-8 drop-shadow">
               Transformez vos souvenirs en moments interactifs uniques
             </p>
             
-            {/* Bouton stylé */}
-            <Button asChild size="lg" className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-6 md:px-10 py-4 md:py-6 text-lg md:text-2xl rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-110 transition-all duration-300 hover:-translate-y-2 font-bold">
-              <Link href="/commander">
-                Je commande mes photos magiques
-              </Link>
-            </Button>
+            {/* Boutons stylés */}
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+              <Button asChild size="lg" className="bg-white hover:bg-gray-100 text-gray-800 px-6 md:px-10 py-4 md:py-6 text-lg md:text-2xl rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 font-bold">
+                <Link href="/commander">
+                  Je commande mes photos magiques
+                </Link>
+              </Button>
+              
+              <Button asChild size="lg" className="bg-transparent hover:bg-white/20 text-white px-8 py-4 text-lg rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 font-medium border-2 border-white">
+                <Link href="/mariage">
+                  💍 Découvrir la formule mariage
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Bouton formule mariage */}
-      <div className="text-center py-12 px-4 bg-gradient-to-b from-white to-gray-50">
-        <Button asChild size="lg" className="bg-white hover:bg-gray-50 text-gray-800 px-8 py-4 text-lg rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 font-medium border border-gray-200">
-          <Link href="/mariage">
-            💍 Découvrir la formule mariage
-          </Link>
-        </Button>
-      </div>
-
       {/* Section FAQ */}
-      <section id="faq" className="py-20 px-4 bg-gray-50">
+      <section id="faq" className="py-20 px-4 bg-gradient-to-b from-gray-50 to-white">
         <div className="container mx-auto max-w-4xl">
 
                       <h3 className="text-3xl md:text-4xl font-bold text-center text-gray-900 mb-12">
@@ -429,7 +426,10 @@ export default function Home() {
             {/* Contenu central */}
             <div className="text-center py-12">
               <h2 className="text-2xl font-bold text-gray-900 mb-2">REVILA</h2>
-              <p className="text-gray-600">Photos magiques qui prennent vie</p>
+              <p className="text-gray-600 mb-4">Photos magiques qui prennent vie</p>
+              <Link href="/mentions-legales" className="text-sm text-gray-500 hover:text-gray-700 underline">
+                Mentions légales
+              </Link>
             </div>
             
             {/* Image droite */}
