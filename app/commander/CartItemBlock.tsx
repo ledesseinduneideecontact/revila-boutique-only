@@ -304,8 +304,99 @@ export default function CartItemBlock({
           </div>
         </div>
 
-        {/* Section Message personnalisé */}
+        {/* Section Choisir le format de la photo */}
         <div className="border-t border-gray-200 pt-4">
+          <h4 className="font-medium text-gray-700 mb-3">Choisir le format de la photo</h4>
+          <div className="grid md:grid-cols-2 gap-4">
+            {/* Image illustrative à gauche */}
+            <div className="flex justify-center">
+              <img 
+                src="/assets_task_01k2q0ns4mfk6869c0ztwzyhj5_1755266722_img_1.webp" 
+                alt="Formats de photo" 
+                className="max-w-full h-auto rounded-lg"
+                style={{ maxHeight: '200px' }}
+              />
+            </div>
+            {/* Options de taille à droite */}
+            <div className="space-y-3">
+              <label className="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+                <input
+                  type="radio"
+                  name={`photoSize-${item.id}`}
+                  checked={item.photoSize === '10x15' || !item.photoSize}
+                  onChange={() => onUpdate(item.id, { photoSize: '10x15' })}
+                  className="w-4 h-4 text-orange-500 focus:ring-orange-500"
+                />
+                <span className="font-medium">10x15cm</span>
+                <span className="text-sm text-gray-500">(Petit)</span>
+              </label>
+              <label className="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+                <input
+                  type="radio"
+                  name={`photoSize-${item.id}`}
+                  checked={item.photoSize === '20x30'}
+                  onChange={() => onUpdate(item.id, { photoSize: '20x30' })}
+                  className="w-4 h-4 text-orange-500 focus:ring-orange-500"
+                />
+                <span className="font-medium">20x30cm</span>
+                <span className="text-sm text-gray-500">(Moyen)</span>
+              </label>
+              <label className="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+                <input
+                  type="radio"
+                  name={`photoSize-${item.id}`}
+                  checked={item.photoSize === '30x45'}
+                  onChange={() => onUpdate(item.id, { photoSize: '30x45' })}
+                  className="w-4 h-4 text-orange-500 focus:ring-orange-500"
+                />
+                <span className="font-medium">30x45cm</span>
+                <span className="text-sm text-gray-500">(Grand)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        {/* Section Avec ou sans cadre */}
+        <div className="border-t border-gray-200 pt-4 mt-4">
+          <h4 className="font-medium text-gray-700 mb-3">Avec ou sans cadre</h4>
+          <div className="grid md:grid-cols-2 gap-4">
+            {/* Image illustrative à gauche */}
+            <div className="flex justify-center">
+              <img 
+                src="/assets_task_01k2f0m689fq6b6sk465f29tc7_1754998185_img_0.webp" 
+                alt="Photo avec cadre" 
+                className="max-w-full h-auto rounded-lg"
+                style={{ maxHeight: '200px' }}
+              />
+            </div>
+            {/* Options cadre à droite */}
+            <div className="space-y-3">
+              <label className="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+                <input
+                  type="radio"
+                  name={`withFrame-${item.id}`}
+                  checked={!item.withFrame}
+                  onChange={() => onUpdate(item.id, { withFrame: false })}
+                  className="w-4 h-4 text-orange-500 focus:ring-orange-500"
+                />
+                <span className="font-medium">Sans cadre</span>
+              </label>
+              <label className="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+                <input
+                  type="radio"
+                  name={`withFrame-${item.id}`}
+                  checked={item.withFrame === true}
+                  onChange={() => onUpdate(item.id, { withFrame: true })}
+                  className="w-4 h-4 text-orange-500 focus:ring-orange-500"
+                />
+                <span className="font-medium">Avec cadre</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        {/* Section Message personnalisé */}
+        <div className="border-t border-gray-200 pt-4 mt-4">
           <button
             type="button"
             onClick={() => onUpdate(item.id, { showMessage: !item.showMessage })}
@@ -397,55 +488,61 @@ export default function CartItemBlock({
           >
             <div className="flex items-center gap-2 text-emerald-700">
               <Gift className="w-5 h-5" />
-              <span className="font-medium">{item.giftEnabled ? 'Envoyer comme cadeau (2€) (ouvert)' : 'Envoyer comme cadeau (2€)'}</span>
+              <span className="font-medium">Envoyer comme cadeau (2€)</span>
             </div>
             {item.giftEnabled ? <ChevronUp className="w-5 h-5 text-emerald-700" /> : <ChevronDown className="w-5 h-5 text-emerald-700" />}
           </button>
           {item.giftEnabled && (
-            <div className="mt-3 grid md:grid-cols-2 gap-3 bg-white border border-emerald-200 rounded-lg p-3">
-              <input
-                type="text"
-                placeholder="Prénom"
-                value={item.giftFirstName || ''}
-                onChange={(e) => onUpdate(item.id, { giftFirstName: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg"
-              />
-              <input
-                type="text"
-                placeholder="Nom"
-                value={item.giftLastName || ''}
-                onChange={(e) => onUpdate(item.id, { giftLastName: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg"
-              />
-              <input
-                type="text"
-                placeholder="Adresse postale"
-                value={item.giftAddress || ''}
-                onChange={(e) => onUpdate(item.id, { giftAddress: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg md:col-span-2"
-              />
-              <input
-                type="text"
-                placeholder="Code postal"
-                value={item.giftPostalCode || ''}
-                onChange={(e) => onUpdate(item.id, { giftPostalCode: e.target.value })}
-                className="px-3 py-2 border rounded-lg"
-              />
-              <input
-                type="text"
-                placeholder="Ville"
-                value={item.giftCity || ''}
-                onChange={(e) => onUpdate(item.id, { giftCity: e.target.value })}
-                className="px-3 py-2 border rounded-lg"
-              />
-              <input
-                type="text"
-                placeholder="Pays"
-                value="France"
-                readOnly
-                className="px-3 py-2 border rounded-lg bg-gray-100 cursor-not-allowed"
-              />
-              <p className="text-xs text-gray-500 md:col-span-2">Cette adresse sera utilisée uniquement pour cette photo magique.</p>
+            <div className="mt-3 bg-white border border-emerald-200 rounded-lg p-4">
+              <p className="text-sm text-gray-600 mb-4">
+                Vous pouvez recevoir la commande chez vous, ou bien envoyer cette photo spécifiquement en cadeau où vous voulez ! 
+                Si vous voulez la recevoir chez vous, ne remplissez pas ici mais plus bas, dans la section Vos informations.
+              </p>
+              <div className="grid md:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  placeholder="Prénom"
+                  value={item.giftFirstName || ''}
+                  onChange={(e) => onUpdate(item.id, { giftFirstName: e.target.value })}
+                  className="w-full px-3 py-2 border rounded-lg"
+                />
+                <input
+                  type="text"
+                  placeholder="Nom"
+                  value={item.giftLastName || ''}
+                  onChange={(e) => onUpdate(item.id, { giftLastName: e.target.value })}
+                  className="w-full px-3 py-2 border rounded-lg"
+                />
+                <input
+                  type="text"
+                  placeholder="Adresse postale"
+                  value={item.giftAddress || ''}
+                  onChange={(e) => onUpdate(item.id, { giftAddress: e.target.value })}
+                  className="w-full px-3 py-2 border rounded-lg md:col-span-2"
+                />
+                <input
+                  type="text"
+                  placeholder="Code postal"
+                  value={item.giftPostalCode || ''}
+                  onChange={(e) => onUpdate(item.id, { giftPostalCode: e.target.value })}
+                  className="px-3 py-2 border rounded-lg"
+                />
+                <input
+                  type="text"
+                  placeholder="Ville"
+                  value={item.giftCity || ''}
+                  onChange={(e) => onUpdate(item.id, { giftCity: e.target.value })}
+                  className="px-3 py-2 border rounded-lg"
+                />
+                <input
+                  type="text"
+                  placeholder="Pays"
+                  value="France"
+                  readOnly
+                  className="px-3 py-2 border rounded-lg bg-gray-100 cursor-not-allowed"
+                />
+                <p className="text-xs text-gray-500 md:col-span-2">Cette adresse sera utilisée uniquement pour cette photo magique.</p>
+              </div>
             </div>
           )}
         </div>

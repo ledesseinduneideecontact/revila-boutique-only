@@ -97,7 +97,7 @@ export default function Home() {
 
       {/* Bandeau supérieur avec vidéo d'intro en arrière-plan */}
       <section 
-        className="relative bg-gradient-to-b from-white to-gray-50 flex items-center justify-center"
+        className="relative bg-white flex items-center justify-center"
         style={{ height: isMobile ? 'auto' : 'calc(100vh - 88px)' }}
       >
         {/* Vidéo responsive sans encadré */}
@@ -132,22 +132,20 @@ export default function Home() {
       </section>
 
       {/* Section explicative Revila */}
-      <section className="py-16 px-4 bg-gradient-to-b from-gray-50 to-white">
+      <section className="py-16 px-4 bg-gradient-to-b from-white to-gray-50">
         <div className="container mx-auto max-w-4xl text-center">
           <h3 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">
             Qu'est-ce que Revila ?
           </h3>
           <p className="text-lg md:text-xl text-gray-600 leading-relaxed">
             Revila, ce sont des photos magiques qui permettent de faire revivre vos souvenirs précieux. 
-            Grâce à la technologie NFC intégrée, il vous suffit de poser votre téléphone sur la photo 
-            pour qu'une vidéo associée se lance automatiquement. Chaque photo devient ainsi une porte 
-            vers un moment unique, transformant vos souvenirs statiques en expériences vivantes et interactives.
+            Il vous suffit de poser votre téléphone sur la photo pour qu'une vidéo associée se lance automatiquement.
           </p>
         </div>
       </section>
 
       {/* Section Cadeau parfait */}
-      <div className="relative py-20 px-4 bg-gradient-to-b from-white to-orange-50">
+      <div className="relative py-20 px-4 bg-gradient-to-b from-gray-50 to-orange-50">
         <div className="container mx-auto max-w-6xl">
           <div className="grid md:grid-cols-2 gap-12 items-center mb-16">
             <div className="text-center md:text-left">

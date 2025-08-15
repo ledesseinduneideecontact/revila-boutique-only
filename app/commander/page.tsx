@@ -49,7 +49,9 @@ export default function Commander() {
         signature: '',
         showMessage: false,
           giftEnabled: false,
-          orientation: 'portrait'
+          orientation: 'portrait',
+          photoSize: '10x15',
+          withFrame: false
       }])
     }
   }, [])
@@ -61,10 +63,6 @@ export default function Commander() {
 
   const addToCart = () => {
     console.log('🔘 addToCart clicked! Current items:', cartItems.length)
-    if (cartItems.length >= 5) {
-      alert('Vous ne pouvez pas commander plus de 5 photos')
-      return
-    }
 
     const newItem: CartItem = {
       id: Date.now().toString(),
@@ -75,7 +73,9 @@ export default function Commander() {
       showMessage: false,
       giftEnabled: false,
       orientation: 'portrait',
-      photoOriginalUrl: ''
+      photoOriginalUrl: '',
+      photoSize: '10x15',
+      withFrame: false
     }
     const newItems = [...cartItems, newItem]
     setCartItems(newItems)
@@ -94,10 +94,7 @@ export default function Commander() {
 
   const duplicateCartItem = (id: string) => {
     const itemToDuplicate = cartItems.find(item => item.id === id)
-    if (!itemToDuplicate || cartItems.length >= 5) {
-      if (cartItems.length >= 5) {
-        alert('Vous ne pouvez pas commander plus de 5 photos')
-      }
+    if (!itemToDuplicate) {
       return
     }
 
@@ -116,7 +113,9 @@ export default function Commander() {
       giftPostalCode: itemToDuplicate.giftPostalCode,
       giftCity: itemToDuplicate.giftCity,
       orientation: itemToDuplicate.orientation || 'portrait',
-      photoOriginalUrl: itemToDuplicate.photoOriginalUrl
+      photoOriginalUrl: itemToDuplicate.photoOriginalUrl,
+      photoSize: itemToDuplicate.photoSize || '10x15',
+      withFrame: itemToDuplicate.withFrame || false
     }
     const next = [...cartItems, newItem]
     setCartItems(next)
@@ -388,7 +387,7 @@ export default function Commander() {
                 <Star className="w-6 h-6" />
                 Vos photos magiques
               </CardTitle>
-              <p className="text-white/80 mt-2">Ajoutez jusqu'à 5 photos avec leurs vidéos correspondantes</p>
+              <p className="text-white/80 mt-2">Ajoutez vos photos avec leurs vidéos correspondantes</p>
             </CardHeader>
             <CardContent className="p-8 space-y-6">
               
@@ -407,26 +406,24 @@ export default function Commander() {
               ))}
 
               {/* Bouton d'ajout */}
-              {cartItems.length < 5 && (
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={addToCart}
-                    className="w-full py-6 border-2 border-dashed border-black text-black hover:border-gray-900 hover:bg-gray-50 rounded-2xl transition-all duration-300 flex items-center justify-center font-medium cursor-pointer"
-                  >
-                    <Plus className="mr-2 h-5 w-5" />
-                    Ajouter une photo magique ({cartItems.length}/5)
-                  </button>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={addToCart}
+                  className="w-full py-6 border-2 border-dashed border-black text-black hover:border-gray-900 hover:bg-gray-50 rounded-2xl transition-all duration-300 flex items-center justify-center font-medium cursor-pointer"
+                >
+                  <Plus className="mr-2 h-5 w-5" />
+                  Ajouter une photo magique
+                </button>
                   
-                  {/* Sticker de prix - seulement quand la première photo et vidéo sont uploadées */}
-                  {cartItems.length === 1 && cartItems[0]?.photoFile && cartItems[0]?.videoFile && (
-                    <div className="absolute -bottom-2 -right-2 bg-gradient-to-r from-red-500 to-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg transform rotate-3 animate-pulse">
-                      <span className="line-through text-red-200 mr-1">9,5€</span>
-                      <span className="text-white">7,5€</span>
-                    </div>
-                  )}
-                </div>
-              )}
+                {/* Sticker de prix - seulement quand la première photo et vidéo sont uploadées */}
+                {cartItems.length === 1 && cartItems[0]?.photoFile && cartItems[0]?.videoFile && (
+                  <div className="absolute -bottom-2 -right-2 bg-gradient-to-r from-red-500 to-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg transform rotate-3 animate-pulse">
+                    <span className="line-through text-red-200 mr-1">9,5€</span>
+                    <span className="text-white">7,5€</span>
+                  </div>
+                )}
+              </div>
               
             </CardContent>
           </Card>
