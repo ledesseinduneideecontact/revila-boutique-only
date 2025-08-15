@@ -333,17 +333,20 @@ export default function Home() {
       {/* Section Vidéo découverte */}
       <section className="py-20 px-4 bg-gradient-to-b from-gray-50 to-white">
         <div className="container mx-auto max-w-4xl text-center">
-          <div className="aspect-video max-w-3xl mx-auto rounded-2xl overflow-hidden shadow-2xl">
-            <iframe
-              width="100%"
-              height="100%"
-              src="https://www.youtube.com/embed/pb2mCS0OgAI"
-                              title="Découvre le concept REVILA"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="w-full h-full"
-            ></iframe>
+          <h3 className="text-3xl md:text-4xl font-bold text-gray-900 mb-8">
+            Découvrez REVILA en vidéo
+          </h3>
+          <div className="aspect-video max-w-3xl mx-auto rounded-2xl overflow-hidden shadow-2xl bg-black">
+            <video
+              controls
+              preload="metadata"
+              className="w-full h-full object-contain"
+              poster="/Aesthetic Download Our App With Phone Mockup Instagram Post.png"
+              playsInline
+            >
+              <source src="/PUB-REVILA-1.1.mp4" type="video/mp4" />
+              Votre navigateur ne supporte pas la lecture de vidéos.
+            </video>
           </div>
         </div>
       </section>
