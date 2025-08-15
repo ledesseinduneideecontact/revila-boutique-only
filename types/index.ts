@@ -85,6 +85,9 @@ export interface CartItem {
   orientation?: 'portrait' | 'landscape'
   // Source originale haute résolution pour permettre un re-recadrage propre
   photoOriginalUrl?: string
+  // Options de photo
+  photoSize?: '10x15' | '20x30' | '30x45'
+  withFrame?: boolean
 }
 
 export const PRICING = {
