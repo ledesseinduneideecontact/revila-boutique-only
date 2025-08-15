@@ -30,7 +30,7 @@ export default function Home() {
     },
     {
       question: "Tous les téléphones sont-ils compatibles ?",
-      answer: "La plupart des smartphones récents avec NFC sont compatibles. Consultez notre liste de compatibilité ci-dessus."
+      answer: <>La plupart des smartphones récents avec NFC sont compatibles. <Link href="/tuto" className="text-orange-500 hover:text-orange-600 underline">Consultez notre liste de compatibilité complète</Link>.</>
     },
     {
       question: "Combien de temps pour recevoir ma commande ?",
@@ -115,7 +115,10 @@ export default function Home() {
             maxHeight: '100%'
           }}
         >
-          <source src="/Video-header-site-V2.mp4" type="video/mp4" />
+          <source 
+            src={isMobile ? "/Video-header-site-V2-mobile.mp4" : "/Video-header-site-V2.mp4"} 
+            type="video/mp4" 
+          />
           {/* Fallback pour les navigateurs qui ne supportent pas la vidéo */}
           <img
             src="/Aesthetic Download Our App With Phone Mockup Instagram Post.png"
@@ -224,7 +227,7 @@ export default function Home() {
               </div>
               <p className="text-lg text-gray-600">Upload facilement tes photos préférées et associe-leur des vidéos mémorables sur notre plateforme.</p>
             </div>
-            <div className="order-1 md:order-2">
+            <div className="order-1 md:order-2 hidden md:block">
               <div className="w-full md:w-[30vw] mx-auto rounded-2xl shadow-lg bg-white overflow-hidden" style={{maxWidth:'400px',aspectRatio:'1/1'}}>
                 <video autoPlay loop muted playsInline className="w-full h-full object-contain bg-white">
                   <source src="/upload-video-photo-square.mp4" type="video/mp4"/>
@@ -234,7 +237,7 @@ export default function Home() {
             </div>
           </div>
           <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
-            <div>
+            <div className="hidden md:block">
               <div className="w-full md:w-[25vw] mx-auto rounded-2xl shadow-lg bg-white overflow-hidden">
                 <video autoPlay loop muted playsInline className="w-full h-full object-contain bg-white">
                   <source src="/envoi-postal.mp4" type="video/mp4"/>
@@ -271,7 +274,7 @@ export default function Home() {
                 La photo est associée à une vidéo souvenir.
               </p>
             </div>
-            <div className="order-1 md:order-2">
+            <div className="order-1 md:order-2 hidden md:block">
               <video
                 autoPlay
                 loop
@@ -293,7 +296,7 @@ export default function Home() {
 
           {/* Étape 4 */}
           <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div>
+            <div className="hidden md:block">
               <video
                 autoPlay
                 loop
@@ -416,28 +419,28 @@ export default function Home() {
       {/* Footer simple */}
       <footer className="bg-white border-t relative overflow-hidden">
         <div className="container mx-auto px-4 relative z-10">
-          <div className="flex items-center justify-between h-40 md:h-48">
-            {/* Image gauche */}
+          <div className="flex items-center justify-between h-32 md:h-48">
+            {/* Image gauche - cachée sur mobile */}
             <img 
               src="/70.png" 
               alt="Décoration" 
-              className="h-full w-auto object-contain"
+              className="hidden md:block h-full w-auto object-contain"
             />
             
-            {/* Contenu central */}
-            <div className="text-center py-12">
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">REVILA</h2>
-              <p className="text-gray-600 mb-4">Photos magiques qui prennent vie</p>
-              <Link href="/mentions-legales" className="text-sm text-gray-500 hover:text-gray-700 underline">
+            {/* Contenu central - prend toute la largeur sur mobile */}
+            <div className="text-center py-8 md:py-12 flex-1">
+              <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-2">REVILA</h2>
+              <p className="text-sm md:text-base text-gray-600 mb-4">Photos magiques qui prennent vie</p>
+              <Link href="/mentions-legales" className="text-xs md:text-sm text-gray-500 hover:text-gray-700 underline">
                 Mentions légales
               </Link>
             </div>
             
-            {/* Image droite */}
+            {/* Image droite - cachée sur mobile */}
             <img 
               src="/69.png" 
               alt="Décoration" 
-              className="h-full w-auto object-contain"
+              className="hidden md:block h-full w-auto object-contain"
             />
           </div>
         </div>
