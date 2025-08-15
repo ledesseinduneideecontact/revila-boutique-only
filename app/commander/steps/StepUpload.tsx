@@ -273,7 +273,6 @@ export default function StepUpload({ format, photo, onUpdate }: StepUploadProps)
           quelqu'un posera son téléphone sur la photo imprimée grâce à la puce NFC intégrée.
         </p>
       </div>
-    </div>
 
       {/* Cropper modal */}
       {showCropper && (

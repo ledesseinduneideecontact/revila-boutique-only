@@ -26,6 +26,11 @@ function MessageModal({ photo, isOpen, onClose, onSave }: MessageModalProps) {
     onClose()
   }
 
+  const handleRemoveMessage = () => {
+    onSave('', '')
+    onClose()
+  }
+
   if (!isOpen || !photo) return null
 
   return (
@@ -144,19 +149,36 @@ function MessageModal({ photo, isOpen, onClose, onSave }: MessageModalProps) {
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end gap-3 p-6 border-t bg-gray-50">
-          <Button 
-            variant="outline" 
-            onClick={onClose}
-          >
-            Annuler
-          </Button>
-          <Button 
-            onClick={handleSave}
-            className="bg-orange-500 hover:bg-orange-600"
-          >
-            Enregistrer
-          </Button>
+        <div className="flex justify-between p-6 border-t bg-gray-50">
+          {/* Bouton supprimer le message (si message existant) */}
+          <div>
+            {(photo?.message || message) && (
+              <Button 
+                variant="ghost"
+                onClick={handleRemoveMessage}
+                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+              >
+                <X className="w-4 h-4 mr-2" />
+                Supprimer le message
+              </Button>
+            )}
+          </div>
+          
+          {/* Boutons action */}
+          <div className="flex gap-3">
+            <Button 
+              variant="outline" 
+              onClick={onClose}
+            >
+              Annuler
+            </Button>
+            <Button 
+              onClick={handleSave}
+              className="bg-orange-500 hover:bg-orange-600"
+            >
+              Enregistrer
+            </Button>
+          </div>
         </div>
       </div>
     </div>
