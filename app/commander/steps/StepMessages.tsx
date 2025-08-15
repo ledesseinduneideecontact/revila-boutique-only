@@ -18,15 +18,15 @@ interface MessageModalProps {
 }
 
 function MessageModal({ photo, isOpen, onClose, onSave }: MessageModalProps) {
-  const [message, setMessage] = useState(photo.message || '')
-  const [signature, setSignature] = useState(photo.signature || '')
+  const [message, setMessage] = useState(photo?.message || '')
+  const [signature, setSignature] = useState(photo?.signature || '')
 
   const handleSave = () => {
     onSave(message, signature)
     onClose()
   }
 
-  if (!isOpen) return null
+  if (!isOpen || !photo) return null
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">

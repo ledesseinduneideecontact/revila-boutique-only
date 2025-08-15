@@ -1,7 +1,8 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { Image, Video, Upload, Check, Play, X } from 'lucide-react'
+import { Image, Video, Upload, Check, Play, X, Crop, AlertTriangle } from 'lucide-react'
+import PhotoCropperAdvanced from '@/components/PhotoCropperAdvanced'
 import type { PhotoItem } from '../CommanderWizard'
 
 interface StepUploadProps {
@@ -14,13 +15,24 @@ export default function StepUpload({ format, photo, onUpdate }: StepUploadProps)
   const photoInputRef = useRef<HTMLInputElement>(null)
   const videoInputRef = useRef<HTMLInputElement>(null)
   const [isPreviewPlaying, setIsPreviewPlaying] = useState(false)
+  const [showCropper, setShowCropper] = useState(false)
+  const [originalImageSrc, setOriginalImageSrc] = useState<string>('')
+  const [imageQuality, setImageQuality] = useState<'low' | 'medium' | 'high'>('medium')
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
       const preview = URL.createObjectURL(file)
-      onUpdate({ photoFile: file, photoPreview: preview })
+      setOriginalImageSrc(preview)
+      setShowCropper(true)
     }
+  }
+
+  const handleCropComplete = (croppedFile: File, metadata: { orientation: 'portrait' | 'landscape', quality: 'low' | 'medium' | 'high' }) => {
+    const preview = URL.createObjectURL(croppedFile)
+    onUpdate({ photoFile: croppedFile, photoPreview: preview })
+    setImageQuality(metadata.quality)
+    setShowCropper(false)
   }
 
   const handleVideoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -36,7 +48,8 @@ export default function StepUpload({ format, photo, onUpdate }: StepUploadProps)
     const file = e.dataTransfer.files[0]
     if (file && file.type.startsWith('image/')) {
       const preview = URL.createObjectURL(file)
-      onUpdate({ photoFile: file, photoPreview: preview })
+      setOriginalImageSrc(preview)
+      setShowCropper(true)
     }
   }
 
@@ -130,6 +143,27 @@ export default function StepUpload({ format, photo, onUpdate }: StepUploadProps)
                     alt="Photo uploadée" 
                     className="w-full h-full object-contain"
                   />
+                  {/* Indicateur de qualité */}
+                  <div className="absolute top-2 left-2">
+                    {imageQuality === 'low' && (
+                      <div className="bg-amber-500 text-white px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1">
+                        <AlertTriangle className="w-3 h-3" />
+                        Qualité faible
+                      </div>
+                    )}
+                    {imageQuality === 'medium' && (
+                      <div className="bg-blue-500 text-white px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1">
+                        <Check className="w-3 h-3" />
+                        Qualité OK
+                      </div>
+                    )}
+                    {imageQuality === 'high' && (
+                      <div className="bg-green-500 text-white px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1">
+                        <Check className="w-3 h-3" />
+                        Haute qualité
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-xl flex items-center justify-center gap-3">
                   <button
@@ -138,6 +172,19 @@ export default function StepUpload({ format, photo, onUpdate }: StepUploadProps)
                     className="bg-white text-gray-800 px-4 py-2 rounded-lg font-medium hover:bg-gray-100"
                   >
                     Changer
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (photo.photoPreview) {
+                        setOriginalImageSrc(photo.photoPreview)
+                        setShowCropper(true)
+                      }
+                    }}
+                    className="bg-blue-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-600 flex items-center gap-1"
+                  >
+                    <Crop className="w-4 h-4" />
+                    Recadrer
                   </button>
                   <button
                     type="button"
@@ -226,6 +273,18 @@ export default function StepUpload({ format, photo, onUpdate }: StepUploadProps)
           quelqu'un posera son téléphone sur la photo imprimée grâce à la puce NFC intégrée.
         </p>
       </div>
+    </div>
+
+      {/* Cropper modal */}
+      {showCropper && (
+        <PhotoCropperAdvanced
+          imageSrc={originalImageSrc}
+          targetFormat={format}
+          onCropComplete={handleCropComplete}
+          onCancel={() => setShowCropper(false)}
+          initialOrientation="portrait"
+        />
+      )}
     </div>
   )
 }
