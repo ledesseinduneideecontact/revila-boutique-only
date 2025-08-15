@@ -26,7 +26,8 @@
       "Bash(git branch:*)",
       "Bash(cp:*)",
       "Bash(copy:*)",
-      "Bash(powershell:*)"
+      "Bash(powershell:*)",
+      "Bash(git tag:*)"
     ],
     "deny": []
   }
