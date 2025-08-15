@@ -177,6 +177,8 @@ export async function POST(request: NextRequest) {
       const giftLastName = formData.get(`items[${itemIndex}][giftLastName]`) as string
       const giftPostalCode = formData.get(`items[${itemIndex}][giftPostalCode]`) as string
       const giftCity = formData.get(`items[${itemIndex}][giftCity]`) as string
+      const photoSize = formData.get(`items[${itemIndex}][photoSize]`) as string || '10x15'
+      const withFrame = formData.get(`items[${itemIndex}][withFrame]`) === 'true'
       
       console.log(`📋 Item ${itemIndex} data:`, {
         hasPhoto: !!photoFile && photoFile.size > 0,
@@ -284,7 +286,8 @@ export async function POST(request: NextRequest) {
             adresse: recipientAddress || null,
             code_postal: recipientPostalCode || null,
             ville: recipientCity || null,
-            categorie: 'photo-10x15',
+            format: photoSize,
+            with_frame: withFrame,
           })
         
         if (itemError) {

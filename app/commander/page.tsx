@@ -272,17 +272,22 @@ export default function Commander() {
         }
         formData.append(`items[${index}][message]`, item.message || '')
         formData.append(`items[${index}][signature]`, item.signature || '')
+        formData.append(`items[${index}][photoSize]`, item.photoSize || '10x15')
+        formData.append(`items[${index}][withFrame]`, String(item.withFrame || false))
         // Adresse cadeau optionnelle par item (si activée)
-        const hasGift = item.giftEnabled && (item.giftAddress || item.giftPostalCode || item.giftCity || item.giftRecipient)
+        const hasGift = item.giftEnabled && (item.giftAddress || item.giftPostalCode || item.giftCity || item.giftFirstName || item.giftLastName)
         if (hasGift) {
-          const adresse = [
-            item.giftRecipient ? `Destinataire: ${item.giftRecipient}` : '',
-            item.giftAddress || '',
-            [item.giftPostalCode || '', item.giftCity || ''].filter(Boolean).join(' ')
-          ].filter(Boolean).join('\n')
-          formData.append(`items[${index}][adresse]`, adresse)
+          formData.append(`items[${index}][adresse]`, item.giftAddress || '')
+          formData.append(`items[${index}][giftFirstName]`, item.giftFirstName || '')
+          formData.append(`items[${index}][giftLastName]`, item.giftLastName || '')
+          formData.append(`items[${index}][giftPostalCode]`, item.giftPostalCode || '')
+          formData.append(`items[${index}][giftCity]`, item.giftCity || '')
         } else {
           formData.append(`items[${index}][adresse]`, '')
+          formData.append(`items[${index}][giftFirstName]`, '')
+          formData.append(`items[${index}][giftLastName]`, '')
+          formData.append(`items[${index}][giftPostalCode]`, '')
+          formData.append(`items[${index}][giftCity]`, '')
         }
       })
 

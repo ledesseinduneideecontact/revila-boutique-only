@@ -306,16 +306,18 @@ export default function CartItemBlock({
 
         {/* Section Choisir le format de la photo */}
         <div className="border-t border-gray-200 pt-4">
-          <h4 className="font-medium text-gray-700 mb-3">Choisir le format de la photo</h4>
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid md:grid-cols-2 gap-4 items-center">
             {/* Image illustrative à gauche */}
-            <div className="flex justify-center">
-              <img 
-                src="/assets_task_01k2q0ns4mfk6869c0ztwzyhj5_1755266722_img_1.webp" 
-                alt="Formats de photo" 
-                className="max-w-full h-auto rounded-lg"
-                style={{ maxHeight: '200px' }}
-              />
+            <div className="flex flex-col">
+              <h4 className="font-medium text-gray-700 mb-3">Choisir le format de la photo</h4>
+              <div className="flex justify-center">
+                <img 
+                  src="/assets_task_01k2q0ns4mfk6869c0ztwzyhj5_1755266722_img_1.webp" 
+                  alt="Formats de photo" 
+                  className="max-w-full h-auto rounded-lg"
+                  style={{ maxHeight: '200px' }}
+                />
+              </div>
             </div>
             {/* Options de taille à droite */}
             <div className="space-y-3">
@@ -358,16 +360,18 @@ export default function CartItemBlock({
 
         {/* Section Avec ou sans cadre */}
         <div className="border-t border-gray-200 pt-4 mt-4">
-          <h4 className="font-medium text-gray-700 mb-3">Avec ou sans cadre</h4>
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid md:grid-cols-2 gap-4 items-center">
             {/* Image illustrative à gauche */}
-            <div className="flex justify-center">
-              <img 
-                src="/assets_task_01k2f0m689fq6b6sk465f29tc7_1754998185_img_0.webp" 
-                alt="Photo avec cadre" 
-                className="max-w-full h-auto rounded-lg"
-                style={{ maxHeight: '200px' }}
-              />
+            <div className="flex flex-col">
+              <h4 className="font-medium text-gray-700 mb-3">Avec ou sans cadre</h4>
+              <div className="flex justify-center">
+                <img 
+                  src="/assets_task_01k2f0m689fq6b6sk465f29tc7_1754998185_img_0.webp" 
+                  alt="Photo avec cadre" 
+                  className="max-w-full h-auto rounded-lg"
+                  style={{ maxHeight: '200px' }}
+                />
+              </div>
             </div>
             {/* Options cadre à droite */}
             <div className="space-y-3">
