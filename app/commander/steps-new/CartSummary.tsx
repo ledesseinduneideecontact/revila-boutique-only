@@ -1,7 +1,11 @@
 'use client'
 
-import { Trash2, Plus, ShoppingBag } from 'lucide-react'
+import { useState } from 'react'
+
+import { Trash2, Plus, ShoppingBag, Play, MessageSquare, Video, Save, Edit } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import ConfirmationModal from './ConfirmationModal'
+import SaveCartModal from './SaveCartModal'
 import type { CartFormat } from '../CommanderWizardNew'
 
 interface CartSummaryProps {
@@ -9,6 +13,7 @@ interface CartSummaryProps {
   onUpdateCart: (cart: CartFormat[]) => void
   onProceedToInfo: () => void
   onContinueShopping: () => void
+  onEditFormat?: (formatIndex: number) => void
 }
 
 const PRICES = {
@@ -23,10 +28,35 @@ const SHIPPING_PRICES = {
   perGift: 2.00
 }
 
-export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onContinueShopping }: CartSummaryProps) {
+export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onContinueShopping, onEditFormat }: CartSummaryProps) {
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [formatToDelete, setFormatToDelete] = useState<number | null>(null)
+  const [showSaveModal, setShowSaveModal] = useState(false)
+
   const removeFormat = (index: number) => {
-    const newCart = cart.filter((_, i) => i !== index)
-    onUpdateCart(newCart)
+    setFormatToDelete(index)
+    setShowDeleteModal(true)
+  }
+
+  const confirmRemoveFormat = () => {
+    if (formatToDelete !== null) {
+      const newCart = cart.filter((_, i) => i !== formatToDelete)
+      onUpdateCart(newCart)
+      setFormatToDelete(null)
+    }
+    setShowDeleteModal(false)
+  }
+
+  const cancelRemoveFormat = () => {
+    setFormatToDelete(null)
+    setShowDeleteModal(false)
+  }
+
+  const handleSaveCart = async (email: string) => {
+    // This function would save the cart to Supabase
+    // For now, we'll just log it
+    console.log('Saving cart for email:', email, cart)
+    // You can implement the actual save logic here later
   }
 
   const calculateFormatTotal = (format: CartFormat) => {
@@ -58,6 +88,15 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
   const shipping = calculateShipping()
   const subtotal = calculateSubtotal()
   const total = subtotal + shipping.total
+
+  // Calculer le nombre total de photos
+  const calculateTotalPhotos = () => {
+    return cart.reduce((acc, format) => {
+      return acc + format.photos.reduce((photoAcc, photo) => photoAcc + photo.quantity, 0)
+    }, 0)
+  }
+
+  const totalPhotos = calculateTotalPhotos()
 
   // Grouper les photos par destination
   const groupPhotosByDestination = (format: CartFormat) => {
@@ -129,15 +168,28 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                           <div className="flex gap-2 flex-wrap">
                             {forMe.map((photo) => (
                               <div key={photo.id} className="relative">
-                                <img 
-                                  src={photo.photoPreview} 
-                                  alt=""
-                                  className="w-16 h-16 object-cover rounded"
-                                />
-                                {photo.quantity > 1 && (
-                                  <span className="absolute -top-2 -right-2 bg-orange-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                                    {photo.quantity}
-                                  </span>
+                                <div className="relative group">
+                                  <img 
+                                    src={photo.photoPreview} 
+                                    alt=""
+                                    className="w-16 h-16 object-cover rounded"
+                                  />
+                                  {photo.quantity > 1 && (
+                                    <span className="absolute -top-2 -right-2 bg-orange-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                                      {photo.quantity}
+                                    </span>
+                                  )}
+                                  {/* Indicateur message */}
+                                  {photo.message && (
+                                    <div className="absolute bottom-1 right-1 bg-pink-500/90 rounded-full p-0.5">
+                                      <MessageSquare className="w-2.5 h-2.5 text-white" />
+                                    </div>
+                                  )}
+                                </div>
+                                {photo.message && (
+                                  <div className="text-xs text-gray-600 italic mt-1 max-w-16 break-words">
+                                    {photo.message}
+                                  </div>
                                 )}
                               </div>
                             ))}
@@ -152,12 +204,24 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                           </div>
                         </td>
                         <td className="p-4" rowSpan={rowCount}>
-                          <button
-                            onClick={() => removeFormat(formatIndex)}
-                            className="text-red-500 hover:text-red-700"
-                          >
-                            <Trash2 className="w-5 h-5" />
-                          </button>
+                          <div className="flex gap-2">
+                            {onEditFormat && (
+                              <button
+                                onClick={() => onEditFormat(formatIndex)}
+                                className="text-blue-500 hover:text-blue-700"
+                                title="Modifier"
+                              >
+                                <Edit className="w-5 h-5" />
+                              </button>
+                            )}
+                            <button
+                              onClick={() => removeFormat(formatIndex)}
+                              className="text-red-500 hover:text-red-700"
+                              title="Supprimer"
+                            >
+                              <Trash2 className="w-5 h-5" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     )}
@@ -181,15 +245,33 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                             <div className="flex gap-2 flex-wrap">
                               {giftPhotos.map((photo) => (
                                 <div key={photo.id} className="relative">
-                                  <img 
-                                    src={photo.photoPreview} 
-                                    alt=""
-                                    className="w-16 h-16 object-cover rounded"
-                                  />
-                                  {photo.quantity > 1 && (
-                                    <span className="absolute -top-2 -right-2 bg-purple-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                                      {photo.quantity}
-                                    </span>
+                                  <div className="relative group">
+                                    <img 
+                                      src={photo.photoPreview} 
+                                      alt=""
+                                      className="w-16 h-16 object-cover rounded"
+                                    />
+                                    {photo.quantity > 1 && (
+                                      <span className="absolute -top-2 -right-2 bg-purple-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                                        {photo.quantity}
+                                      </span>
+                                    )}
+                                    {/* Indicateurs vidéo et message */}
+                                    {photo.videoPreview && (
+                                      <div className="absolute top-1 left-1 bg-purple-600/90 rounded-full p-0.5">
+                                        <Play className="w-2.5 h-2.5 text-white" />
+                                      </div>
+                                    )}
+                                    {photo.message && (
+                                      <div className="absolute bottom-1 right-1 bg-pink-500/90 rounded-full p-0.5">
+                                        <MessageSquare className="w-2.5 h-2.5 text-white" />
+                                      </div>
+                                    )}
+                                  </div>
+                                  {photo.message && (
+                                    <div className="text-xs text-gray-600 italic mt-1 max-w-16 break-words">
+                                      {photo.message}
+                                    </div>
                                   )}
                                 </div>
                               ))}
@@ -213,12 +295,24 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                                 </div>
                               </td>
                               <td className="p-4" rowSpan={Object.keys(gifts).length}>
-                                <button
-                                  onClick={() => removeFormat(formatIndex)}
-                                  className="text-red-500 hover:text-red-700"
-                                >
-                                  <Trash2 className="w-5 h-5" />
-                                </button>
+                                <div className="flex gap-2">
+                                  {onEditFormat && (
+                                    <button
+                                      onClick={() => onEditFormat(formatIndex)}
+                                      className="text-blue-500 hover:text-blue-700"
+                                      title="Modifier"
+                                    >
+                                      <Edit className="w-5 h-5" />
+                                    </button>
+                                  )}
+                                  <button
+                                    onClick={() => removeFormat(formatIndex)}
+                                    className="text-red-500 hover:text-red-700"
+                                    title="Supprimer"
+                                  >
+                                    <Trash2 className="w-5 h-5" />
+                                  </button>
+                                </div>
                               </td>
                             </>
                           )}
@@ -248,12 +342,24 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                     {format.withFrame ? 'Avec cadre' : 'Sans cadre'}
                   </div>
                 </div>
-                <button
-                  onClick={() => removeFormat(formatIndex)}
-                  className="text-red-500"
-                >
-                  <Trash2 className="w-5 h-5" />
-                </button>
+                <div className="flex gap-2">
+                  {onEditFormat && (
+                    <button
+                      onClick={() => onEditFormat(formatIndex)}
+                      className="text-blue-500 hover:text-blue-700"
+                      title="Modifier"
+                    >
+                      <Edit className="w-4 h-4" />
+                    </button>
+                  )}
+                  <button
+                    onClick={() => removeFormat(formatIndex)}
+                    className="text-red-500 hover:text-red-700"
+                    title="Supprimer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
               {/* Photos et destinations */}
@@ -263,15 +369,26 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                     <div className="flex gap-2 flex-wrap flex-1">
                       {forMe.map((photo) => (
                         <div key={photo.id} className="relative">
-                          <img 
-                            src={photo.photoPreview} 
-                            alt=""
-                            className="w-12 h-12 object-cover rounded"
-                          />
-                          {photo.quantity > 1 && (
-                            <span className="absolute -top-1 -right-1 bg-orange-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center text-[10px]">
-                              {photo.quantity}
-                            </span>
+                          <div className="relative">
+                            <img 
+                              src={photo.photoPreview} 
+                              alt=""
+                              className="w-12 h-12 object-cover rounded"
+                            />
+                            {photo.quantity > 1 && (
+                              <span className="absolute -top-1 -right-1 bg-orange-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center text-[10px]">
+                                {photo.quantity}
+                              </span>
+                            )}
+                            {/* Mini indicateur message */}
+                            {photo.message && (
+                              <MessageSquare className="absolute bottom-0.5 right-0.5 w-2 h-2 text-white bg-pink-500/80 rounded-full p-0.5" />
+                            )}
+                          </div>
+                          {photo.message && (
+                            <div className="text-[10px] text-gray-600 italic mt-1 max-w-12 break-words">
+                              {photo.message}
+                            </div>
                           )}
                         </div>
                       ))}
@@ -287,15 +404,29 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                       <div className="flex gap-2 flex-wrap flex-1">
                         {giftPhotos.map((photo) => (
                           <div key={photo.id} className="relative">
-                            <img 
-                              src={photo.photoPreview} 
-                              alt=""
-                              className="w-12 h-12 object-cover rounded"
-                            />
-                            {photo.quantity > 1 && (
-                              <span className="absolute -top-1 -right-1 bg-purple-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center text-[10px]">
-                                {photo.quantity}
-                              </span>
+                            <div className="relative">
+                              <img 
+                                src={photo.photoPreview} 
+                                alt=""
+                                className="w-12 h-12 object-cover rounded"
+                              />
+                              {photo.quantity > 1 && (
+                                <span className="absolute -top-1 -right-1 bg-purple-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center text-[10px]">
+                                  {photo.quantity}
+                                </span>
+                              )}
+                              {/* Mini indicateurs */}
+                              {photo.videoPreview && (
+                                <Play className="absolute top-0.5 left-0.5 w-2 h-2 text-white bg-purple-600/80 rounded-full p-0.5" />
+                              )}
+                              {photo.message && (
+                                <MessageSquare className="absolute bottom-0.5 right-0.5 w-2 h-2 text-white bg-pink-500/80 rounded-full p-0.5" />
+                              )}
+                            </div>
+                            {photo.message && (
+                              <div className="text-[10px] text-gray-600 italic mt-1 max-w-12 break-words">
+                                {photo.message}
+                              </div>
                             )}
                           </div>
                         ))}
@@ -323,6 +454,10 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
       {/* Récapitulatif des prix */}
       <div className="bg-white rounded-xl shadow-lg p-6">
         <div className="space-y-3">
+          <div className="flex justify-between text-gray-700">
+            <span>Total : {totalPhotos} photo{totalPhotos > 1 ? 's' : ''}</span>
+            <span></span>
+          </div>
           <div className="flex justify-between">
             <span>Sous-total</span>
             <span className="font-semibold">{subtotal.toFixed(2)}€</span>
@@ -360,6 +495,25 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
           </Button>
         </div>
       </div>
+
+      {/* Modal de confirmation de suppression */}
+      <ConfirmationModal
+        isOpen={showDeleteModal}
+        title="Confirmation de suppression"
+        message="Êtes-vous sûr de vouloir retirer ce format du panier ?"
+        onConfirm={confirmRemoveFormat}
+        onCancel={cancelRemoveFormat}
+        confirmText="Retirer"
+        cancelText="Annuler"
+        confirmVariant="destructive"
+      />
+      
+      {/* Modal de sauvegarde */}
+      <SaveCartModal
+        isOpen={showSaveModal}
+        onClose={() => setShowSaveModal(false)}
+        onSave={handleSaveCart}
+      />
     </div>
   )
 }

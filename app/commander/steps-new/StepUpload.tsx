@@ -1,8 +1,9 @@
 'use client'
 
 import { useState, useRef } from 'react'
-import { Upload, Image as ImageIcon, Video, MessageSquare, Sparkles } from 'lucide-react'
+import { Upload, Image as ImageIcon, Video, MessageSquare, Sparkles, Crop, RotateCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import PhotoCropper from '@/components/PhotoCropper'
 import type { PhotoItem } from '../CommanderWizardNew'
 
 interface StepUploadProps {
@@ -11,16 +12,28 @@ interface StepUploadProps {
   onComplete: (photo: PhotoItem) => void
 }
 
+interface CropConfig {
+  zoom: number
+  rotation: number
+  crop: { x: number; y: number }
+  orientation: 'portrait' | 'landscape'
+}
+
 export default function StepUpload({ format, withFrame, onComplete }: StepUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const videoInputRef = useRef<HTMLInputElement>(null)
-  const [photoFile, setPhotoFile] = useState<File | null>(null)
+  const [originalFile, setOriginalFile] = useState<File | null>(null) // Garde la photo originale
+  const [croppedFile, setCroppedFile] = useState<File | null>(null) // Photo recadrée
   const [videoFile, setVideoFile] = useState<File | null>(null)
-  const [photoPreview, setPhotoPreview] = useState<string>('')
+  const [croppedPreview, setCroppedPreview] = useState<string>('') // Preview de la photo recadrée
   const [videoPreview, setVideoPreview] = useState<string>('')
   const [message, setMessage] = useState('')
   const [signature, setSignature] = useState('')
   const [dragActive, setDragActive] = useState(false)
+  const [showCropper, setShowCropper] = useState(false)
+  const [originalImageSrc, setOriginalImageSrc] = useState<string>('')
+  const [orientation, setOrientation] = useState<'portrait' | 'paysage'>('portrait')
+  const [cropConfig, setCropConfig] = useState<CropConfig | null>(null) // Sauvegarde la config de crop
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault()
@@ -44,24 +57,89 @@ export default function StepUpload({ format, withFrame, onComplete }: StepUpload
 
   const handleFile = (file: File) => {
     if (file.type.startsWith('image/')) {
-      setPhotoFile(file)
-      setPhotoPreview(URL.createObjectURL(file))
+      setOriginalFile(file) // Garde le fichier original
+      const url = URL.createObjectURL(file)
+      setOriginalImageSrc(url)
+      setShowCropper(true)
     } else if (file.type.startsWith('video/')) {
       setVideoFile(file)
       setVideoPreview(URL.createObjectURL(file))
     }
   }
 
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file && file.type.startsWith('image/')) {
+      handleFile(file)
+    }
+    // Reset input value to allow selecting the same file again
+    e.target.value = ''
+  }
+
+  const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file && file.type.startsWith('video/')) {
+      // Clean up old preview
+      if (videoPreview) {
+        URL.revokeObjectURL(videoPreview)
+      }
+      setVideoFile(file)
+      setVideoPreview(URL.createObjectURL(file))
+    }
+    // Reset input value to allow selecting the same file again
+    e.target.value = ''
+  }
+
+  const handleCropComplete = (croppedFileData: File, meta: any) => {
+    setCroppedFile(croppedFileData) // Sauvegarde la photo recadrée
+    
+    // Sauvegarder la configuration de crop
+    if (meta.cropConfig) {
+      setCropConfig(meta.cropConfig)
+    }
+    
+    // Nettoyer l'ancienne preview
+    if (croppedPreview) {
+      URL.revokeObjectURL(croppedPreview)
+    }
+    
+    // Créer nouvelle preview
+    const newPreview = URL.createObjectURL(croppedFileData)
+    setCroppedPreview(newPreview)
+    setOrientation(meta.orientation === 'portrait' ? 'portrait' : 'paysage')
+    setShowCropper(false)
+  }
+
+  const handleCropCancel = () => {
+    setShowCropper(false)
+    // Si pas de photo recadrée, on annule tout
+    if (!croppedFile) {
+      setOriginalFile(null)
+      if (originalImageSrc) {
+        URL.revokeObjectURL(originalImageSrc)
+        setOriginalImageSrc('')
+      }
+    }
+  }
+
+  const openRecrop = () => {
+    if (originalFile) {
+      const url = URL.createObjectURL(originalFile)
+      setOriginalImageSrc(url)
+      setShowCropper(true)
+    }
+  }
+
   const handleValidate = () => {
-    if (!photoFile) return
+    if (!croppedFile) return // On valide seulement si la photo est recadrée
 
     const photo: PhotoItem = {
       id: `photo-${Date.now()}`,
       format,
       withFrame,
-      photoFile,
+      photoFile: croppedFile, // Envoie la photo RECADRÉE
       videoFile: videoFile || undefined,
-      photoPreview,
+      photoPreview: croppedPreview, // Preview de la photo RECADRÉE
       videoPreview: videoPreview || undefined,
       message,
       signature,
@@ -81,7 +159,7 @@ export default function StepUpload({ format, withFrame, onComplete }: StepUpload
           Votre photo
         </h3>
 
-        {!photoPreview ? (
+        {!croppedPreview ? (
           <div
             className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
               dragActive ? 'border-orange-500 bg-orange-50' : 'border-gray-300 hover:border-gray-400'
@@ -104,7 +182,7 @@ export default function StepUpload({ format, withFrame, onComplete }: StepUpload
               type="file"
               accept="image/*"
               className="hidden"
-              onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
+              onChange={handlePhotoChange}
             />
             <p className="text-xs text-gray-500 mt-4">
               Formats acceptés : JPEG, PNG, WebP (max 10 MB)
@@ -112,30 +190,51 @@ export default function StepUpload({ format, withFrame, onComplete }: StepUpload
           </div>
         ) : (
           <div className="space-y-4">
-            <img
-              src={photoPreview}
-              alt="Aperçu"
-              className="w-full h-64 object-contain rounded-lg bg-gray-100"
+            <div className="relative">
+              <img
+                src={croppedPreview}
+                alt="Aperçu recadré"
+                className="w-full h-64 object-contain rounded-lg bg-gray-100"
+              />
+              <div className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg shadow-sm">
+                <span className="text-xs font-medium text-gray-700">
+                  {orientation === 'portrait' ? 'Portrait' : 'Paysage'}
+                </span>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                onClick={() => fileInputRef.current?.click()}
+                variant="outline"
+                className="flex-1"
+              >
+                Changer la photo
+              </Button>
+              <Button
+                onClick={openRecrop}
+                variant="outline"
+                size="icon"
+                title="Recadrer à nouveau"
+              >
+                <Crop className="w-4 h-4" />
+              </Button>
+            </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handlePhotoChange}
             />
-            <Button
-              onClick={() => {
-                setPhotoFile(null)
-                setPhotoPreview('')
-              }}
-              variant="outline"
-              className="w-full"
-            >
-              Changer la photo
-            </Button>
           </div>
         )}
       </div>
 
-      {/* Zone d'upload vidéo (optionnel) */}
+      {/* Zone d'upload vidéo */}
       <div className="bg-white rounded-xl shadow-lg p-6">
         <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
           <Video className="w-5 h-5 text-purple-500" />
-          Vidéo associée (optionnel)
+          Vidéo associée <span className="text-red-500">*</span>
         </h3>
 
         {!videoPreview ? (
@@ -152,7 +251,7 @@ export default function StepUpload({ format, withFrame, onComplete }: StepUpload
               type="file"
               accept="video/*"
               className="hidden"
-              onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
+              onChange={handleVideoChange}
             />
             <p className="text-xs text-gray-500 mt-2">
               MP4, WebM, MOV (max 50 MB)
@@ -166,16 +265,20 @@ export default function StepUpload({ format, withFrame, onComplete }: StepUpload
               className="w-full h-40 object-contain rounded-lg bg-gray-100"
             />
             <Button
-              onClick={() => {
-                setVideoFile(null)
-                setVideoPreview('')
-              }}
+              onClick={() => videoInputRef.current?.click()}
               variant="outline"
               size="sm"
               className="w-full"
             >
-              Supprimer la vidéo
+              Changer la vidéo
             </Button>
+            <input
+              ref={videoInputRef}
+              type="file"
+              accept="video/*"
+              className="hidden"
+              onChange={handleVideoChange}
+            />
           </div>
         )}
       </div>
@@ -224,11 +327,23 @@ export default function StepUpload({ format, withFrame, onComplete }: StepUpload
       {/* Bouton de validation */}
       <Button
         onClick={handleValidate}
-        disabled={!photoFile}
-        className="w-full bg-orange-500 hover:bg-orange-600 text-white py-6 text-lg"
+        disabled={!croppedFile || !videoFile}
+        className="w-full bg-orange-500 hover:bg-orange-600 text-white py-6 text-lg disabled:bg-gray-300 disabled:cursor-not-allowed"
       >
-        Valider et continuer
+        {!croppedFile ? 'Veuillez ajouter une photo' : !videoFile ? 'Veuillez ajouter une vidéo' : 'Valider et continuer'}
       </Button>
+
+      {/* Modal de recadrage */}
+      {showCropper && originalImageSrc && (
+        <PhotoCropper
+          imageSrc={originalImageSrc}
+          onCropComplete={handleCropComplete}
+          onCancel={handleCropCancel}
+          initialOrientation={cropConfig?.orientation || (orientation === 'portrait' ? 'portrait' : 'landscape')}
+          initialConfig={cropConfig}
+          format={format}
+        />
+      )}
     </div>
   )
 }

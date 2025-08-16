@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { ChevronLeft, ChevronRight, ShoppingCart } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ShoppingCart, Package, Camera, Image, Sparkles, User, CreditCard, CheckCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import StepFormat from './steps-new/StepFormat'
 import StepUpload from './steps-new/StepUpload'
@@ -48,11 +48,22 @@ const SHIPPING_PRICES = {
   perGift: 2.00
 }
 
+const STEPS = [
+  { id: 1, title: 'Format', icon: Package, description: 'Choisissez la taille' },
+  { id: 2, title: 'Upload', icon: Camera, description: 'Ajoutez vos médias' },
+  { id: 3, title: 'Galerie', icon: Image, description: 'Gérez vos photos' },
+  { id: 4, title: 'Continuer', icon: Sparkles, description: 'Continuer ou payer' },
+  { id: 5, title: 'Panier', icon: ShoppingCart, description: 'Récapitulatif' },
+  { id: 6, title: 'Infos', icon: User, description: 'Vos coordonnées' },
+  { id: 7, title: 'Paiement', icon: CreditCard, description: 'Finalisez' }
+]
+
 export default function CommanderWizardNew() {
   const [currentStep, setCurrentStep] = useState(1)
   const [cart, setCart] = useState<CartFormat[]>([])
   const [currentFormat, setCurrentFormat] = useState<{ format: '10x15' | '20x30' | '30x45', withFrame: boolean } | null>(null)
   const [currentPhotos, setCurrentPhotos] = useState<PhotoItem[]>([])
+  const [editingFormatIndex, setEditingFormatIndex] = useState<number | null>(null)
   const [customerInfo, setCustomerInfo] = useState({
     firstName: '',
     lastName: '',
@@ -63,8 +74,30 @@ export default function CommanderWizardNew() {
     city: ''
   })
 
-  // Charger depuis sessionStorage
+  // Charger depuis sessionStorage ou localStorage
   useEffect(() => {
+    // Vérifier si on a un paramètre email dans l'URL
+    const urlParams = new URLSearchParams(window.location.search)
+    const emailParam = urlParams.get('email')
+    
+    if (emailParam) {
+      // Essayer de charger depuis localStorage avec l'email
+      const savedCartData = localStorage.getItem(`cart_${emailParam}`)
+      if (savedCartData) {
+        try {
+          const data = JSON.parse(savedCartData)
+          setCart(data.cart)
+          setCustomerInfo(prev => ({ ...prev, email: data.email }))
+          // Afficher un message de succès
+          console.log('Panier restauré pour', emailParam)
+          return
+        } catch (err) {
+          console.error('Erreur lors de la restauration du panier', err)
+        }
+      }
+    }
+    
+    // Sinon charger depuis sessionStorage comme avant
     const savedCart = sessionStorage.getItem('cart')
     const savedCustomerInfo = sessionStorage.getItem('customerInfo')
     
@@ -110,12 +143,16 @@ export default function CommanderWizardNew() {
 
   const handleFormatSelect = (format: '10x15' | '20x30' | '30x45', withFrame: boolean) => {
     setCurrentFormat({ format, withFrame })
-    setCurrentPhotos([])
+    // Ne pas réinitialiser currentPhotos si on a déjà des photos
+    if (currentPhotos.length === 0) {
+      setCurrentPhotos([])
+    }
     setCurrentStep(2)
   }
 
   const handlePhotoUpload = (photo: PhotoItem) => {
-    setCurrentPhotos([photo])
+    // Ajouter la nouvelle photo aux photos existantes au lieu de remplacer
+    setCurrentPhotos([...currentPhotos, photo])
     setCurrentStep(3)
   }
 
@@ -130,7 +167,18 @@ export default function CommanderWizardNew() {
         withFrame: currentFormat.withFrame,
         photos: currentPhotos
       }
-      setCart([...cart, newCartItem])
+      
+      if (editingFormatIndex !== null) {
+        // Si on édite, on remplace le format existant
+        const newCart = [...cart]
+        newCart[editingFormatIndex] = newCartItem
+        setCart(newCart)
+        setEditingFormatIndex(null)
+      } else {
+        // Sinon on ajoute au panier
+        setCart([...cart, newCartItem])
+      }
+      
       setCurrentFormat(null)
       setCurrentPhotos([])
     }
@@ -144,6 +192,21 @@ export default function CommanderWizardNew() {
   const handleProceedToCheckout = () => {
     handleAddToCart()
     setCurrentStep(5) // Aller au récapitulatif du panier
+  }
+
+  const handleEditFormat = (formatIndex: number) => {
+    const formatToEdit = cart[formatIndex]
+    if (formatToEdit) {
+      // Charger le format et les photos à éditer
+      setCurrentFormat({ format: formatToEdit.format, withFrame: formatToEdit.withFrame })
+      setCurrentPhotos(formatToEdit.photos)
+      setEditingFormatIndex(formatIndex)
+      // Retirer temporairement du panier pendant l'édition
+      const newCart = cart.filter((_, index) => index !== formatIndex)
+      setCart(newCart)
+      // Aller à la galerie
+      setCurrentStep(3)
+    }
   }
 
   const handleCustomerInfoComplete = (info: typeof customerInfo) => {
@@ -224,6 +287,44 @@ export default function CommanderWizardNew() {
               )}
             </button>
           </div>
+          
+          {/* Icônes de progression */}
+          <div className="hidden md:flex items-center justify-center mt-4 space-x-2">
+            {STEPS.map((step, index) => {
+              const Icon = step.icon
+              const isActive = step.id === currentStep
+              const isCompleted = step.id < currentStep
+              
+              return (
+                <div key={step.id} className="flex items-center">
+                  <button
+                    onClick={() => {
+                      if (step.id < currentStep || (step.id === 5 && cart.length > 0)) {
+                        setCurrentStep(step.id)
+                      }
+                    }}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
+                      isActive
+                        ? 'bg-orange-100 text-orange-600'
+                        : isCompleted
+                        ? 'bg-green-50 text-green-600 hover:bg-green-100'
+                        : 'bg-gray-50 text-gray-400'
+                    } ${
+                      (step.id < currentStep || (step.id === 5 && cart.length > 0)) ? 'cursor-pointer' : 'cursor-not-allowed'
+                    }`}
+                    disabled={!(step.id < currentStep || (step.id === 5 && cart.length > 0))}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span className="text-sm font-medium">{step.title}</span>
+                    {isCompleted && <CheckCircle className="w-4 h-4 ml-1" />}
+                  </button>
+                  {index < STEPS.length - 1 && (
+                    <ChevronRight className="w-4 h-4 mx-1 text-gray-300" />
+                  )}
+                </div>
+              )
+            })}
+          </div>
         </div>
       </div>
 
@@ -248,6 +349,7 @@ export default function CommanderWizardNew() {
             withFrame={currentFormat?.withFrame || false}
             onUpdate={handleGalleryUpdate}
             onNext={() => setCurrentStep(4)}
+            onAddPhoto={() => setCurrentStep(2)}
           />
         )}
         
@@ -264,6 +366,7 @@ export default function CommanderWizardNew() {
             onUpdateCart={setCart}
             onProceedToInfo={() => setCurrentStep(6)}
             onContinueShopping={() => setCurrentStep(1)}
+            onEditFormat={handleEditFormat}
           />
         )}
         

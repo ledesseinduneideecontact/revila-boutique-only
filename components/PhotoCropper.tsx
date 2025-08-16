@@ -3,12 +3,22 @@
 import { useState, useCallback } from 'react'
 import Cropper from 'react-easy-crop'
 import { X, Check, RotateCw } from 'lucide-react'
+import { getCroppedImg } from '@/lib/cropImage'
+
+interface CropConfig {
+  zoom: number
+  rotation: number
+  crop: { x: number; y: number }
+  orientation: 'portrait' | 'landscape'
+}
 
 interface PhotoCropperProps {
   imageSrc: string
-  onCropComplete: (croppedImage: File, meta: { orientation: 'portrait' | 'landscape' }) => void
+  onCropComplete: (croppedImage: File, meta: { orientation: 'portrait' | 'landscape', cropConfig: CropConfig }) => void
   onCancel: () => void
   initialOrientation?: 'portrait' | 'landscape'
+  initialConfig?: CropConfig | null
+  format?: '10x15' | '20x30' | '30x45'
 }
 
 interface Point {
@@ -23,15 +33,16 @@ interface Area {
   height: number
 }
 
-export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initialOrientation = 'portrait' }: PhotoCropperProps) {
-  const [crop, setCrop] = useState<Point>({ x: 0, y: 0 })
-  const [zoom, setZoom] = useState(1)
-  const [rotation, setRotation] = useState(0)
+export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initialOrientation = 'portrait', initialConfig, format = '10x15' }: PhotoCropperProps) {
+  const [crop, setCrop] = useState<Point>(initialConfig?.crop || { x: 0, y: 0 })
+  const [zoom, setZoom] = useState(initialConfig?.zoom || 1)
+  const [rotation, setRotation] = useState(initialConfig?.rotation || 0)
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null)
   const [isProcessing, setIsProcessing] = useState(false)
 
-  // Ratio pour format photo 10cm x 15cm (portrait) ou 15x10 (paysage)
-  const [orientation, setOrientation] = useState<'portrait' | 'landscape'>(initialOrientation)
+  // Ratio selon le format choisi
+  const [orientation, setOrientation] = useState<'portrait' | 'landscape'>(initialConfig?.orientation || initialOrientation)
+  // Les formats 10x15, 20x30, 30x45 ont tous le même ratio 2:3
   const PHOTO_ASPECT_RATIO = orientation === 'portrait' ? 2 / 3 : 3 / 2
 
   const onCropCompleteCallback = useCallback(
@@ -47,64 +58,72 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initi
     setIsProcessing(true)
     
     try {
-      const canvas = document.createElement('canvas')
-      const ctx = canvas.getContext('2d')
-      const image = new Image()
+      // Utiliser la fonction helper qui gère correctement la rotation et le recadrage
+      const croppedImageBlob = await getCroppedImg(
+        imageSrc,
+        croppedAreaPixels,
+        rotation
+      )
 
-      await new Promise((resolve, reject) => {
-        image.onload = resolve
-        image.onerror = reject
-        image.src = imageSrc
-      })
+      if (croppedImageBlob) {
+        // Créer un canvas pour redimensionner au format d'impression
+        const img = new Image()
+        const imgUrl = URL.createObjectURL(croppedImageBlob)
+        
+        await new Promise((resolve, reject) => {
+          img.onload = resolve
+          img.onerror = reject
+          img.src = imgUrl
+        })
 
-      // Calculer les dimensions finales en respectant le ratio et la qualité d'impression
-      // Dimension cible: côté long ~1800px (≈ 15cm @ 300DPI), respecte l'orientation
-      const longSide = 1800
-      const targetWidth = orientation === 'portrait' ? Math.round(longSide * (2/3)) : longSide
-      const targetHeight = orientation === 'portrait' ? longSide : Math.round(longSide * (2/3))
-      
-      canvas.width = targetWidth
-      canvas.height = targetHeight
+        const canvas = document.createElement('canvas')
+        const ctx = canvas.getContext('2d')
+        
+        if (!ctx) throw new Error('Impossible de créer le contexte')
 
-      if (ctx) {
-        // Appliquer la rotation si nécessaire
-        if (rotation !== 0) {
-          ctx.translate(canvas.width / 2, canvas.height / 2)
-          ctx.rotate((rotation * Math.PI) / 180)
-          ctx.translate(-canvas.width / 2, -canvas.height / 2)
-        }
+        // Dimensions finales pour l'impression
+        const longSide = 1800
+        const targetWidth = orientation === 'portrait' ? Math.round(longSide * (2/3)) : longSide
+        const targetHeight = orientation === 'portrait' ? longSide : Math.round(longSide * (2/3))
+        
+        canvas.width = targetWidth
+        canvas.height = targetHeight
 
-        // Dessiner l'image recadrée en préservant les proportions
-        ctx.drawImage(
-          image,
-          croppedAreaPixels.x,
-          croppedAreaPixels.y,
-          croppedAreaPixels.width,
-          croppedAreaPixels.height,
-          0,
-          0,
-          targetWidth,
-          targetHeight
-        )
-      }
+        // Dessiner l'image recadrée redimensionnée
+        ctx.drawImage(img, 0, 0, targetWidth, targetHeight)
 
-      // Convertir en File
-      canvas.toBlob((blob) => {
-        if (blob) {
-          const croppedFile = new File([blob], 'cropped-photo.jpg', {
-            type: 'image/jpeg',
-            lastModified: Date.now(),
-          })
-          onCropComplete(croppedFile, { orientation })
-        }
+        // Nettoyer l'URL temporaire
+        URL.revokeObjectURL(imgUrl)
+
+        // Convertir en File
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const croppedFile = new File([blob], 'cropped-photo.jpg', {
+              type: 'image/jpeg',
+              lastModified: Date.now(),
+            })
+            
+            // Envoyer la config actuelle avec le fichier
+            const cropConfig: CropConfig = {
+              zoom,
+              rotation,
+              crop,
+              orientation
+            }
+            
+            onCropComplete(croppedFile, { orientation, cropConfig })
+          }
+          setIsProcessing(false)
+        }, 'image/jpeg', 0.95)
+      } else {
         setIsProcessing(false)
-      }, 'image/jpeg', 0.9)
+      }
 
     } catch (error) {
       console.error('Erreur lors du recadrage:', error)
       setIsProcessing(false)
     }
-  }, [croppedAreaPixels, imageSrc, rotation, onCropComplete])
+  }, [croppedAreaPixels, imageSrc, rotation, zoom, crop, orientation, onCropComplete])
 
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -114,7 +133,7 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initi
         <div className="flex justify-between items-center mb-4 md:mb-6">
           <div>
             <h3 className="text-lg md:text-xl font-bold text-gray-800">Recadrer votre photo</h3>
-            <p className="text-xs md:text-sm text-gray-600">Format d'impression 10×15 ou 15×10</p>
+            <p className="text-xs md:text-sm text-gray-600">Format d'impression {format.replace('x', '×')} cm</p>
           </div>
           <button
             onClick={onCancel}
@@ -157,14 +176,14 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initi
                 onClick={() => setOrientation('portrait')}
                 className={`px-2 md:px-3 py-1 rounded border text-xs md:text-sm ${orientation==='portrait' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}`}
               >
-                10×15 (portrait)
+                Portrait
               </button>
               <button
                 type="button"
                 onClick={() => setOrientation('landscape')}
                 className={`px-2 md:px-3 py-1 rounded border text-xs md:text-sm ${orientation==='landscape' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}`}
               >
-                15×10 (paysage)
+                Paysage
               </button>
             </div>
           </div>
@@ -192,9 +211,9 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initi
             </label>
             <input
               type="range"
-              min={0}
-              max={360}
-              step={90}
+              min={-180}
+              max={180}
+              step={1}
               value={rotation}
               onChange={(e) => setRotation(Number(e.target.value))}
               className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"

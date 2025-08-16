@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
-import { Plus, Minus, Gift, User, Copy, Trash2, Info } from 'lucide-react'
+import { useState, useRef, useEffect } from 'react'
+import { Plus, Minus, Gift, User, Copy, Trash2, Info, Play, MessageSquare, X, Edit } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import ConfirmationModal from './ConfirmationModal'
 import type { PhotoItem } from '../CommanderWizardNew'
 
 interface StepGalleryProps {
@@ -11,6 +12,20 @@ interface StepGalleryProps {
   withFrame: boolean
   onUpdate: (photos: PhotoItem[]) => void
   onNext: () => void
+  onAddPhoto: () => void
+}
+
+interface EditModalProps {
+  photo: PhotoItem | null
+  isOpen: boolean
+  onClose: () => void
+  onSave: (updates: Partial<PhotoItem>) => void
+}
+
+interface PreviewModalProps {
+  photo: PhotoItem | null
+  isOpen: boolean
+  onClose: () => void
 }
 
 interface GiftModalProps {
@@ -124,9 +139,272 @@ function GiftModal({ photo, isOpen, onClose, onSave }: GiftModalProps) {
   )
 }
 
-export default function StepGallery({ photos, format, withFrame, onUpdate, onNext }: StepGalleryProps) {
+function EditModal({ photo, isOpen, onClose, onSave }: EditModalProps) {
+  const [message, setMessage] = useState('')
+  const [signature, setSignature] = useState('')
+  const videoInputRef = useRef<HTMLInputElement>(null)
+  const [videoFile, setVideoFile] = useState<File | null>(null)
+  const [videoPreview, setVideoPreview] = useState('')
+
+  useEffect(() => {
+    if (photo) {
+      setMessage(photo.message || '')
+      setSignature(photo.signature || '')
+      setVideoPreview(photo.videoPreview || '')
+    }
+  }, [photo])
+
+  const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file && file.type.startsWith('video/')) {
+      setVideoFile(file)
+      setVideoPreview(URL.createObjectURL(file))
+    }
+  }
+
+  const handleSave = () => {
+    onSave({
+      message,
+      signature,
+      videoFile: videoFile || photo?.videoFile,
+      videoPreview: videoPreview || photo?.videoPreview
+    })
+    onClose()
+  }
+
+  if (!isOpen || !photo) return null
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="p-6">
+          <div className="flex justify-between items-start mb-4">
+            <h3 className="text-xl font-semibold">Modifier la photo</h3>
+            <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+              <X className="w-6 h-6" />
+            </button>
+          </div>
+
+          {/* Aperçu de la photo */}
+          <div className="mb-4">
+            <img
+              src={photo.photoPreview}
+              alt="Aperçu"
+              className="w-full h-48 object-contain bg-gray-100 rounded-lg"
+            />
+          </div>
+
+          {/* Vidéo */}
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Vidéo associée
+            </label>
+            {videoPreview ? (
+              <div className="space-y-2">
+                <video
+                  src={videoPreview}
+                  controls
+                  className="w-full h-32 object-contain bg-gray-100 rounded-lg"
+                />
+                <div className="flex gap-2">
+                  <Button
+                    onClick={() => videoInputRef.current?.click()}
+                    variant="outline"
+                    size="sm"
+                  >
+                    Changer la vidéo
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      setVideoFile(null)
+                      setVideoPreview('')
+                    }}
+                    variant="outline"
+                    size="sm"
+                  >
+                    Supprimer
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <Button
+                onClick={() => videoInputRef.current?.click()}
+                variant="outline"
+                size="sm"
+              >
+                Ajouter une vidéo
+              </Button>
+            )}
+            <input
+              ref={videoInputRef}
+              type="file"
+              accept="video/*"
+              className="hidden"
+              onChange={handleVideoChange}
+            />
+          </div>
+
+          {/* Message */}
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Message personnalisé
+            </label>
+            <textarea
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Votre message..."
+              className="w-full p-3 border border-gray-300 rounded-lg resize-none"
+              rows={3}
+              maxLength={150}
+            />
+            <p className="text-xs text-gray-500 mt-1">{message.length}/150 caractères</p>
+          </div>
+
+          {/* Signature */}
+          <div className="mb-6">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Signature
+            </label>
+            <input
+              type="text"
+              value={signature}
+              onChange={(e) => setSignature(e.target.value)}
+              placeholder="Votre nom..."
+              className="w-full p-3 border border-gray-300 rounded-lg"
+              maxLength={50}
+            />
+          </div>
+
+          {/* Boutons */}
+          <div className="flex justify-end gap-3">
+            <Button variant="outline" onClick={onClose}>
+              Annuler
+            </Button>
+            <Button onClick={handleSave} className="bg-orange-500 hover:bg-orange-600">
+              Enregistrer
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function PreviewModal({ photo, isOpen, onClose }: PreviewModalProps) {
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false)
+
+  if (!isOpen || !photo) return null
+
+  return (
+    <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="p-6">
+          <div className="flex justify-between items-start mb-4">
+            <h3 className="text-xl font-semibold">Aperçu de votre création</h3>
+            <button
+              onClick={onClose}
+              className="text-gray-500 hover:text-gray-700"
+            >
+              <X className="w-6 h-6" />
+            </button>
+          </div>
+          
+          <div className="grid md:grid-cols-2 gap-6">
+            {/* Photo preview */}
+            <div>
+              <h4 className="text-sm font-medium text-gray-700 mb-2">Photo</h4>
+              <div className="relative bg-gray-100 rounded-lg overflow-hidden">
+                {photo.photoPreview && (
+                  <img
+                    src={photo.photoPreview}
+                    alt="Photo preview"
+                    className="w-full h-auto"
+                  />
+                )}
+                {photo.videoPreview && !isVideoPlaying && (
+                  <button
+                    onClick={() => setIsVideoPlaying(true)}
+                    className="absolute inset-0 bg-black/30 flex items-center justify-center hover:bg-black/40 transition-colors"
+                  >
+                    <div className="bg-white rounded-full p-4">
+                      <Play className="w-8 h-8 text-gray-700" />
+                    </div>
+                  </button>
+                )}
+              </div>
+            </div>
+            
+            {/* Video preview */}
+            {photo.videoPreview && (
+              <div>
+                <h4 className="text-sm font-medium text-gray-700 mb-2">Vidéo associée</h4>
+                <div className="relative bg-gray-100 rounded-lg overflow-hidden">
+                  {isVideoPlaying ? (
+                    <video
+                      src={photo.videoPreview}
+                      controls
+                      autoPlay
+                      className="w-full h-auto"
+                      onEnded={() => setIsVideoPlaying(false)}
+                    />
+                  ) : (
+                    <div className="aspect-video flex items-center justify-center">
+                      <button
+                        onClick={() => setIsVideoPlaying(true)}
+                        className="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg flex items-center gap-2"
+                      >
+                        <Play className="w-5 h-5" />
+                        Lire la vidéo
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+          
+          {/* Message preview */}
+          {(photo.message || photo.signature) && (
+            <div className="mt-6 p-4 bg-pink-50 rounded-lg">
+              <h4 className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+                <MessageSquare className="w-4 h-4 text-pink-500" />
+                Message personnalisé
+              </h4>
+              {photo.message && (
+                <p className="text-gray-800 italic mb-2">"{photo.message}"</p>
+              )}
+              {photo.signature && (
+                <p className="text-gray-600 text-sm">- {photo.signature}</p>
+              )}
+            </div>
+          )}
+          
+          {/* Format info */}
+          <div className="mt-4 p-3 bg-gray-50 rounded-lg text-sm text-gray-600">
+            <p>Format: <strong>{photo.format} cm</strong> {photo.withFrame ? 'avec cadre noir' : 'sans cadre'}</p>
+            <p>Quantité: <strong>{photo.quantity}</strong></p>
+            {photo.isGift && (
+              <p className="text-purple-600 mt-1">
+                <Gift className="w-4 h-4 inline mr-1" />
+                Envoi cadeau à {photo.giftFirstName} {photo.giftLastName}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function StepGallery({ photos, format, withFrame, onUpdate, onNext, onAddPhoto }: StepGalleryProps) {
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null)
   const [showGiftModal, setShowGiftModal] = useState(false)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [photoToDelete, setPhotoToDelete] = useState<string | null>(null)
+  const [showPreviewModal, setShowPreviewModal] = useState(false)
+  const [previewPhoto, setPreviewPhoto] = useState<PhotoItem | null>(null)
+  const [showEditModal, setShowEditModal] = useState(false)
+  const [editPhoto, setEditPhoto] = useState<PhotoItem | null>(null)
 
   const updateQuantity = (id: string, delta: number) => {
     const updated = photos.map(photo => 
@@ -157,7 +435,21 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
   }
 
   const deletePhoto = (id: string) => {
-    onUpdate(photos.filter(p => p.id !== id))
+    setPhotoToDelete(id)
+    setShowDeleteModal(true)
+  }
+
+  const confirmDeletePhoto = () => {
+    if (photoToDelete) {
+      onUpdate(photos.filter(p => p.id !== photoToDelete))
+      setPhotoToDelete(null)
+    }
+    setShowDeleteModal(false)
+  }
+
+  const cancelDeletePhoto = () => {
+    setPhotoToDelete(null)
+    setShowDeleteModal(false)
   }
 
   const toggleGift = (id: string) => {
@@ -194,9 +486,18 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
     onUpdate(updated)
   }
 
+  const handleEditSave = (updates: Partial<PhotoItem>) => {
+    const updated = photos.map(p => 
+      p.id === editPhoto?.id 
+        ? { ...p, ...updates }
+        : p
+    )
+    onUpdate(updated)
+  }
+
   const addNewPhoto = () => {
-    // Rediriger vers l'étape d'upload pour ajouter une nouvelle photo
-    window.history.back()
+    // Retourner à l'étape d'upload pour ajouter une nouvelle photo
+    onAddPhoto()
   }
 
   const countForMe = photos.reduce((acc, p) => acc + (p.isGift ? 0 : p.quantity), 0)
@@ -222,14 +523,39 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {photos.map((photo) => (
           <div key={photo.id} className="bg-white rounded-xl shadow-lg overflow-hidden">
-            {/* Image */}
-            <div className="aspect-square relative bg-gray-100">
+            {/* Preview with photo and video indicator */}
+            <div 
+              className="aspect-square relative bg-gray-100 group cursor-pointer"
+              onClick={() => {
+                setPreviewPhoto(photo)
+                setShowPreviewModal(true)
+              }}
+            >
               {photo.photoPreview && (
-                <img 
-                  src={photo.photoPreview} 
-                  alt="Photo"
-                  className="w-full h-full object-cover"
-                />
+                <>
+                  <img 
+                    src={photo.photoPreview} 
+                    alt="Photo"
+                    className="w-full h-full object-cover"
+                  />
+                  
+                  {/* Click overlay - Shows eye icon persistently */}
+                  <div className="absolute inset-0 bg-black/10 flex items-center justify-center pointer-events-none">
+                    <div className="bg-white/80 backdrop-blur-sm rounded-full p-2 shadow-lg">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6 text-gray-700">
+                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                      </svg>
+                    </div>
+                  </div>
+                  
+                  {/* Message indicator */}
+                  {photo.message && (
+                    <div className="absolute bottom-2 left-2 bg-white/90 rounded-full p-1.5">
+                      <MessageSquare className="w-4 h-4 text-pink-500" />
+                    </div>
+                  )}
+                </>
               )}
               
               {/* Badge cadeau */}
@@ -283,9 +609,21 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
                   {photo.isGift ? 'Cadeau' : 'Pour moi'}
                 </Button>
                 <Button
+                  onClick={() => {
+                    setEditPhoto(photo)
+                    setShowEditModal(true)
+                  }}
+                  variant="outline"
+                  size="sm"
+                  title="Modifier"
+                >
+                  <Edit className="w-4 h-4" />
+                </Button>
+                <Button
                   onClick={() => duplicatePhoto(photo.id)}
                   variant="outline"
                   size="sm"
+                  title="Dupliquer"
                 >
                   <Copy className="w-4 h-4" />
                 </Button>
@@ -293,6 +631,7 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
                   onClick={() => deletePhoto(photo.id)}
                   variant="outline"
                   size="sm"
+                  title="Supprimer"
                 >
                   <Trash2 className="w-4 h-4" />
                 </Button>
@@ -354,6 +693,39 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
         isOpen={showGiftModal}
         onClose={() => setShowGiftModal(false)}
         onSave={handleGiftSave}
+      />
+
+      {/* Modal de confirmation de suppression */}
+      <ConfirmationModal
+        isOpen={showDeleteModal}
+        title="Confirmation de suppression"
+        message="Êtes-vous sûr de vouloir supprimer cette photo ?"
+        onConfirm={confirmDeletePhoto}
+        onCancel={cancelDeletePhoto}
+        confirmText="Supprimer"
+        cancelText="Annuler"
+        confirmVariant="destructive"
+      />
+      
+      {/* Modal de prévisualisation */}
+      <PreviewModal
+        photo={previewPhoto}
+        isOpen={showPreviewModal}
+        onClose={() => {
+          setShowPreviewModal(false)
+          setPreviewPhoto(null)
+        }}
+      />
+      
+      {/* Modal d'édition */}
+      <EditModal
+        photo={editPhoto}
+        isOpen={showEditModal}
+        onClose={() => {
+          setShowEditModal(false)
+          setEditPhoto(null)
+        }}
+        onSave={handleEditSave}
       />
     </div>
   )

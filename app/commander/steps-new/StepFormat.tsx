@@ -9,9 +9,9 @@ interface StepFormatProps {
 }
 
 const formats = [
-  { size: '10x15', width: 10, height: 15, scale: 0.5 },
-  { size: '20x30', width: 20, height: 30, scale: 0.75 },
-  { size: '30x45', width: 30, height: 45, scale: 1 }
+  { size: '10x15', width: 15, height: 10, scale: 0.5 },
+  { size: '20x30', width: 30, height: 20, scale: 0.75 },
+  { size: '30x45', width: 45, height: 30, scale: 1 }
 ]
 
 const prices = {
@@ -30,14 +30,14 @@ export default function StepFormat({ onSelect }: StepFormatProps) {
 
   return (
     <div className="space-y-8">
-      {/* Grille de sélection */}
+      {/* Grille de sélection - Mobile: 2 colonnes x 3 lignes, Desktop: 2 lignes x 3 colonnes */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
-        {/* Ligne 1 : Sans cadre */}
+        {/* Sur mobile: colonne 1 (sans cadre), sur desktop: ligne 1 */}
         {formats.map((format) => (
           <button
             key={`${format.size}-sans`}
             onClick={() => handleSelect(format.size as '10x15' | '20x30' | '30x45', false)}
-            className={`relative bg-white rounded-xl shadow-lg overflow-hidden transition-all hover:shadow-xl hover:scale-105 ${
+            className={`relative bg-white rounded-xl shadow-lg overflow-visible transition-all hover:shadow-xl hover:scale-105 ${
               selected?.format === format.size && !selected.withFrame ? 'ring-4 ring-orange-500' : ''
             }`}
           >
@@ -49,28 +49,34 @@ export default function StepFormat({ onSelect }: StepFormatProps) {
             )}
 
             {/* Image avec dimensions variables */}
-            <div className="p-4 md:p-6 flex items-center justify-center bg-gradient-to-b from-gray-50 to-white">
+            <div className="py-10 px-10 md:py-12 md:px-12 flex items-center justify-center bg-gradient-to-b from-gray-50 to-white overflow-visible">
               <div className="relative" style={{ transform: `scale(${format.scale})` }}>
                 <img
                   src="/image-montagne.webp"
                   alt={`Format ${format.size}`}
-                  className="w-32 h-auto object-cover rounded"
+                  className="w-32 h-auto object-cover"
                 />
                 
-                {/* Cotations */}
-                <div className="absolute -top-3 left-0 right-0 text-center">
-                  <span className="text-xs bg-white px-1 text-gray-600">{format.width} cm</span>
+                {/* Cotations - texte horizontal (largeur) */}
+                <div className="absolute left-0 right-0 text-center" style={{ top: `${-20/format.scale}px` }}>
+                  <span className="text-gray-600" style={{ fontSize: `${12/format.scale}px` }}>
+                    {format.width} cm
+                  </span>
                 </div>
-                <div className="absolute top-0 bottom-0 -left-3 flex items-center">
-                  <span className="text-xs bg-white px-1 text-gray-600 -rotate-90">{format.height} cm</span>
+                
+                {/* Cotations - texte vertical (hauteur) */}
+                <div className="absolute top-1/2 -translate-y-1/2" style={{ left: `${-30/format.scale}px` }}>
+                  <span className="text-gray-600 inline-block -rotate-90" style={{ fontSize: `${12/format.scale}px` }}>
+                    {format.height} cm
+                  </span>
                 </div>
               </div>
             </div>
 
             {/* Informations */}
-            <div className="p-4 border-t bg-gray-50">
+            <div className="p-4 border-t bg-blue-50">
               <h3 className="font-semibold text-gray-900">{format.size} cm</h3>
-              <p className="text-sm text-gray-600 mt-1">Sans cadre</p>
+              <p className="text-sm text-blue-700 mt-1">Sans cadre</p>
               <p className="text-lg font-bold text-orange-600 mt-2">
                 {prices[format.size as keyof typeof prices].withoutFrame.toFixed(2)}€
               </p>
@@ -78,14 +84,14 @@ export default function StepFormat({ onSelect }: StepFormatProps) {
           </button>
         ))}
 
-        {/* Ligne 2 : Avec cadre (sur mobile, en dessous) */}
+        {/* Sur mobile: colonne 2 (avec cadre), sur desktop: ligne 2 */}
         {formats.map((format) => (
           <button
             key={`${format.size}-avec`}
             onClick={() => handleSelect(format.size as '10x15' | '20x30' | '30x45', true)}
-            className={`relative bg-white rounded-xl shadow-lg overflow-hidden transition-all hover:shadow-xl hover:scale-105 ${
+            className={`relative bg-white rounded-xl shadow-lg overflow-visible transition-all hover:shadow-xl hover:scale-105 ${
               selected?.format === format.size && selected.withFrame ? 'ring-4 ring-orange-500' : ''
-            } md:col-span-1`}
+            }`}
           >
             {/* Badge sélection */}
             {selected?.format === format.size && selected.withFrame && (
@@ -95,31 +101,37 @@ export default function StepFormat({ onSelect }: StepFormatProps) {
             )}
 
             {/* Image avec cadre */}
-            <div className="p-4 md:p-6 flex items-center justify-center bg-gradient-to-b from-amber-50 to-white">
+            <div className="py-12 px-12 md:py-14 md:px-14 flex items-center justify-center bg-gradient-to-b from-gray-100 to-white overflow-visible">
               <div className="relative" style={{ transform: `scale(${format.scale})` }}>
-                {/* Cadre */}
-                <div className="p-2 bg-gradient-to-br from-amber-700 to-amber-900 rounded-lg shadow-xl">
+                {/* Cadre noir avec angles droits */}
+                <div className="p-2 bg-gradient-to-br from-gray-900 to-black shadow-xl">
                   <img
                     src="/image-montagne.webp"
                     alt={`Format ${format.size} avec cadre`}
-                    className="w-32 h-auto object-cover rounded"
+                    className="w-32 h-auto object-cover"
                   />
                 </div>
                 
-                {/* Cotations */}
-                <div className="absolute -top-5 left-0 right-0 text-center">
-                  <span className="text-xs bg-white px-1 text-gray-600">{format.width} cm</span>
+                {/* Cotations - texte horizontal (largeur) */}
+                <div className="absolute left-0 right-0 text-center" style={{ top: `${-20/format.scale}px` }}>
+                  <span className="text-gray-600" style={{ fontSize: `${12/format.scale}px` }}>
+                    {format.width} cm
+                  </span>
                 </div>
-                <div className="absolute top-0 bottom-0 -left-5 flex items-center">
-                  <span className="text-xs bg-white px-1 text-gray-600 -rotate-90">{format.height} cm</span>
+                
+                {/* Cotations - texte vertical (hauteur) */}
+                <div className="absolute top-1/2 -translate-y-1/2" style={{ left: `${-30/format.scale}px` }}>
+                  <span className="text-gray-600 inline-block -rotate-90" style={{ fontSize: `${12/format.scale}px` }}>
+                    {format.height} cm
+                  </span>
                 </div>
               </div>
             </div>
 
             {/* Informations */}
-            <div className="p-4 border-t bg-amber-50">
+            <div className="p-4 border-t bg-purple-50">
               <h3 className="font-semibold text-gray-900">{format.size} cm</h3>
-              <p className="text-sm text-gray-600 mt-1">Avec cadre</p>
+              <p className="text-sm text-purple-700 mt-1">Avec cadre noir</p>
               <p className="text-lg font-bold text-orange-600 mt-2">
                 {prices[format.size as keyof typeof prices].withFrame.toFixed(2)}€
               </p>
