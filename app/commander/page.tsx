@@ -1,7 +1,7 @@
 'use client'
 
-import CommanderWizard from './CommanderWizard'
+import CommanderWizardNew from './CommanderWizardNew'
 
 export default function Commander() {
-  return <CommanderWizard />
+  return <CommanderWizardNew />
 }
