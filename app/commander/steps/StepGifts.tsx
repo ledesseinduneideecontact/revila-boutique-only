@@ -18,11 +18,11 @@ interface GiftModalProps {
 }
 
 function GiftModal({ photo, isOpen, onClose, onSave }: GiftModalProps) {
-  const [firstName, setFirstName] = useState(photo.giftFirstName || '')
-  const [lastName, setLastName] = useState(photo.giftLastName || '')
-  const [address, setAddress] = useState(photo.giftAddress || '')
-  const [postalCode, setPostalCode] = useState(photo.giftPostalCode || '')
-  const [city, setCity] = useState(photo.giftCity || '')
+  const [firstName, setFirstName] = useState(photo?.giftFirstName || '')
+  const [lastName, setLastName] = useState(photo?.giftLastName || '')
+  const [address, setAddress] = useState(photo?.giftAddress || '')
+  const [postalCode, setPostalCode] = useState(photo?.giftPostalCode || '')
+  const [city, setCity] = useState(photo?.giftCity || '')
 
   const handleSave = () => {
     onSave({
@@ -38,7 +38,7 @@ function GiftModal({ photo, isOpen, onClose, onSave }: GiftModalProps) {
 
   const isValid = firstName && lastName && address && postalCode && city
 
-  if (!isOpen) return null
+  if (!isOpen || !photo) return null
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
