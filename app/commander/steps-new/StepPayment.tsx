@@ -44,6 +44,9 @@ function PaymentForm({ cart, customerInfo, total }: StepPaymentProps) {
       // Ajouter les informations client
       formData.append('customerInfo', JSON.stringify(customerInfo))
       
+      // Ajouter le montant total calculé
+      formData.append('total', total.toString())
+      
       // Ajouter les items du panier
       cart.forEach((format, formatIndex) => {
         format.photos.forEach((photo, photoIndex) => {

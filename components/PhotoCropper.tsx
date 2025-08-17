@@ -18,7 +18,7 @@ interface PhotoCropperProps {
   onCancel: () => void
   initialOrientation?: 'portrait' | 'landscape'
   initialConfig?: CropConfig | null
-  format?: '10x15' | '20x30' | '30x45'
+  format?: 'carre' | '10x15' | '20x30' | '30x45'
 }
 
 interface Point {
@@ -42,8 +42,8 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initi
 
   // Ratio selon le format choisi
   const [orientation, setOrientation] = useState<'portrait' | 'landscape'>(initialConfig?.orientation || initialOrientation)
-  // Les formats 10x15, 20x30, 30x45 ont tous le même ratio 2:3
-  const PHOTO_ASPECT_RATIO = orientation === 'portrait' ? 2 / 3 : 3 / 2
+  // Format carré = ratio 1:1, autres formats = ratio 2:3
+  const PHOTO_ASPECT_RATIO = format === 'carre' ? 1 : (orientation === 'portrait' ? 2 / 3 : 3 / 2)
 
   const onCropCompleteCallback = useCallback(
     (croppedArea: Area, croppedAreaPixels: Area) => {
@@ -83,8 +83,17 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initi
 
         // Dimensions finales pour l'impression
         const longSide = 1800
-        const targetWidth = orientation === 'portrait' ? Math.round(longSide * (2/3)) : longSide
-        const targetHeight = orientation === 'portrait' ? longSide : Math.round(longSide * (2/3))
+        let targetWidth, targetHeight
+        
+        if (format === 'carre') {
+          // Format carré : dimensions égales
+          targetWidth = 1200
+          targetHeight = 1200
+        } else {
+          // Formats rectangulaires
+          targetWidth = orientation === 'portrait' ? Math.round(longSide * (2/3)) : longSide
+          targetHeight = orientation === 'portrait' ? longSide : Math.round(longSide * (2/3))
+        }
         
         canvas.width = targetWidth
         canvas.height = targetHeight
@@ -133,7 +142,7 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initi
         <div className="flex justify-between items-center mb-4 md:mb-6">
           <div>
             <h3 className="text-lg md:text-xl font-bold text-gray-800">Recadrer votre photo</h3>
-            <p className="text-xs md:text-sm text-gray-600">Format d'impression {format.replace('x', '×')} cm</p>
+            <p className="text-xs md:text-sm text-gray-600">Format d'impression {format === 'carre' ? 'Carré 10×10' : format.replace('x', '×')} cm</p>
           </div>
           <button
             onClick={onCancel}
@@ -167,26 +176,28 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initi
 
         {/* Contrôles */}
         <div className="space-y-3 md:space-y-4 mb-4 md:mb-6">
-          {/* Orientation */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3">
-            <span className="text-xs md:text-sm font-medium text-gray-700">Orientation:</span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setOrientation('portrait')}
-                className={`px-2 md:px-3 py-1 rounded border text-xs md:text-sm ${orientation==='portrait' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}`}
-              >
-                Portrait
-              </button>
-              <button
-                type="button"
-                onClick={() => setOrientation('landscape')}
-                className={`px-2 md:px-3 py-1 rounded border text-xs md:text-sm ${orientation==='landscape' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}`}
-              >
-                Paysage
-              </button>
+          {/* Orientation - Cacher pour le format carré */}
+          {format !== 'carre' && (
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3">
+              <span className="text-xs md:text-sm font-medium text-gray-700">Orientation:</span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setOrientation('portrait')}
+                  className={`px-2 md:px-3 py-1 rounded border text-xs md:text-sm ${orientation==='portrait' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}`}
+                >
+                  Portrait
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOrientation('landscape')}
+                  className={`px-2 md:px-3 py-1 rounded border text-xs md:text-sm ${orientation==='landscape' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}`}
+                >
+                  Paysage
+                </button>
+              </div>
             </div>
-          </div>
+          )}
           
           {/* Zoom */}
           <div>

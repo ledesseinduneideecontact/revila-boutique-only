@@ -1,14 +1,15 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { Plus, Minus, Gift, User, Copy, Trash2, Info, Play, MessageSquare, X, Edit } from 'lucide-react'
+import { Plus, Minus, Gift, User, Copy, Trash2, Info, Play, MessageSquare, X, Edit, Tag, TrendingUp, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import ConfirmationModal from './ConfirmationModal'
 import type { PhotoItem } from '../CommanderWizardNew'
+import { calculateOrderPricing, getPhotoPrice, CartItemPricing, PhotoFormat, DISCOUNT_TIERS } from '@/lib/pricing'
 
 interface StepGalleryProps {
   photos: PhotoItem[]
-  format: '10x15' | '20x30' | '30x45'
+  format: 'carre' | '10x15' | '20x30' | '30x45'
   withFrame: boolean
   onUpdate: (photos: PhotoItem[]) => void
   onNext: () => void
@@ -502,21 +503,67 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
 
   const countForMe = photos.reduce((acc, p) => acc + (p.isGift ? 0 : p.quantity), 0)
   const countGift = photos.reduce((acc, p) => acc + (p.isGift ? p.quantity : 0), 0)
+  
+  // Calculer le prix total temporaire et les réductions
+  const prepareCartItems = (): CartItemPricing[] => {
+    const items: CartItemPricing[] = []
+    
+    photos.forEach(photo => {
+      const priceInfo = getPhotoPrice(format as PhotoFormat, withFrame)
+      items.push({
+        format: format as PhotoFormat,
+        withFrame: withFrame,
+        quantity: photo.quantity,
+        basePrice: priceInfo.photoPrice,
+        discountedPrice: priceInfo.photoPrice,
+        framePrice: priceInfo.framePrice,
+        isGift: photo.isGift  // Ajout de l'information cadeau
+      })
+    })
+    
+    return items
+  }
+  
+  const pricingData = calculateOrderPricing(prepareCartItems())
+  const totalPhotos = countForMe + countGift
+  
+  // Déterminer le prochain palier
+  const getNextTier = () => {
+    const tiers = [2, 5, 10, 50, 100]
+    for (const tier of tiers) {
+      if (totalPhotos < tier) {
+        return tier
+      }
+    }
+    return null
+  }
+  
+  const nextTier = getNextTier()
+  const photosToNextTier = nextTier ? nextTier - totalPhotos : 0
+  
+  // Obtenir le pourcentage de réduction du prochain palier
+  const getNextTierDiscount = () => {
+    if (!nextTier) return 0
+    if (nextTier === 2) return 50 // Offre duo
+    if (nextTier === 5) return 15 // Tier 1
+    if (nextTier === 10) return 25 // Tier 2
+    if (nextTier === 50) return 35 // Tier 3
+    if (nextTier === 100) return 45 // Tier 4
+    return 0
+  }
+  
+  const nextTierDiscount = getNextTierDiscount()
 
   return (
     <div className="space-y-6">
-      {/* Information sur les frais de livraison */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <div className="flex items-start gap-3">
-          <Info className="w-5 h-5 text-blue-600 mt-0.5" />
-          <div className="text-sm text-blue-700">
-            <p className="font-semibold mb-2">Frais de livraison :</p>
-            <ul className="space-y-1">
-              <li>• <strong>Pour moi :</strong> Un seul frais de livraison ({withFrame ? '6,50€' : '2,99€'}) pour toutes vos photos</li>
-              <li>• <strong>Cadeau :</strong> 2€ de frais par envoi cadeau (en plus des frais de base)</li>
-            </ul>
-          </div>
-        </div>
+      {/* Titre de la galerie avec le format */}
+      <div className="text-center">
+        <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
+          Galerie • Format {format === 'carre' ? '10×10 cm Polaroid' : format.replace('x', '×') + ' cm'}
+        </h2>
+        {withFrame && format !== 'carre' && (
+          <p className="text-gray-600 mt-1">avec cadre noir</p>
+        )}
       </div>
 
       {/* Galerie de photos */}
@@ -525,7 +572,7 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
           <div key={photo.id} className="bg-white rounded-xl shadow-lg overflow-hidden">
             {/* Preview with photo and video indicator */}
             <div 
-              className="aspect-square relative bg-gray-100 group cursor-pointer"
+              className={`relative group cursor-pointer ${format === 'carre' ? 'bg-white p-3 pb-8' : 'aspect-square bg-gray-100'}`}
               onClick={() => {
                 setPreviewPhoto(photo)
                 setShowPreviewModal(true)
@@ -533,11 +580,23 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
             >
               {photo.photoPreview && (
                 <>
-                  <img 
-                    src={photo.photoPreview} 
-                    alt="Photo"
-                    className="w-full h-full object-cover"
-                  />
+                  {format === 'carre' ? (
+                    // Style Polaroid pour le format carré
+                    <div className="aspect-square bg-gray-100">
+                      <img 
+                        src={photo.photoPreview} 
+                        alt="Photo"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    // Style normal pour les autres formats
+                    <img 
+                      src={photo.photoPreview} 
+                      alt="Photo"
+                      className="w-full h-full object-cover"
+                    />
+                  )}
                   
                   {/* Click overlay - Shows eye icon persistently */}
                   <div className="absolute inset-0 bg-black/10 flex items-center justify-center pointer-events-none">
@@ -650,41 +709,135 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
           </div>
         ))}
 
-        {/* Bouton ajouter une photo */}
+        {/* Bouton ajouter une photo avec offre Duo */}
         <button
           onClick={addNewPhoto}
-          className="bg-white rounded-xl shadow-lg overflow-hidden border-2 border-dashed border-gray-300 hover:border-orange-400 hover:bg-orange-50 transition-all min-h-[300px] flex flex-col items-center justify-center gap-3"
+          className={`bg-white rounded-xl shadow-lg overflow-hidden border-2 border-dashed transition-all min-h-[300px] flex flex-col items-center justify-center gap-3 ${
+            totalPhotos === 1 
+              ? 'border-orange-400 bg-gradient-to-br from-orange-50 to-yellow-50 hover:from-orange-100 hover:to-yellow-100' 
+              : 'border-gray-300 hover:border-orange-400 hover:bg-orange-50'
+          }`}
         >
-          <Plus className="w-12 h-12 text-gray-400" />
-          <span className="text-gray-600 font-medium">Ajouter une photo</span>
-          <span className="text-xs text-gray-500">Format {format} cm {withFrame ? 'avec cadre' : 'sans cadre'}</span>
+          {totalPhotos === 1 ? (
+            <>
+              <Tag className="w-10 h-10 text-orange-600" />
+              <div className="text-center px-4">
+                <p className="font-bold text-orange-900 text-lg">-50% sur la 2ème photo !</p>
+                <p className="text-sm text-orange-700 mt-1">Ajoutez une photo du même format pour bénéficier de l'offre Duo</p>
+              </div>
+              <div className="flex items-center gap-2 mt-2">
+                <Plus className="w-5 h-5 text-orange-600" />
+                <span className="text-orange-800 font-medium">Ajouter maintenant</span>
+              </div>
+              <span className="text-xs text-gray-600 mt-1">Format {format} cm {withFrame ? 'avec cadre' : 'sans cadre'}</span>
+            </>
+          ) : (
+            <>
+              <Plus className="w-12 h-12 text-gray-400" />
+              <span className="text-gray-600 font-medium">Ajouter une photo</span>
+              <span className="text-xs text-gray-500">Format {format} cm {withFrame ? 'avec cadre' : 'sans cadre'}</span>
+            </>
+          )}
         </button>
       </div>
 
-      {/* Résumé en bas */}
-      <div className="bg-gray-100 rounded-lg p-4 flex justify-between items-center">
-        <div className="flex gap-6">
-          <div className="flex items-center gap-2">
-            <User className="w-5 h-5 text-gray-600" />
-            <span className="text-sm">
-              <strong>{countForMe}</strong> photo{countForMe !== 1 ? 's' : ''} pour moi
-            </span>
+      {/* Résumé en bas avec prix */}
+      <div className="bg-white rounded-xl shadow-lg p-6">
+        <div className="space-y-4">
+          {/* Récapitulatif des quantités */}
+          <div className="flex flex-wrap gap-4 text-sm">
+            <div className="flex items-center gap-2">
+              <User className="w-5 h-5 text-gray-600" />
+              <span>
+                <strong>{countForMe}</strong> photo{countForMe !== 1 ? 's' : ''} pour moi
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Gift className="w-5 h-5 text-purple-600" />
+              <span>
+                <strong>{countGift}</strong> photo{countGift !== 1 ? 's' : ''} cadeau
+              </span>
+            </div>
+            <div className="flex items-center gap-2 ml-auto">
+              <Sparkles className="w-5 h-5 text-yellow-600" />
+              <span className="font-semibold">
+                Total : {totalPhotos} photo{totalPhotos !== 1 ? 's' : ''}
+              </span>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Gift className="w-5 h-5 text-purple-600" />
-            <span className="text-sm">
-              <strong>{countGift}</strong> photo{countGift !== 1 ? 's' : ''} cadeau
-            </span>
+          
+          {/* Prix - uniquement le sous-total */}
+          <div className="border-t pt-4">
+            <div className="flex justify-between items-center">
+              <span className="font-semibold text-lg">Sous-total</span>
+              <span className="font-bold text-xl text-orange-600">
+                {pricingData.subtotal.toFixed(2)}€
+              </span>
+            </div>
+            <p className="text-xs text-gray-500 mt-1 text-right">hors frais de livraison</p>
+            
+            {(pricingData.duoDiscount > 0 || pricingData.tierDiscount > 0) && (
+              <div className="mt-3 bg-green-50 border border-green-200 rounded-lg p-2 text-center">
+                <span className="text-green-700 font-semibold text-sm">
+                  {pricingData.duoDiscount > 0 && pricingData.tierDiscount > 0 
+                    ? `Offre Duo + ${pricingData.appliedTier} appliquées !`
+                    : pricingData.duoDiscount > 0 
+                    ? `Offre Duo appliquée !`
+                    : `${pricingData.appliedTier} appliquée !`
+                  }
+                </span>
+              </div>
+            )}
+          </div>
+          
+          {/* Bouton continuer */}
+          <Button
+            onClick={onNext}
+            className="w-full bg-orange-500 hover:bg-orange-600 py-3"
+            disabled={photos.length === 0}
+          >
+            Continuer vers le récapitulatif
+          </Button>
+        </div>
+      </div>
+      
+      {/* Bannière de progression vers le prochain palier (sauf pour le palier 2 qui a déjà sa pub) */}
+      {nextTier && photosToNextTier > 0 && nextTier > 2 && (
+        <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-4">
+          <div className="flex items-center gap-3">
+            <TrendingUp className="w-6 h-6 text-purple-600 flex-shrink-0" />
+            <div className="flex-1">
+              <p className="font-semibold text-purple-900">
+                Plus que {photosToNextTier} photo{photosToNextTier > 1 ? 's' : ''} pour atteindre le palier {nextTier} photos !
+              </p>
+              <p className="text-sm text-purple-700 mt-1">
+                Bénéficiez de <span className="font-bold">-{nextTierDiscount}%</span> de réduction sur votre commande
+              </p>
+              {/* Barre de progression */}
+              <div className="mt-2 bg-purple-100 rounded-full h-2 overflow-hidden">
+                <div 
+                  className="bg-gradient-to-r from-purple-500 to-pink-500 h-full transition-all duration-500"
+                  style={{ width: `${(totalPhotos / nextTier) * 100}%` }}
+                />
+              </div>
+            </div>
           </div>
         </div>
-        
-        <Button
-          onClick={onNext}
-          className="bg-orange-500 hover:bg-orange-600"
-          disabled={photos.length === 0}
-        >
-          Continuer
-        </Button>
+      )}
+      
+      {/* Information sur les frais de livraison */}
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div className="flex items-start gap-3">
+          <Info className="w-5 h-5 text-blue-600 mt-0.5" />
+          <div className="text-sm text-blue-700">
+            <p className="font-semibold mb-2">Frais de livraison :</p>
+            <ul className="space-y-1">
+              <li>• <strong>Pour vous :</strong> Minimum 2,99€ (ajusté selon le poids)</li>
+              <li>• <strong>Cadeau :</strong> 2€ par photo cadeau</li>
+              <li className="text-xs italic">Note : Si toutes les photos sont en cadeau (sauf s'il n'y en a qu'une), pas de frais de base.</li>
+            </ul>
+          </div>
+        </div>
       </div>
 
       {/* Modal cadeau */}

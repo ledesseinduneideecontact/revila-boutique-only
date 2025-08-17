@@ -7,7 +7,7 @@ import PhotoCropper from '@/components/PhotoCropper'
 import type { PhotoItem } from '../CommanderWizardNew'
 
 interface StepUploadProps {
-  format: '10x15' | '20x30' | '30x45'
+  format: 'carre' | '10x15' | '20x30' | '30x45'
   withFrame: boolean
   onComplete: (photo: PhotoItem) => void
 }

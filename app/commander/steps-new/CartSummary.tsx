@@ -2,11 +2,12 @@
 
 import { useState } from 'react'
 
-import { Trash2, Plus, ShoppingBag, Play, MessageSquare, Video, Save, Edit } from 'lucide-react'
+import { Trash2, Plus, ShoppingBag, MessageSquare, Save, Edit, Tag } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import ConfirmationModal from './ConfirmationModal'
 import SaveCartModal from './SaveCartModal'
 import type { CartFormat } from '../CommanderWizardNew'
+import { calculateOrderPricing, getPhotoPrice, CartItemPricing, PhotoFormat } from '@/lib/pricing'
 
 interface CartSummaryProps {
   cart: CartFormat[]
@@ -14,12 +15,6 @@ interface CartSummaryProps {
   onProceedToInfo: () => void
   onContinueShopping: () => void
   onEditFormat?: (formatIndex: number) => void
-}
-
-const PRICES = {
-  '10x15': { withoutFrame: 9.50, withFrame: 19.50 },
-  '20x30': { withoutFrame: 15.90, withFrame: 30.00 },
-  '30x45': { withoutFrame: 22.90, withFrame: 40.00 }
 }
 
 const SHIPPING_PRICES = {
@@ -32,6 +27,12 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [formatToDelete, setFormatToDelete] = useState<number | null>(null)
   const [showSaveModal, setShowSaveModal] = useState(false)
+  
+  // Helper pour afficher le format correctement
+  const formatDisplay = (format: string) => {
+    if (format === 'carre') return '10×10 cm'
+    return format.replace('x', '×') + ' cm'
+  }
 
   const removeFormat = (index: number) => {
     setFormatToDelete(index)
@@ -59,35 +60,44 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
     // You can implement the actual save logic here later
   }
 
+  // Préparer les données pour le calcul des prix
+  const prepareCartItems = (): CartItemPricing[] => {
+    const items: CartItemPricing[] = []
+    
+    cart.forEach(format => {
+      const priceInfo = getPhotoPrice(format.format as PhotoFormat, format.withFrame)
+      format.photos.forEach(photo => {
+        items.push({
+          format: format.format as PhotoFormat,
+          withFrame: format.withFrame,
+          quantity: photo.quantity,
+          basePrice: priceInfo.photoPrice,
+          discountedPrice: priceInfo.photoPrice,
+          framePrice: priceInfo.framePrice,
+          isGift: photo.isGift  // Ajout de l'information cadeau
+        })
+      })
+    })
+    
+    return items
+  }
+
+  const pricingData = calculateOrderPricing(prepareCartItems())
+  
   const calculateFormatTotal = (format: CartFormat) => {
-    const price = PRICES[format.format][format.withFrame ? 'withFrame' : 'withoutFrame']
-    return format.photos.reduce((acc, photo) => acc + (price * photo.quantity), 0)
+    const priceInfo = getPhotoPrice(format.format as PhotoFormat, format.withFrame)
+    return format.photos.reduce((acc, photo) => acc + (priceInfo.total * photo.quantity), 0)
   }
 
   const calculateSubtotal = () => {
-    return cart.reduce((acc, format) => acc + calculateFormatTotal(format), 0)
+    return pricingData.subtotal
   }
 
-  const calculateShipping = () => {
-    let hasFramedPhotos = false
-    let giftCount = 0
-
-    cart.forEach(format => {
-      if (format.withFrame) hasFramedPhotos = true
-      format.photos.forEach(photo => {
-        if (photo.isGift) giftCount += photo.quantity
-      })
-    })
-
-    const baseShipping = hasFramedPhotos ? SHIPPING_PRICES.withFrame : SHIPPING_PRICES.withoutFrame
-    const giftShipping = giftCount * SHIPPING_PRICES.perGift
-    
-    return { base: baseShipping, gift: giftShipping, total: baseShipping + giftShipping }
-  }
-
-  const shipping = calculateShipping()
-  const subtotal = calculateSubtotal()
-  const total = subtotal + shipping.total
+  // Utiliser les données de pricing calculées
+  const subtotal = pricingData.subtotal
+  const finalSubtotal = pricingData.total - pricingData.shipping // Prix après réductions, sans livraison
+  const shipping = pricingData.shipping
+  const total = pricingData.total
 
   // Calculer le nombre total de photos
   const calculateTotalPhotos = () => {
@@ -159,7 +169,7 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                     {forMe.length > 0 && (
                       <tr key={`${formatIndex}-forme`} className="border-b">
                         <td className="p-4" rowSpan={rowCount}>
-                          <div className="font-semibold">{format.format} cm</div>
+                          <div className="font-semibold">{formatDisplay(format.format)}</div>
                           <div className="text-sm text-gray-600">
                             {format.withFrame ? 'Avec cadre' : 'Sans cadre'}
                           </div>
@@ -234,7 +244,7 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                           {forMe.length === 0 && giftIndex === 0 && (
                             <>
                               <td className="p-4" rowSpan={Object.keys(gifts).length}>
-                                <div className="font-semibold">{format.format} cm</div>
+                                <div className="font-semibold">{formatDisplay(format.format)}</div>
                                 <div className="text-sm text-gray-600">
                                   {format.withFrame ? 'Avec cadre' : 'Sans cadre'}
                                 </div>
@@ -256,12 +266,7 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                                         {photo.quantity}
                                       </span>
                                     )}
-                                    {/* Indicateurs vidéo et message */}
-                                    {photo.videoPreview && (
-                                      <div className="absolute top-1 left-1 bg-purple-600/90 rounded-full p-0.5">
-                                        <Play className="w-2.5 h-2.5 text-white" />
-                                      </div>
-                                    )}
+                                    {/* Indicateur message */}
                                     {photo.message && (
                                       <div className="absolute bottom-1 right-1 bg-pink-500/90 rounded-full p-0.5">
                                         <MessageSquare className="w-2.5 h-2.5 text-white" />
@@ -337,7 +342,7 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
               {/* Format */}
               <div className="flex justify-between items-start mb-3">
                 <div>
-                  <div className="font-semibold">{format.format} cm</div>
+                  <div className="font-semibold">{formatDisplay(format.format)}</div>
                   <div className="text-sm text-gray-600">
                     {format.withFrame ? 'Avec cadre' : 'Sans cadre'}
                   </div>
@@ -415,10 +420,7 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                                   {photo.quantity}
                                 </span>
                               )}
-                              {/* Mini indicateurs */}
-                              {photo.videoPreview && (
-                                <Play className="absolute top-0.5 left-0.5 w-2 h-2 text-white bg-purple-600/80 rounded-full p-0.5" />
-                              )}
+                              {/* Mini indicateur message */}
                               {photo.message && (
                                 <MessageSquare className="absolute bottom-0.5 right-0.5 w-2 h-2 text-white bg-pink-500/80 rounded-full p-0.5" />
                               )}
@@ -462,20 +464,52 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
             <span>Sous-total</span>
             <span className="font-semibold">{subtotal.toFixed(2)}€</span>
           </div>
-          <div className="flex justify-between text-sm text-gray-600">
-            <span>Frais de livraison</span>
-            <span>{shipping.base.toFixed(2)}€</span>
-          </div>
-          {shipping.gift > 0 && (
-            <div className="flex justify-between text-sm text-gray-600">
-              <span>Frais cadeaux</span>
-              <span>{shipping.gift.toFixed(2)}€</span>
+          
+          {/* Réductions appliquées */}
+          {pricingData.duoDiscount > 0 && (
+            <div className="flex justify-between text-green-600">
+              <span className="flex items-center gap-1">
+                <Tag className="w-4 h-4" />
+                Offre Duo (2ème à -50%)
+              </span>
+              <span>-{pricingData.duoDiscount.toFixed(2)}€</span>
             </div>
           )}
+          
+          {pricingData.tierDiscount > 0 && (
+            <div className="flex justify-between text-green-600">
+              <span className="flex items-center gap-1">
+                <Tag className="w-4 h-4" />
+                {pricingData.appliedTier}
+              </span>
+              <span>-{pricingData.tierDiscount.toFixed(2)}€</span>
+            </div>
+          )}
+          
+          {(pricingData.duoDiscount > 0 || pricingData.tierDiscount > 0) && (
+            <div className="flex justify-between font-semibold">
+              <span>Sous-total après réductions</span>
+              <span>{finalSubtotal.toFixed(2)}€</span>
+            </div>
+          )}
+          
+          <div className="flex justify-between text-sm text-gray-600">
+            <span>Frais de livraison</span>
+            <span>{shipping.toFixed(2)}€</span>
+          </div>
           <div className="pt-3 border-t flex justify-between text-xl font-bold">
             <span>Total</span>
             <span className="text-orange-600">{total.toFixed(2)}€</span>
           </div>
+          
+          {/* Message d'économie */}
+          {(pricingData.duoDiscount + pricingData.tierDiscount) > 0 && (
+            <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-center">
+              <span className="text-green-700 font-semibold">
+                Vous économisez {(pricingData.duoDiscount + pricingData.tierDiscount).toFixed(2)}€ !
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="flex gap-3 mt-6">
