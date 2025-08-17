@@ -16,10 +16,15 @@
       "static/chunks/main-app.js",
       "static/chunks/app/commander/page.js"
     ],
-    "/mentions-legales/page": [
+    "/test-prix/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/mentions-legales/page.js"
+      "static/chunks/app/test-prix/page.js"
+    ],
+    "/api/test-email/route": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/api/test-email/route.js"
     ]
   }
 }

@@ -27,7 +27,8 @@
       "Bash(cp:*)",
       "Bash(copy:*)",
       "Bash(powershell:*)",
-      "Bash(git tag:*)"
+      "Bash(git tag:*)",
+      "Bash(start http://localhost:3004/test-prix)"
     ],
     "deny": []
   }
