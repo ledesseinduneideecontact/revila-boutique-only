@@ -422,13 +422,6 @@ function EditModal({ photo, isOpen, onClose, onSave }: EditModalProps) {
 function PreviewModal({ photo, isOpen, onClose, onEdit }: PreviewModalProps) {
   const [isVideoPlaying, setIsVideoPlaying] = useState(false)
 
-  const handlePhotoClick = () => {
-    // Appeler onEdit qui va fermer ce modal et ouvrir le recadrage
-    if (onEdit) {
-      onEdit()
-    }
-  }
-
   if (!isOpen || !photo) return null
 
   return (
@@ -451,24 +444,11 @@ function PreviewModal({ photo, isOpen, onClose, onEdit }: PreviewModalProps) {
               <h4 className="text-sm font-medium text-gray-700 mb-2">Photo</h4>
               <div className="relative bg-gray-100 rounded-lg overflow-hidden group">
                 {photo.photoPreview && (
-                  <>
-                    <img
-                      src={photo.photoPreview}
-                      alt="Photo preview"
-                      className="w-full h-auto cursor-pointer"
-                      onClick={handlePhotoClick}
-                    />
-                    {/* Overlay au survol pour indiquer qu'on peut recadrer */}
-                    <div 
-                      onClick={handlePhotoClick}
-                      className="absolute inset-0 bg-black/0 hover:bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-all cursor-pointer"
-                    >
-                      <div className="bg-white/90 rounded-lg px-3 py-2 flex items-center gap-2">
-                        <Crop className="w-4 h-4" />
-                        <span className="text-sm font-medium">Recadrer</span>
-                      </div>
-                    </div>
-                  </>
+                  <img
+                    src={photo.photoPreview}
+                    alt="Photo preview"
+                    className="w-full h-auto"
+                  />
                 )}
                 {photo.videoPreview && !isVideoPlaying && (
                   <button
@@ -538,28 +518,16 @@ function PreviewModal({ photo, isOpen, onClose, onEdit }: PreviewModalProps) {
           </div>
         </div>
         
-        {/* Boutons d'action en bas */}
-        {onEdit && (
-          <div className="absolute bottom-0 left-0 right-0 bg-white border-t p-4 flex gap-3">
-            <Button
-              onClick={() => {
-                onClose()
-                onEdit()
-              }}
-              className="flex-1 bg-blue-500 hover:bg-blue-600 text-white"
-            >
-              <Crop className="w-4 h-4 mr-2" />
-              Recadrer la photo
-            </Button>
-            <Button
-              onClick={onClose}
-              variant="outline"
-              className="flex-1"
-            >
-              Fermer
-            </Button>
-          </div>
-        )}
+        {/* Bouton fermer en bas */}
+        <div className="absolute bottom-0 left-0 right-0 bg-white border-t p-4">
+          <Button
+            onClick={onClose}
+            variant="outline"
+            className="w-full"
+          >
+            Fermer
+          </Button>
+        </div>
       </div>
     </div>
   )
@@ -698,7 +666,8 @@ export default function StepGallery({ photos, format, onUpdate, onNext, onAddPho
               photoFile: croppedFileData,
               photoPreview: newPreview,
               // Conserver le fichier original (ou le définir si c'est le premier recadrage)
-              originalPhotoFile: (p as any).originalPhotoFile || p.photoFile
+              originalPhotoFile: (p as any).originalPhotoFile || p.photoFile,
+              cropConfig: meta.cropConfig || meta // Sauvegarder la configuration de recadrage
             }
           : p
       )
@@ -817,42 +786,20 @@ export default function StepGallery({ photos, format, onUpdate, onNext, onAddPho
                     />
                   )}
                   
-                  {/* Click overlays - Eye icon and Crop on hover */}
-                  <div 
-                    className="absolute inset-0 flex items-center justify-center"
+                  {/* Eye icon for preview only */}
+                  <button
+                    onClick={() => {
+                      setPreviewPhoto(photo)
+                      setShowPreviewModal(true)
+                    }}
+                    className="absolute top-2 right-2 bg-white/80 backdrop-blur-sm rounded-full p-2 shadow-lg hover:bg-white transition-colors"
+                    title="Aperçu"
                   >
-                    {/* Eye icon for preview */}
-                    <button
-                      onClick={() => {
-                        setPreviewPhoto(photo)
-                        setShowPreviewModal(true)
-                      }}
-                      className="absolute top-2 right-2 bg-white/80 backdrop-blur-sm rounded-full p-2 shadow-lg hover:bg-white transition-colors"
-                      title="Aperçu"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-gray-700">
-                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
-                        <circle cx="12" cy="12" r="3"/>
-                      </svg>
-                    </button>
-                    
-                    {/* Preview overlay on hover */}
-                    <div 
-                      onClick={() => {
-                        setPreviewPhoto(photo)
-                        setShowPreviewModal(true)
-                      }}
-                      className="absolute inset-0 bg-black/0 hover:bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-all cursor-pointer"
-                    >
-                      <div className="bg-white/90 rounded-lg px-3 py-2 flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-                          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
-                          <circle cx="12" cy="12" r="3"/>
-                        </svg>
-                        <span className="text-sm font-medium">Prévisualiser</span>
-                      </div>
-                    </div>
-                  </div>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-gray-700">
+                      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  </button>
                   
                   {/* Message indicator - removed from photo overlay */}
                 </>
@@ -1071,13 +1018,6 @@ export default function StepGallery({ photos, format, onUpdate, onNext, onAddPho
         onClose={() => {
           setShowPreviewModal(false)
           setPreviewPhoto(null)
-        }}
-        onEdit={() => {
-          // Fermer le modal de preview et ouvrir le recadrage
-          setShowPreviewModal(false)
-          if (previewPhoto) {
-            handlePhotoClick(previewPhoto)
-          }
         }}
       />
       

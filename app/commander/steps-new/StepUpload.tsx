@@ -33,15 +33,19 @@ export default function StepUpload({ format, onComplete, editingPhoto }: StepUpl
   const [showCropper, setShowCropper] = useState(false)
   const [originalImageSrc, setOriginalImageSrc] = useState<string>('')
   const [orientation, setOrientation] = useState<'portrait' | 'paysage'>('portrait')
-  const [cropConfig, setCropConfig] = useState<CropConfig | null>(null) // Sauvegarde la config de crop
+  const [cropConfig, setCropConfig] = useState<CropConfig | null>((editingPhoto as any)?.cropConfig || null) // Sauvegarde la config de crop
   const [showMessage, setShowMessage] = useState(!!editingPhoto?.message) // État pour le toggle du message
 
-  // Si on édite et qu'on a une photo, permettre de recadrer directement
+  // Si on édite et qu'on a une photo, ouvrir directement le cropper avec la config sauvegardée
   useEffect(() => {
     if (editingPhoto && originalFile && !originalImageSrc && !showCropper) {
-      // Préparer l'URL pour permettre le recadrage immédiatement
+      // Préparer l'URL et ouvrir le cropper directement avec la config
       const url = URL.createObjectURL(originalFile)
       setOriginalImageSrc(url)
+      // Ouvrir le cropper automatiquement si on édite
+      if (editingPhoto) {
+        setShowCropper(true)
+      }
     }
   }, [editingPhoto, originalFile])
 
@@ -149,6 +153,7 @@ export default function StepUpload({ format, onComplete, editingPhoto }: StepUpl
       withFrame: false, // Par défaut sans cadre, sera choisi dans la galerie
       photoFile: croppedFile, // Envoie la photo RECADRÉE
       originalPhotoFile: originalFile || undefined, // Conserve la photo ORIGINALE
+      cropConfig: cropConfig || undefined, // Sauvegarde la configuration de recadrage
       videoFile: videoFile || undefined,
       photoPreview: croppedPreview, // Preview de la photo RECADRÉE
       videoPreview: videoPreview || undefined,

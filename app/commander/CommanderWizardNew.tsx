@@ -21,6 +21,7 @@ export interface PhotoItem {
   withFrame: boolean  // Maintenant géré individuellement par photo
   photoFile?: File  // Photo recadrée finale
   originalPhotoFile?: File  // Photo originale non recadrée
+  cropConfig?: any  // Configuration de recadrage (zoom, rotation, position, orientation)
   videoFile?: File
   photoPreview?: string
   videoPreview?: string
@@ -172,7 +173,8 @@ export default function CommanderWizardNew() {
             id: editingPhotoId, 
             withFrame: p.withFrame, // Conserver le statut de cadre
             quantity: p.quantity, // Conserver la quantité
-            originalPhotoFile: photo.originalPhotoFile || p.originalPhotoFile // Assurer qu'on conserve l'original
+            originalPhotoFile: photo.originalPhotoFile || p.originalPhotoFile, // Assurer qu'on conserve l'original
+            cropConfig: photo.cropConfig // Conserver la nouvelle configuration de recadrage
           }
         }
         return p
