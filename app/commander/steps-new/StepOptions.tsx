@@ -19,9 +19,9 @@ export interface FrameSelection {
 }
 
 const FRAME_PRICES = {
-  '10x15': 10.00,
-  '20x30': 12.50,
-  '30x45': 15.00
+  '10x15': 12.90,
+  '20x30': 16.90,
+  '30x45': 19.90
 }
 
 export default function StepOptions({ cart, onUpdateFrames, onNext }: StepOptionsProps) {
@@ -97,7 +97,7 @@ export default function StepOptions({ cart, onUpdateFrames, onNext }: StepOption
               
               <div className="p-4 space-y-3">
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-orange-600">10.00€</div>
+                  <div className="text-2xl font-bold text-orange-600">12.90€</div>
                   <div className="text-sm text-gray-600">par cadre</div>
                 </div>
                 
@@ -150,7 +150,7 @@ export default function StepOptions({ cart, onUpdateFrames, onNext }: StepOption
               
               <div className="p-4 space-y-3">
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-orange-600">12.50€</div>
+                  <div className="text-2xl font-bold text-orange-600">16.90€</div>
                   <div className="text-sm text-gray-600">par cadre</div>
                 </div>
                 
@@ -203,7 +203,7 @@ export default function StepOptions({ cart, onUpdateFrames, onNext }: StepOption
               
               <div className="p-4 space-y-3">
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-orange-600">15.00€</div>
+                  <div className="text-2xl font-bold text-orange-600">19.90€</div>
                   <div className="text-sm text-gray-600">par cadre</div>
                 </div>
                 

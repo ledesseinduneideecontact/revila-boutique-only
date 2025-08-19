@@ -94,9 +94,9 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
   let totalFrames = 0
   if (frameSelection) {
     const framePrices = {
-      '10x15': 10.00,
-      '20x30': 12.50,
-      '30x45': 15.00
+      '10x15': 12.90,
+      '20x30': 16.90,
+      '30x45': 19.90
     }
     
     Object.entries(frameSelection).forEach(([format, quantity]) => {
@@ -368,9 +368,9 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
           {Object.entries(frameSelection).map(([format, quantity]) => {
             if (quantity === 0) return null
             const framePrices = {
-              '10x15': 10.00,
-              '20x30': 12.50,
-              '30x45': 15.00
+              '10x15': 12.90,
+              '20x30': 16.90,
+              '30x45': 19.90
             }
             const price = framePrices[format as keyof typeof framePrices]
             const total = price * quantity

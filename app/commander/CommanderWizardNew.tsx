@@ -45,9 +45,9 @@ export interface CartFormat {
 
 const PRICES = {
   'carre': { withoutFrame: 7.50, withFrame: 7.50 }, // Pas de cadre pour le carré
-  '10x15': { withoutFrame: 9.50, withFrame: 27.50 },
-  '20x30': { withoutFrame: 24.90, withFrame: 59.90 },
-  '30x45': { withoutFrame: 39.90, withFrame: 94.90 }
+  '10x15': { withoutFrame: 9.50, withFrame: 22.40 },  // 9.50 + 12.90
+  '20x30': { withoutFrame: 18.50, withFrame: 35.40 }, // 18.50 + 16.90
+  '30x45': { withoutFrame: 24.50, withFrame: 44.40 }  // 24.50 + 19.90
 }
 
 const SHIPPING_PRICES = {
@@ -334,9 +334,9 @@ export default function CommanderWizardNew() {
     let framesTotal = 0
     if (frameSelection) {
       const framePrices = {
-        '10x15': 10.00,
-        '20x30': 12.50,
-        '30x45': 15.00
+        '10x15': 12.90,
+        '20x30': 16.90,
+        '30x45': 19.90
       }
       
       Object.entries(frameSelection).forEach(([format, quantity]) => {
