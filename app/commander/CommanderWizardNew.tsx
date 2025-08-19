@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { ChevronLeft, ChevronRight, ShoppingCart, Package, Camera, Image, Sparkles, User, CreditCard, CheckCircle, Settings } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ShoppingCart, Package, Camera, Image, Sparkles, User, CreditCard, CheckCircle, Settings, Home } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import StepFormat from './steps-new/StepFormat'
 import StepUpload from './steps-new/StepUpload'
@@ -67,12 +68,14 @@ const STEPS = [
 ]
 
 export default function CommanderWizardNew() {
+  const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
   const [cart, setCart] = useState<CartFormat[]>([])
   const [currentFormat, setCurrentFormat] = useState<'carre' | '10x15' | '20x30' | '30x45' | null>(null)
   const [currentPhotos, setCurrentPhotos] = useState<PhotoItem[]>([])
   const [editingPhotoId, setEditingPhotoId] = useState<string | null>(null)
   const [editingFormatIndex, setEditingFormatIndex] = useState<number | null>(null)
+  const [showExitConfirm, setShowExitConfirm] = useState(false)
   const [frameSelection, setFrameSelection] = useState<FrameSelection>({
     '10x15': 0,
     '20x30': 0,
@@ -361,27 +364,87 @@ export default function CommanderWizardNew() {
 
   const canGoBack = currentStep > 1 && currentStep !== 6 && currentStep !== 7 && currentStep !== 8
 
+  // Vérifier si l'utilisateur a déjà uploadé des photos
+  const hasUploadedPhotos = cart.length > 0 || currentPhotos.length > 0
+
+  const handleHomeClick = () => {
+    if (hasUploadedPhotos) {
+      setShowExitConfirm(true)
+    } else {
+      router.push('/')
+    }
+  }
+
+  const confirmExit = () => {
+    setShowExitConfirm(false)
+    router.push('/')
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* Popup de confirmation */}
+      {showExitConfirm && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6">
+            <h3 className="text-xl font-semibold mb-4">Voulez-vous vraiment quitter ?</h3>
+            <p className="text-gray-600 mb-6">
+              Si vous quittez maintenant, votre commande en cours sera perdue et vous devrez recommencer.
+            </p>
+            <div className="flex gap-3">
+              <Button
+                onClick={() => setShowExitConfirm(false)}
+                variant="outline"
+                className="flex-1"
+              >
+                Continuer ma commande
+              </Button>
+              <Button
+                onClick={confirmExit}
+                className="flex-1 bg-red-500 hover:bg-red-600 text-white"
+              >
+                Quitter quand même
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Header avec panier */}
       <div className="bg-white shadow-sm border-b sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              {canGoBack && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setCurrentStep(currentStep - 1)}
-                  className="flex items-center gap-2"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  Retour
-                </Button>
-              )}
-              <h1 className="text-xl font-semibold text-gray-900">
-                {getStepTitle()}
-              </h1>
+              {/* Logo Revila */}
+              <button
+                onClick={handleHomeClick}
+                className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors group"
+              >
+                <div className="relative">
+                  <span className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                    REVILA
+                  </span>
+                  <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-purple-600 to-pink-600 transform scale-x-0 group-hover:scale-x-100 transition-transform" />
+                </div>
+                <Home className="w-4 h-4 text-gray-600 group-hover:text-purple-600 transition-colors" />
+              </button>
+              
+              <div className="h-8 w-px bg-gray-300" />
+              <div className="flex items-center gap-2">
+                {canGoBack && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setCurrentStep(currentStep - 1)}
+                    className="flex items-center gap-2"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    Retour
+                  </Button>
+                )}
+                <h1 className="text-xl font-semibold text-gray-900">
+                  {getStepTitle()}
+                </h1>
+              </div>
             </div>
             
             <div className="flex items-center gap-3">

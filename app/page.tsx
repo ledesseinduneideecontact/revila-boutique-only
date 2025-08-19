@@ -337,12 +337,12 @@ export default function Home() {
           <h3 className="text-3xl md:text-4xl font-bold text-gray-900 mb-8">
             Découvrez REVILA en vidéo
           </h3>
-          <div className="aspect-video max-w-3xl mx-auto rounded-2xl overflow-hidden shadow-2xl bg-black">
+          <div className="max-w-md mx-auto rounded-2xl overflow-hidden shadow-2xl bg-black">
             <video
               controls
               preload="metadata"
-              className="w-full h-full object-contain"
-              poster="/Aesthetic Download Our App With Phone Mockup Instagram Post.png"
+              className="w-full h-full object-cover"
+              poster="/henri-sourit-video-pub.jpg"
               playsInline
             >
               <source src="/PUB-REVILA-1.1.mp4" type="video/mp4" />

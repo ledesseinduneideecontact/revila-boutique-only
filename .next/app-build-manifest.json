@@ -6,25 +6,20 @@
       "static/css/app/layout.css",
       "static/chunks/app/layout.js"
     ],
-    "/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/page.js"
-    ],
     "/commander/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/commander/page.js"
     ],
-    "/test-prix/page": [
+    "/api/orders/create-with-payment/route": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/test-prix/page.js"
+      "static/chunks/app/api/orders/create-with-payment/route.js"
     ],
-    "/api/test-email/route": [
+    "/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/api/test-email/route.js"
+      "static/chunks/app/page.js"
     ]
   }
 }
