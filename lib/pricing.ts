@@ -64,6 +64,19 @@ export const DISCOUNT_TIERS = {
 
 // Frais de livraison
 export const SHIPPING_COSTS = {
+  // Sans cadre
+  noFrame: {
+    standard: 2.99,      // Photos 10x10, 10x15, 20x30
+    largePhoto: 5.90     // Si au moins une photo 30x45
+  },
+  // Avec cadres (basé sur le nombre de cadres)
+  withFrames: {
+    one: 5.90,           // 1 cadre
+    twoToFive: 7.95,     // 2 à 5 cadres
+    sixToTen: 12.95,     // 6 à 10 cadres
+    moreThanTen: 25.00   // Plus de 10 cadres
+  },
+  // Legacy (pour compatibilité)
   fixed: 2.99,
   letter: {
     under20g: 1.59,
@@ -208,55 +221,35 @@ export function calculateOrderPricing(items: CartItemPricing[]): {
   const tierDiscountAmount = subtotalPhotosAfterDuo * tierDiscountRate
   
   // Étape 3: Calculer les frais de livraison avec les nouvelles règles
-  const hasFrames = items.some(item => item.withFrame)
+  // Compter le nombre total de cadres
+  const frameCount = items.filter(item => item.withFrame).reduce((sum, item) => sum + item.quantity, 0)
+  
+  // Vérifier s'il y a au moins une photo 30x45
+  const hasLargePhoto = items.some(item => item.format === '30x45')
+  
+  // Calculer les frais de livraison selon les nouvelles règles simples
+  const shipping = calculateShippingCost(frameCount, hasLargePhoto)
+  
+  // Pour compatibilité avec l'ancien système
   const totalWeight = calculateTotalWeight(items)
-  
-  // Compter les photos pour moi et en cadeau
-  const photosForMe = items.filter(item => !item.isGift).reduce((sum, item) => sum + item.quantity, 0)
-  const photosAsGift = items.filter(item => item.isGift).reduce((sum, item) => sum + item.quantity, 0)
-  
-  // Calculer les frais de livraison selon les nouvelles règles
-  let shipping = 0
-  
-  if (photosAsGift === 0) {
-    // Cas 1: Toutes les photos sont pour moi -> livraison standard basée sur le poids
-    shipping = Math.max(2.99, calculateShippingCost(totalWeight, hasFrames))
-  } else if (photosForMe === 0) {
-    // Cas 2: Toutes les photos sont en cadeau
-    if (photosAsGift === 1) {
-      // Un seul cadeau -> on facture comme une livraison normale (anti-triche)
-      shipping = Math.max(2.99, calculateShippingCost(totalWeight, hasFrames))
-    } else {
-      // Plusieurs cadeaux -> 2€ par cadeau, pas de frais de base
-      shipping = photosAsGift * 2.00
-    }
-  } else {
-    // Cas 3: Mix de photos pour moi et cadeaux
-    const baseShipping = Math.max(2.99, calculateShippingCost(totalWeight, hasFrames))
-    const giftShipping = photosAsGift * 2.00
-    shipping = baseShipping + giftShipping
-  }
+  const hasFrames = frameCount > 0
   
   // Déterminer le type de livraison
   let shippingDetails = ''
-  if (hasFrames || totalWeight > 100) {
-    // Avec cadres ou poids > 100g = colis obligatoire
-    if (totalWeight <= 500) {
-      shippingDetails = `Colis ≤500g (${totalWeight}g)`
-    } else if (totalWeight <= 750) {
-      shippingDetails = `Colis ≤750g (${totalWeight}g)`
-    } else if (totalWeight <= 1000) {
-      shippingDetails = `Colis ≤1kg (${totalWeight}g)`
+  if (frameCount > 0) {
+    if (frameCount === 1) {
+      shippingDetails = `1 cadre`
+    } else if (frameCount >= 2 && frameCount <= 5) {
+      shippingDetails = `${frameCount} cadres`
+    } else if (frameCount >= 6 && frameCount <= 10) {
+      shippingDetails = `${frameCount} cadres`
     } else {
-      shippingDetails = `Colis ≤2kg (${totalWeight}g)`
+      shippingDetails = `${frameCount} cadres (>10)`
     }
+  } else if (hasLargePhoto) {
+    shippingDetails = `Photos avec format 30x45`
   } else {
-    // Sans cadre et léger = lettre possible
-    if (totalWeight <= 20) {
-      shippingDetails = `Lettre ≤20g (${totalWeight}g)`
-    } else if (totalWeight <= 100) {
-      shippingDetails = `Lettre ≤100g (${totalWeight}g)`
-    }
+    shippingDetails = `Photos sans cadre`
   }
   
   // Calculer le total final
@@ -319,10 +312,36 @@ export function calculateTotalWeight(items: { format: PhotoFormat, withFrame: bo
 }
 
 /**
- * Détermine les frais de livraison en fonction du poids
- * Pour les cadres, on force le mode colis (ne rentre pas dans une lettre)
+ * Détermine les frais de livraison basés sur le nombre de cadres et le format des photos
+ * @param frameCount Nombre total de cadres commandés
+ * @param hasLargePhoto Si au moins une photo 30x45 est présente
  */
-export function calculateShippingCost(weightInGrams: number, hasFrames: boolean = false): number {
+export function calculateShippingCost(frameCount: number = 0, hasLargePhoto: boolean = false): number {
+  // Si il y a des cadres, le tarif dépend uniquement du nombre de cadres
+  if (frameCount > 0) {
+    if (frameCount === 1) {
+      return SHIPPING_COSTS.withFrames.one
+    } else if (frameCount >= 2 && frameCount <= 5) {
+      return SHIPPING_COSTS.withFrames.twoToFive
+    } else if (frameCount >= 6 && frameCount <= 10) {
+      return SHIPPING_COSTS.withFrames.sixToTen
+    } else {
+      return SHIPPING_COSTS.withFrames.moreThanTen
+    }
+  }
+  
+  // Sans cadre : dépend du format des photos
+  if (hasLargePhoto) {
+    return SHIPPING_COSTS.noFrame.largePhoto // 5.90€ si au moins une photo 30x45
+  } else {
+    return SHIPPING_COSTS.noFrame.standard // 2.99€ pour les autres formats
+  }
+}
+
+/**
+ * Ancienne fonction pour compatibilité - DEPRECATED
+ */
+export function calculateShippingCostByWeight(weightInGrams: number, hasFrames: boolean = false): number {
   // Si il y a des cadres, c'est forcément un colis
   if (hasFrames || weightInGrams > 100) {
     if (weightInGrams <= 500) {

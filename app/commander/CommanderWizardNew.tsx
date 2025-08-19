@@ -14,7 +14,7 @@ import StepCustomerInfo from './steps-new/StepCustomerInfo'
 import StepPayment from './steps-new/StepPayment'
 import type { FrameSelection } from './steps-new/StepOptions'
 import { toast } from 'sonner'
-import { calculateOrderPricing, CartItemPricing, PhotoFormat } from '@/lib/pricing'
+import { calculateOrderPricing, CartItemPricing, PhotoFormat, calculateShippingCost } from '@/lib/pricing'
 
 export interface PhotoItem {
   id: string
@@ -332,6 +332,7 @@ export default function CommanderWizardNew() {
     
     // Ajouter le prix des cadres sélectionnés dans Options
     let framesTotal = 0
+    let totalFrameCount = 0
     if (frameSelection) {
       const framePrices = {
         '10x15': 12.90,
@@ -342,10 +343,22 @@ export default function CommanderWizardNew() {
       Object.entries(frameSelection).forEach(([format, quantity]) => {
         const price = framePrices[format as keyof typeof framePrices] || 0
         framesTotal += price * quantity
+        totalFrameCount += quantity
       })
     }
     
-    return pricingData.total + framesTotal
+    // Compter aussi les cadres du panier
+    const cartFrameCount = items.filter(item => item.withFrame).reduce((sum, item) => sum + item.quantity, 0)
+    totalFrameCount += cartFrameCount
+    
+    // Vérifier s'il y a une photo 30x45
+    const hasLargePhoto = cart.some(format => format.format === '30x45')
+    
+    // Recalculer la livraison avec le bon nombre de cadres
+    const correctShipping = calculateShippingCost(totalFrameCount, hasLargePhoto)
+    
+    // Retourner le total avec la bonne livraison
+    return (pricingData.total - pricingData.shipping) + correctShipping + framesTotal
   }
 
   const getStepTitle = () => {
