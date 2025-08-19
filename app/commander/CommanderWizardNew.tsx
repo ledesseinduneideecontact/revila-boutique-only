@@ -1,15 +1,17 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { ChevronLeft, ChevronRight, ShoppingCart, Package, Camera, Image, Sparkles, User, CreditCard, CheckCircle } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ShoppingCart, Package, Camera, Image, Sparkles, User, CreditCard, CheckCircle, Settings } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import StepFormat from './steps-new/StepFormat'
 import StepUpload from './steps-new/StepUpload'
 import StepGallery from './steps-new/StepGallery'
 import StepContinueOrCheckout from './steps-new/StepContinueOrCheckout'
+import StepOptions from './steps-new/StepOptions'
 import CartSummary from './steps-new/CartSummary'
 import StepCustomerInfo from './steps-new/StepCustomerInfo'
 import StepPayment from './steps-new/StepPayment'
+import type { FrameSelection } from './steps-new/StepOptions'
 import { toast } from 'sonner'
 import { calculateOrderPricing, CartItemPricing, PhotoFormat } from '@/lib/pricing'
 
@@ -56,9 +58,10 @@ const STEPS = [
   { id: 2, title: 'Upload', icon: Camera, description: 'Ajoutez vos médias' },
   { id: 3, title: 'Ma Galerie', icon: Image, description: 'Gérez vos photos' },
   { id: 4, title: 'Continuer', icon: Sparkles, description: 'Continuer ou payer' },
-  { id: 5, title: 'Panier', icon: ShoppingCart, description: 'Récapitulatif' },
-  { id: 6, title: 'Infos', icon: User, description: 'Vos coordonnées' },
-  { id: 7, title: 'Paiement', icon: CreditCard, description: 'Finalisez' }
+  { id: 5, title: 'Options', icon: Settings, description: 'Choisir les cadres' },
+  { id: 6, title: 'Panier', icon: ShoppingCart, description: 'Récapitulatif' },
+  { id: 7, title: 'Infos', icon: User, description: 'Vos coordonnées' },
+  { id: 8, title: 'Paiement', icon: CreditCard, description: 'Finalisez' }
 ]
 
 export default function CommanderWizardNew() {
@@ -67,6 +70,11 @@ export default function CommanderWizardNew() {
   const [currentFormat, setCurrentFormat] = useState<'carre' | '10x15' | '20x30' | '30x45' | null>(null)
   const [currentPhotos, setCurrentPhotos] = useState<PhotoItem[]>([])
   const [editingFormatIndex, setEditingFormatIndex] = useState<number | null>(null)
+  const [frameSelection, setFrameSelection] = useState<FrameSelection>({
+    '10x15': 0,
+    '20x30': 0,
+    '30x45': 0
+  })
   const [customerInfo, setCustomerInfo] = useState({
     firstName: '',
     lastName: '',
@@ -223,9 +231,9 @@ export default function CommanderWizardNew() {
 
   const handleProceedToCheckout = () => {
     handleAddToCart()
-    // Réinitialiser l'état d'édition avant d'aller au panier
+    // Réinitialiser l'état d'édition avant d'aller aux options
     setEditingFormatIndex(null)
-    setCurrentStep(5) // Aller au récapitulatif du panier
+    setCurrentStep(5) // Aller aux Options
   }
 
   const handleEditFormat = (formatIndex: number) => {
@@ -243,7 +251,22 @@ export default function CommanderWizardNew() {
 
   const handleCustomerInfoComplete = (info: typeof customerInfo) => {
     setCustomerInfo(info)
-    setCurrentStep(7) // Aller au paiement
+    setCurrentStep(8) // Aller au paiement
+  }
+
+  const handleUpdateFrames = (frames: FrameSelection) => {
+    setFrameSelection(frames)
+  }
+
+  const handleUpdateFrameQuantity = (format: keyof FrameSelection, quantity: number) => {
+    setFrameSelection(prev => ({
+      ...prev,
+      [format]: Math.max(0, quantity)
+    }))
+  }
+
+  const handleOptionsComplete = () => {
+    setCurrentStep(6) // Aller au panier
   }
 
 
@@ -272,7 +295,23 @@ export default function CommanderWizardNew() {
     
     // Utiliser la fonction centralisée pour calculer avec toutes les réductions
     const pricingData = calculateOrderPricing(items)
-    return pricingData.total
+    
+    // Ajouter le prix des cadres sélectionnés dans Options
+    let framesTotal = 0
+    if (frameSelection) {
+      const framePrices = {
+        '10x15': 10.00,
+        '20x30': 12.50,
+        '30x45': 15.00
+      }
+      
+      Object.entries(frameSelection).forEach(([format, quantity]) => {
+        const price = framePrices[format as keyof typeof framePrices] || 0
+        framesTotal += price * quantity
+      })
+    }
+    
+    return pricingData.total + framesTotal
   }
 
   const getStepTitle = () => {
@@ -281,14 +320,15 @@ export default function CommanderWizardNew() {
       case 2: return "Ajoutez votre photo"
       case 3: return "Personnalisez votre commande"
       case 4: return "Que souhaitez-vous faire ?"
-      case 5: return "Votre panier"
-      case 6: return "Vos informations"
-      case 7: return "Paiement"
+      case 5: return "Choisir les options"
+      case 6: return "Votre panier"
+      case 7: return "Vos informations"
+      case 8: return "Paiement"
       default: return ""
     }
   }
 
-  const canGoBack = currentStep > 1 && currentStep !== 5 && currentStep !== 6 && currentStep !== 7
+  const canGoBack = currentStep > 1 && currentStep !== 6 && currentStep !== 7 && currentStep !== 8
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -322,7 +362,7 @@ export default function CommanderWizardNew() {
                   if (editingFormatIndex !== null && currentPhotos.length > 0) {
                     handleAddToCart()
                   }
-                  setCurrentStep(5)
+                  setCurrentStep(6)
                 }}
                 className="relative p-2 hover:bg-gray-100 rounded-lg transition-colors"
               >
@@ -347,9 +387,9 @@ export default function CommanderWizardNew() {
                 <div key={step.id} className="flex items-center">
                   <button
                     onClick={() => {
-                      if (step.id < currentStep || (step.id === 5 && cart.length > 0)) {
+                      if (step.id < currentStep || (step.id === 6 && cart.length > 0)) {
                         // Si on est en mode édition et qu'on va au panier, sauvegarder
-                        if (step.id === 5 && editingFormatIndex !== null && currentPhotos.length > 0) {
+                        if (step.id === 6 && editingFormatIndex !== null && currentPhotos.length > 0) {
                           handleAddToCart()
                         }
                         setCurrentStep(step.id)
@@ -362,9 +402,9 @@ export default function CommanderWizardNew() {
                         ? 'bg-green-50 text-green-600 hover:bg-green-100'
                         : 'bg-gray-50 text-gray-400'
                     } ${
-                      (step.id < currentStep || (step.id === 5 && cart.length > 0)) ? 'cursor-pointer' : 'cursor-not-allowed'
+                      (step.id < currentStep || (step.id === 6 && cart.length > 0)) ? 'cursor-pointer' : 'cursor-not-allowed'
                     }`}
-                    disabled={!(step.id < currentStep || (step.id === 5 && cart.length > 0))}
+                    disabled={!(step.id < currentStep || (step.id === 6 && cart.length > 0))}
                   >
                     <Icon className="w-4 h-4" />
                     <span className="text-sm font-medium">{step.title}</span>
@@ -411,10 +451,19 @@ export default function CommanderWizardNew() {
         )}
         
         {currentStep === 5 && (
+          <StepOptions
+            cart={cart}
+            onUpdateFrames={handleUpdateFrames}
+            onNext={handleOptionsComplete}
+          />
+        )}
+        
+        {currentStep === 6 && (
           <CartSummary
             cart={cart}
+            frameSelection={frameSelection}
             onUpdateCart={setCart}
-            onProceedToInfo={() => setCurrentStep(6)}
+            onProceedToInfo={() => setCurrentStep(7)}
             onContinueShopping={() => {
               // Réinitialiser l'état lors du retour au shopping depuis le panier
               setCurrentFormat(null)
@@ -423,19 +472,22 @@ export default function CommanderWizardNew() {
               setCurrentStep(1)
             }}
             onEditFormat={handleEditFormat}
+            onEditFrames={() => setCurrentStep(5)}
+            onUpdateFrameQuantity={handleUpdateFrameQuantity}
           />
         )}
         
-        {currentStep === 6 && (
+        {currentStep === 7 && (
           <StepCustomerInfo
             customerInfo={customerInfo}
             onComplete={handleCustomerInfoComplete}
           />
         )}
         
-        {currentStep === 7 && (
+        {currentStep === 8 && (
           <StepPayment
             cart={cart}
+            frameSelection={frameSelection}
             customerInfo={customerInfo}
             total={calculateTotal()}
           />

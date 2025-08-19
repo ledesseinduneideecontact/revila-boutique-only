@@ -42,9 +42,9 @@ export default function StepContinueOrCheckout({ onContinue, onCheckout }: StepC
               <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center group-hover:bg-green-200 transition-colors">
                 <ShoppingCart className="w-10 h-10 text-green-600" />
               </div>
-              <h3 className="text-lg font-semibold">Valider mon panier</h3>
+              <h3 className="text-lg font-semibold">Finaliser ma sélection</h3>
               <p className="text-sm text-gray-600 text-center">
-                Finalisez votre commande et procédez au paiement
+                Finalisez la sélection de vos Revilas et passez aux options
               </p>
             </div>
           </button>

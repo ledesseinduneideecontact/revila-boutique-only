@@ -6,11 +6,13 @@ import { Button } from '@/components/ui/button'
 import { loadStripe } from '@stripe/stripe-js'
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js'
 import type { CartFormat } from '../CommanderWizardNew'
+import type { FrameSelection } from './StepOptions'
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!)
 
 interface StepPaymentProps {
   cart: CartFormat[]
+  frameSelection?: FrameSelection
   customerInfo: {
     firstName: string
     lastName: string
@@ -23,7 +25,7 @@ interface StepPaymentProps {
   total: number
 }
 
-function PaymentForm({ cart, customerInfo, total }: StepPaymentProps) {
+function PaymentForm({ cart, frameSelection, customerInfo, total }: StepPaymentProps) {
   const stripe = useStripe()
   const elements = useElements()
   const [isProcessing, setIsProcessing] = useState(false)
@@ -46,6 +48,11 @@ function PaymentForm({ cart, customerInfo, total }: StepPaymentProps) {
       
       // Ajouter le montant total calculé
       formData.append('total', total.toString())
+      
+      // Ajouter les sélections de cadres
+      if (frameSelection) {
+        formData.append('frameSelection', JSON.stringify(frameSelection))
+      }
       
       // Ajouter les items du panier
       cart.forEach((format, formatIndex) => {

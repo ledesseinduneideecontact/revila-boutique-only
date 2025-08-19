@@ -875,30 +875,6 @@ export default function StepGallery({ photos, format, onUpdate, onNext, onAddPho
                 </div>
               )}
 
-              {/* Option cadre - seulement si le format le permet */}
-              {format !== 'carre' && (
-                <div className="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={photo.withFrame}
-                      onChange={(e) => {
-                        const updated = photos.map(p => 
-                          p.id === photo.id 
-                            ? { ...p, withFrame: e.target.checked }
-                            : p
-                        )
-                        onUpdate(updated)
-                      }}
-                      className="w-4 h-4 text-orange-500 rounded focus:ring-orange-500"
-                    />
-                    <span className="text-sm font-medium">Ajouter un cadre</span>
-                  </label>
-                  <span className="text-sm text-orange-600 font-semibold">
-                    +{getPhotoPrice(format as PhotoFormat, true).framePrice?.toFixed(2)}€
-                  </span>
-                </div>
-              )}
 
               {/* Quantité */}
               <div className="flex items-center justify-between">

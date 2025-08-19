@@ -2,19 +2,23 @@
 
 import React, { useState } from 'react'
 
-import { Trash2, Plus, ShoppingBag, MessageSquare, Save, Edit, Tag } from 'lucide-react'
+import { Trash2, Plus, Minus, ShoppingBag, MessageSquare, Save, Edit, Tag, SquarePen, Frame } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import ConfirmationModal from './ConfirmationModal'
 import SaveCartModal from './SaveCartModal'
 import type { CartFormat } from '../CommanderWizardNew'
+import type { FrameSelection } from './StepOptions'
 import { calculateOrderPricing, getPhotoPrice, CartItemPricing, PhotoFormat } from '@/lib/pricing'
 
 interface CartSummaryProps {
   cart: CartFormat[]
+  frameSelection?: FrameSelection
   onUpdateCart: (cart: CartFormat[]) => void
   onProceedToInfo: () => void
   onContinueShopping: () => void
   onEditFormat?: (formatIndex: number) => void
+  onEditFrames?: () => void
+  onUpdateFrameQuantity?: (format: keyof FrameSelection, quantity: number) => void
 }
 
 const SHIPPING_PRICES = {
@@ -23,7 +27,7 @@ const SHIPPING_PRICES = {
   perGift: 2.00
 }
 
-export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onContinueShopping, onEditFormat }: CartSummaryProps) {
+export default function CartSummary({ cart, frameSelection, onUpdateCart, onProceedToInfo, onContinueShopping, onEditFormat, onEditFrames, onUpdateFrameQuantity }: CartSummaryProps) {
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [formatToDelete, setFormatToDelete] = useState<number | null>(null)
   const [showSaveModal, setShowSaveModal] = useState(false)
@@ -85,6 +89,23 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
 
   const pricingData = calculateOrderPricing(prepareCartItems())
   
+  // Calculer le total des cadres
+  let framesTotal = 0
+  let totalFrames = 0
+  if (frameSelection) {
+    const framePrices = {
+      '10x15': 10.00,
+      '20x30': 12.50,
+      '30x45': 15.00
+    }
+    
+    Object.entries(frameSelection).forEach(([format, quantity]) => {
+      const price = framePrices[format as keyof typeof framePrices] || 0
+      framesTotal += price * quantity
+      totalFrames += quantity
+    })
+  }
+  
   const calculateFormatTotal = (format: CartFormat) => {
     // Calculer le total en tenant compte du withFrame individuel de chaque photo
     return format.photos.reduce((acc, photo) => {
@@ -101,7 +122,7 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
   const subtotal = pricingData.subtotal
   const finalSubtotal = pricingData.total - pricingData.shipping // Prix après réductions, sans livraison
   const shipping = pricingData.shipping
-  const total = pricingData.total
+  const total = pricingData.total + framesTotal
 
   // Calculer le nombre total de photos
   const calculateTotalPhotos = () => {
@@ -173,9 +194,6 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                       <tr key={`${formatIndex}-forme`} className="border-b">
                         <td className="p-4" rowSpan={rowCount}>
                           <div className="font-semibold">{formatDisplay(format.format)}</div>
-                          <div className="text-sm text-gray-600">
-                            {format.withFrame ? 'Groupe avec cadre' : 'Groupe sans cadre'}
-                          </div>
                         </td>
                         <td className="p-4">
                           <div className="flex flex-wrap gap-2 max-w-md">
@@ -251,9 +269,6 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                             <>
                               <td className="p-4" rowSpan={Object.keys(gifts).length}>
                                 <div className="font-semibold">{formatDisplay(format.format)}</div>
-                                <div className="text-sm text-gray-600">
-                                  {format.withFrame ? 'Avec cadre' : 'Sans cadre'}
-                                </div>
                               </td>
                             </>
                           )}
@@ -328,6 +343,82 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
         </div>
       </div>
 
+      {/* Récapitulatif des cadres */}
+      {frameSelection && (Object.values(frameSelection).some(qty => qty > 0)) && (
+        <div className="bg-white rounded-xl shadow-lg p-6 relative">
+          <div className="flex justify-between items-start mb-4">
+            <div className="flex items-center gap-2">
+              <Frame className="w-5 h-5 text-gray-600" />
+              <h3 className="text-lg font-semibold">Cadres sélectionnés</h3>
+            </div>
+            {onEditFrames && (
+              <button
+                onClick={onEditFrames}
+                className="text-gray-600 hover:text-orange-600 transition-colors"
+                title="Modifier les cadres"
+              >
+                <SquarePen className="w-5 h-5" />
+              </button>
+            )}
+          </div>
+          
+          {Object.entries(frameSelection).map(([format, quantity]) => {
+            if (quantity === 0) return null
+            const framePrices = {
+              '10x15': 10.00,
+              '20x30': 12.50,
+              '30x45': 15.00
+            }
+            const price = framePrices[format as keyof typeof framePrices]
+            const total = price * quantity
+            
+            return (
+              <div key={format} className="flex items-center justify-between mb-3 p-2 rounded-lg hover:bg-gray-50">
+                <div className="flex items-center gap-3 flex-1">
+                  <div className="w-16 h-16 bg-gray-100 rounded overflow-hidden">
+                    <img 
+                      src={format === '10x15' ? '/images/cadre-10x15.png' :
+                           format === '20x30' ? '/images/cadre-20x30.png' :
+                           format === '30x45' ? '/images/cadre-30x45.png' : ''}
+                      alt={`Cadre ${format}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <span className="text-gray-700 font-medium">
+                      Cadre {format === '10x15' ? '10×15 cm' : 
+                             format === '20x30' ? '20×30 cm' : 
+                             format === '30x45' ? '30×45 cm' : format}
+                    </span>
+                    <div className="text-sm text-gray-500">{price.toFixed(2)}€ / unité</div>
+                  </div>
+                </div>
+                
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => onUpdateFrameQuantity && onUpdateFrameQuantity(format as keyof FrameSelection, quantity - 1)}
+                      disabled={quantity === 0}
+                      className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <Minus className="w-4 h-4" />
+                    </button>
+                    <span className="w-8 text-center font-semibold">{quantity}</span>
+                    <button
+                      onClick={() => onUpdateFrameQuantity && onUpdateFrameQuantity(format as keyof FrameSelection, quantity + 1)}
+                      className="w-8 h-8 rounded-full bg-orange-500 hover:bg-orange-600 text-white flex items-center justify-center"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <span className="font-semibold w-20 text-right">{total.toFixed(2)}€</span>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+
       {/* Version Mobile */}
       <div className="md:hidden space-y-4">
         {cart.map((format, formatIndex) => {
@@ -339,9 +430,6 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
               <div className="flex justify-between items-start mb-3">
                 <div>
                   <div className="font-semibold">{formatDisplay(format.format)}</div>
-                  <div className="text-sm text-gray-600">
-                    {format.withFrame ? 'Avec cadre' : 'Sans cadre'}
-                  </div>
                 </div>
                 <div className="flex gap-2">
                   {onEditFormat && (
@@ -439,7 +527,7 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
               </div>
 
               {/* Prix */}
-              <div className="mt-3 pt-3 border-t text-right">
+              <div className="mt-3 pt-3 text-right">
                 <span className="font-semibold text-lg">
                   {calculateFormatTotal(format).toFixed(2)}€
                 </span>
@@ -457,7 +545,7 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
             <span></span>
           </div>
           <div className="flex justify-between">
-            <span>Sous-total</span>
+            <span>Sous-total photos</span>
             <span className="font-semibold">{subtotal.toFixed(2)}€</span>
           </div>
           
@@ -486,6 +574,13 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
             <div className="flex justify-between font-semibold">
               <span>Sous-total après réductions</span>
               <span>{finalSubtotal.toFixed(2)}€</span>
+            </div>
+          )}
+          
+          {framesTotal > 0 && (
+            <div className="flex justify-between">
+              <span>Cadres ({totalFrames})</span>
+              <span className="font-semibold">{framesTotal.toFixed(2)}€</span>
             </div>
           )}
           
