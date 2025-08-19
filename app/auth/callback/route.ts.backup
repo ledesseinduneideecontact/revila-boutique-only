@@ -1,0 +1,94 @@
+import { createClient } from '@/lib/supabase/server'
+import { NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
+
+// Cette route API est gardée pour compatibilité mais la logique principale est dans page.tsx
+export async function GET_DISABLED(request: NextRequest) {
+  const requestUrl = new URL(request.url)
+  const code = requestUrl.searchParams.get('code')
+  const token_hash = requestUrl.searchParams.get('token_hash')
+  const type = requestUrl.searchParams.get('type')
+  const next = requestUrl.searchParams.get('next') || '/'
+  const error_description = requestUrl.searchParams.get('error_description')
+
+  // Log pour debug
+  console.log('Auth callback received:', {
+    code,
+    token_hash,
+    type,
+    error_description,
+    url: request.url
+  })
+
+  // Créer le client Supabase correctement
+  const supabase = await createClient()
+
+  // Si erreur dans l'URL
+  if (error_description) {
+    console.error('Auth error:', error_description)
+    return NextResponse.redirect(new URL('/?error=auth&message=' + encodeURIComponent(error_description), requestUrl.origin))
+  }
+
+  // Gérer le code OAuth (pour signup, signin, recovery)
+  if (code) {
+    try {
+      const { data, error } = await supabase.auth.exchangeCodeForSession(code)
+      
+      if (!error && data.session) {
+        console.log('Session created successfully')
+        
+        // Si c'est un recovery, aller à la page de reset
+        if (type === 'recovery') {
+          return NextResponse.redirect(new URL('/auth/reset-password', requestUrl.origin))
+        }
+        
+        // Sinon, rediriger vers la destination
+        return NextResponse.redirect(new URL(next, requestUrl.origin))
+      } else {
+        console.error('Session exchange error:', error)
+      }
+    } catch (err) {
+      console.error('Code exchange error:', err)
+    }
+  }
+
+  // Gérer les liens magiques et reset password (ancien format)
+  if (token_hash && type) {
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({
+        token_hash,
+        type: type as any,
+      })
+
+      if (!error) {
+        console.log('OTP verified successfully')
+        
+        // Si c'est un reset password, rediriger vers une page de changement de mot de passe
+        if (type === 'recovery') {
+          return NextResponse.redirect(new URL('/auth/reset-password', requestUrl.origin))
+        }
+        
+        // Si c'est un magic link, rediriger vers la destination
+        return NextResponse.redirect(new URL(next, requestUrl.origin))
+      } else {
+        console.error('OTP verification error:', error)
+      }
+    } catch (err) {
+      console.error('OTP error:', err)
+    }
+  }
+
+  // Vérifier si l'utilisateur est déjà connecté (cas où Supabase a déjà fait l'auth)
+  const { data: { session } } = await supabase.auth.getSession()
+  if (session) {
+    console.log('User already has session')
+    if (type === 'recovery') {
+      return NextResponse.redirect(new URL('/auth/reset-password', requestUrl.origin))
+    }
+    return NextResponse.redirect(new URL(next, requestUrl.origin))
+  }
+
+  // Si erreur, rediriger vers l'accueil avec un message d'erreur
+  console.log('No auth method succeeded, redirecting to home')
+  return NextResponse.redirect(new URL('/?error=auth', requestUrl.origin))
+}

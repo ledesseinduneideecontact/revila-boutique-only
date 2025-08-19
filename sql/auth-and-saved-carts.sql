@@ -195,32 +195,39 @@ ALTER TABLE cart_shares ENABLE ROW LEVEL SECURITY;
 ALTER TABLE cart_recovery_sessions ENABLE ROW LEVEL SECURITY;
 
 -- Policies pour user_profiles
+DROP POLICY IF EXISTS "Users can view own profile" ON user_profiles;
 CREATE POLICY "Users can view own profile" 
   ON user_profiles FOR SELECT 
   USING (auth.uid() = id);
 
+DROP POLICY IF EXISTS "Users can update own profile" ON user_profiles;
 CREATE POLICY "Users can update own profile" 
   ON user_profiles FOR UPDATE 
   USING (auth.uid() = id);
 
 -- Policies pour saved_carts
+DROP POLICY IF EXISTS "Users can view own saved carts" ON saved_carts;
 CREATE POLICY "Users can view own saved carts" 
   ON saved_carts FOR SELECT 
   USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can create own saved carts" ON saved_carts;
 CREATE POLICY "Users can create own saved carts" 
   ON saved_carts FOR INSERT 
   WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own saved carts" ON saved_carts;
 CREATE POLICY "Users can update own saved carts" 
   ON saved_carts FOR UPDATE 
   USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete own saved carts" ON saved_carts;
 CREATE POLICY "Users can delete own saved carts" 
   ON saved_carts FOR DELETE 
   USING (auth.uid() = user_id);
 
 -- Policies pour saved_cart_items
+DROP POLICY IF EXISTS "Users can view own cart items" ON saved_cart_items;
 CREATE POLICY "Users can view own cart items" 
   ON saved_cart_items FOR SELECT 
   USING (
@@ -231,6 +238,7 @@ CREATE POLICY "Users can view own cart items"
     )
   );
 
+DROP POLICY IF EXISTS "Users can manage own cart items" ON saved_cart_items;
 CREATE POLICY "Users can manage own cart items" 
   ON saved_cart_items FOR ALL 
   USING (
@@ -242,10 +250,12 @@ CREATE POLICY "Users can manage own cart items"
   );
 
 -- Policies pour cart_shares (lecture publique avec token)
+DROP POLICY IF EXISTS "Anyone can view shared cart with valid token" ON cart_shares;
 CREATE POLICY "Anyone can view shared cart with valid token" 
   ON cart_shares FOR SELECT 
   USING (true); -- La validation du token se fait côté application
 
+DROP POLICY IF EXISTS "Users can create shares for own carts" ON cart_shares;
 CREATE POLICY "Users can create shares for own carts" 
   ON cart_shares FOR INSERT 
   WITH CHECK (

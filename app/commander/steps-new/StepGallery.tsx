@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button'
 import ConfirmationModal from './ConfirmationModal'
 import type { PhotoItem } from '../CommanderWizardNew'
 import { calculateOrderPricing, getPhotoPrice, CartItemPricing, PhotoFormat, DISCOUNT_TIERS } from '@/lib/pricing'
+import { useAuthPrompt } from '@/lib/hooks/useAuthPrompt'
+import AuthModal from '@/components/auth/AuthModal'
 
 interface StepGalleryProps {
   photos: PhotoItem[]
@@ -406,6 +408,9 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
   const [previewPhoto, setPreviewPhoto] = useState<PhotoItem | null>(null)
   const [showEditModal, setShowEditModal] = useState(false)
   const [editPhoto, setEditPhoto] = useState<PhotoItem | null>(null)
+  
+  // Hook pour le popup d'authentification
+  const { shouldShowAuthPrompt, dismissAuthPrompt } = useAuthPrompt(photos.length)
 
   const updateQuantity = (id: string, delta: number) => {
     const updated = photos.map(photo => 
@@ -879,6 +884,13 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
           setEditPhoto(null)
         }}
         onSave={handleEditSave}
+      />
+      
+      {/* Modal d'authentification */}
+      <AuthModal
+        isOpen={shouldShowAuthPrompt}
+        onClose={dismissAuthPrompt}
+        message="Créez un compte pour sauvegarder votre panier et reprendre votre commande plus tard !"
       />
     </div>
   )
