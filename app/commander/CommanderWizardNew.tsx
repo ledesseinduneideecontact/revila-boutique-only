@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { ChevronLeft, ChevronRight, ShoppingCart, Package, Camera, Image, Sparkles, User, CreditCard, CheckCircle, Save, LogIn, UserCircle, LogOut } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ShoppingCart, Package, Camera, Image, Sparkles, User, CreditCard, CheckCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import StepFormat from './steps-new/StepFormat'
 import StepUpload from './steps-new/StepUpload'
@@ -10,9 +10,6 @@ import StepContinueOrCheckout from './steps-new/StepContinueOrCheckout'
 import CartSummary from './steps-new/CartSummary'
 import StepCustomerInfo from './steps-new/StepCustomerInfo'
 import StepPayment from './steps-new/StepPayment'
-import { useCartPersistence } from '@/lib/hooks/useCartPersistence'
-import { useAuth } from '@/lib/supabase/auth-context'
-import AuthModal from '@/components/auth/AuthModal'
 import { toast } from 'sonner'
 
 export interface PhotoItem {
@@ -78,12 +75,6 @@ export default function CommanderWizardNew() {
     postalCode: '',
     city: ''
   })
-  const [showAuthModal, setShowAuthModal] = useState(false)
-  const [isSaving, setIsSaving] = useState(false)
-  
-  // Hooks pour authentification et persistance
-  const { user } = useAuth()
-  const { saveCartDebounced, loadCart, isAuthenticated } = useCartPersistence()
 
   // Charger depuis sessionStorage ou localStorage
   useEffect(() => {
@@ -134,35 +125,6 @@ export default function CommanderWizardNew() {
     if (savedCustomerInfo) setCustomerInfo(JSON.parse(savedCustomerInfo))
   }, [])
 
-  // Charger le panier sauvegardé pour les utilisateurs connectés
-  useEffect(() => {
-    if (isAuthenticated && cart.length === 0) {
-      loadCart().then(savedCart => {
-        if (savedCart) {
-          // Convertir le format du panier sauvegardé
-          const restoredCart: CartFormat[] = []
-          savedCart.photos.forEach(photo => {
-            const existingFormat = restoredCart.find(
-              f => f.format === photo.format && f.withFrame === photo.withFrame
-            )
-            if (existingFormat) {
-              existingFormat.photos.push(photo)
-            } else {
-              restoredCart.push({
-                format: photo.format,
-                withFrame: photo.withFrame,
-                photos: [photo]
-              })
-            }
-          })
-          if (restoredCart.length > 0) {
-            setCart(restoredCart)
-            setCurrentStep(savedCart.currentStep || 1)
-          }
-        }
-      })
-    }
-  }, [isAuthenticated, loadCart])
 
   // Sauvegarder dans sessionStorage (sans les fichiers)
   useEffect(() => {
@@ -176,18 +138,7 @@ export default function CommanderWizardNew() {
       }))
     }))
     sessionStorage.setItem('cart', JSON.stringify(serializableCart))
-    
-    // Sauvegarder aussi dans Supabase si connecté
-    if (isAuthenticated && currentPhotos.length > 0) {
-      const allPhotos = cart.flatMap(f => f.photos)
-      saveCartDebounced({
-        currentStep,
-        format: currentFormat?.format || 'carre',
-        withFrame: currentFormat?.withFrame || false,
-        photos: allPhotos
-      })
-    }
-  }, [cart, currentStep, currentFormat, currentPhotos, isAuthenticated, saveCartDebounced])
+  }, [cart])
 
   useEffect(() => {
     sessionStorage.setItem('customerInfo', JSON.stringify(customerInfo))
@@ -291,65 +242,6 @@ export default function CommanderWizardNew() {
     setCurrentStep(7) // Aller au paiement
   }
 
-  const handleSaveCart = async () => {
-    if (!isAuthenticated || cart.length === 0) return
-    
-    setIsSaving(true)
-    try {
-      // Préparer les données du panier
-      const allPhotos = cart.flatMap(f => f.photos)
-      const totalAmount = calculateTotal()
-      
-      const cartData = {
-        items: allPhotos.map(photo => ({
-          format: photo.format,
-          withFrame: photo.withFrame,
-          quantity: photo.quantity,
-          photoUrl: photo.photoPreview,
-          videoUrl: photo.videoPreview,
-          photoFileName: photo.photoFile?.name,
-          videoFileName: photo.videoFile?.name,
-          message: photo.message,
-          signature: photo.signature,
-          isGift: photo.isGift,
-          giftFirstName: photo.giftFirstName,
-          giftLastName: photo.giftLastName,
-          giftAddress: photo.giftAddress,
-          giftPostalCode: photo.giftPostalCode,
-          giftCity: photo.giftCity,
-          price: PRICES[photo.format][photo.withFrame ? 'withFrame' : 'withoutFrame']
-        })),
-        totalAmount,
-        wizardState: {
-          currentStep,
-          currentFormat,
-          editingFormatIndex
-        },
-        format: currentFormat?.format,
-        shipping: {
-          hasFramedPhotos: cart.some(f => f.withFrame),
-          giftCount: allPhotos.filter(p => p.isGift).reduce((acc, p) => acc + p.quantity, 0)
-        }
-      }
-      
-      const response = await fetch('/api/cart/save', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cartData })
-      })
-      
-      if (response.ok) {
-        toast.success('Panier sauvegardé avec succès')
-      } else {
-        throw new Error('Erreur de sauvegarde')
-      }
-    } catch (error) {
-      console.error('Erreur sauvegarde:', error)
-      toast.error('Erreur lors de la sauvegarde du panier')
-    } finally {
-      setIsSaving(false)
-    }
-  }
 
   const calculateTotal = () => {
     let total = 0
@@ -412,49 +304,6 @@ export default function CommanderWizardNew() {
             </div>
             
             <div className="flex items-center gap-3">
-              {/* Bouton de sauvegarde/connexion */}
-              {(cart.length > 0 || currentPhotos.length > 0) && (
-                <>
-                  {isAuthenticated ? (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        // Sauvegarder les photos actuelles avant de sauvegarder
-                        if (currentPhotos.length > 0 && currentFormat) {
-                          handleAddToCart()
-                        }
-                        handleSaveCart()
-                      }}
-                      disabled={isSaving}
-                      className="flex items-center gap-2"
-                    >
-                      <Save className="w-4 h-4" />
-                      {isSaving ? 'Sauvegarde...' : 'Sauvegarder'}
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setShowAuthModal(true)}
-                      className="flex items-center gap-2 text-orange-600 border-orange-200 hover:bg-orange-50"
-                    >
-                      <Save className="w-4 h-4" />
-                      Sauvegarder
-                    </Button>
-                  )}
-                </>
-              )}
-              
-              {/* Avatar utilisateur */}
-              {user && (
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-100 rounded-full">
-                  <UserCircle className="w-5 h-5 text-gray-600" />
-                  <span className="text-sm text-gray-700 max-w-[150px] truncate">
-                    {user.email}
-                  </span>
-                </div>
-              )}
               
               {/* Icône panier */}
               <button
@@ -584,30 +433,6 @@ export default function CommanderWizardNew() {
           />
         )}
       </div>
-      
-      {/* Modal d'authentification */}
-      <AuthModal 
-        isOpen={showAuthModal} 
-        onClose={() => setShowAuthModal(false)}
-        onSuccess={() => {
-          setShowAuthModal(false)
-          // Sauvegarder automatiquement après connexion
-          setTimeout(() => {
-            // Si on a des photos en cours, les ajouter au panier d'abord
-            if (currentPhotos.length > 0 && currentFormat) {
-              handleAddToCart()
-            }
-            // Puis sauvegarder le panier
-            if (cart.length > 0 || currentPhotos.length > 0) {
-              handleSaveCart()
-              toast.success('Connecté ! Votre panier est sauvegardé automatiquement.')
-            } else {
-              toast.success('Connecté avec succès !')
-            }
-          }, 500)
-        }}
-        message="Connectez-vous pour sauvegarder votre panier et le retrouver plus tard"
-      />
     </div>
   )
 }

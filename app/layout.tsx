@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { Inter, Fredoka } from 'next/font/google'
 import './globals.css'
-import { AuthProvider } from '@/lib/supabase/auth-context'
 import { Toaster } from '@/components/ui/toaster'
 
 const inter = Inter({ subsets: ['latin'] })
@@ -24,10 +23,8 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body className={`${inter.className} ${fredoka.variable}`}>
-        <AuthProvider>
-          {children}
-          <Toaster />
-        </AuthProvider>
+        {children}
+        <Toaster />
       </body>
     </html>
   )

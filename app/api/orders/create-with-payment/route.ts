@@ -96,24 +96,42 @@ export async function POST(request: NextRequest) {
       throw new Error('Le montant doit être supérieur à 0€ pour un paiement')
     }
 
-    // Créer le client
-    console.log('📝 Creating customer:', customerInfo)
-    const { data: customer, error: customerError } = await supabaseAdmin
+    // Vérifier si le client existe déjà (même nom, prénom, email et téléphone)
+    console.log('🔍 Checking if customer exists:', customerInfo)
+    const { data: existingCustomer } = await supabaseAdmin
       .from('customers')
-      .insert({
-        first_name: customerInfo.firstName,
-        last_name: customerInfo.lastName,
-        email: customerInfo.email,
-        phone: customerInfo.phone,
-      })
       .select()
+      .eq('email', customerInfo.email)
+      .eq('first_name', customerInfo.firstName)
+      .eq('last_name', customerInfo.lastName)
+      .eq('phone', customerInfo.phone || '')
       .single()
 
-    if (customerError) {
-      console.error('❌ Customer creation error:', customerError)
-      throw customerError
+    let customer
+    if (existingCustomer) {
+      console.log('✅ Customer already exists:', existingCustomer.id)
+      customer = existingCustomer
+    } else {
+      console.log('📝 Creating new customer:', customerInfo)
+      const { data: newCustomer, error: customerError } = await supabaseAdmin
+        .from('customers')
+        .insert({
+          first_name: customerInfo.firstName,
+          last_name: customerInfo.lastName,
+          email: customerInfo.email,
+          phone: customerInfo.phone || null,
+          is_guest: true // Marquer comme guest car pas de compte utilisateur
+        })
+        .select()
+        .single()
+
+      if (customerError) {
+        console.error('❌ Customer creation error:', customerError)
+        throw customerError
+      }
+      console.log('✅ Customer created:', newCustomer.id)
+      customer = newCustomer
     }
-    console.log('✅ Customer created:', customer.id)
 
     // Générer un numéro de commande unique
     const orderNumber = `REV-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
