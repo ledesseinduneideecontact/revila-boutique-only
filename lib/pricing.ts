@@ -3,7 +3,7 @@
 // Prix de base HT (avant réduction)
 export const BASE_PRICES_HT = {
   photos: {
-    carre: 7.50,    // 9€ TTC / 1.20 = 7.50€ HT
+    carre: 6.25,    // 7.50€ TTC / 1.20 = 6.25€ HT
     '10x15': 7.92,  // 9.50€ TTC / 1.20 = 7.92€ HT
     '20x30': 20.75, // 24.90€ TTC / 1.20 = 20.75€ HT
     '30x45': 33.25  // 39.90€ TTC / 1.20 = 33.25€ HT
@@ -19,7 +19,7 @@ export const BASE_PRICES_HT = {
 // Prix TTC (avec TVA 20%)
 export const BASE_PRICES_TTC = {
   photos: {
-    carre: 9.00,
+    carre: 7.50,
     '10x15': 9.50,
     '20x30': 24.90,
     '30x45': 39.90
@@ -114,7 +114,7 @@ export interface CartItemPricing {
 
 /**
  * Calcule le prix d'un groupe d'articles du même format
- * Applique l'offre "2ème à -50%" UNIQUEMENT sur la 2ème photo (sur photo + cadre)
+ * Applique l'offre "2ème à -50%" UNIQUEMENT sur la 2ème photo (PAS sur le cadre)
  */
 function calculateDuoDiscount(items: CartItemPricing[]): CartItemPricing[] {
   // Grouper par format et type (avec/sans cadre)
@@ -137,27 +137,14 @@ function calculateDuoDiscount(items: CartItemPricing[]): CartItemPricing[] {
         const isSecondPhoto = count === 2
         const discount = isSecondPhoto ? DISCOUNT_TIERS.duo : 0
         
-        // La réduction s'applique sur le prix total (photo + cadre)
-        const totalPrice = item.basePrice + (item.framePrice || 0)
-        const discountedTotal = totalPrice * (1 - discount)
-        
-        // Si avec cadre, on distribue la réduction proportionnellement
-        let discountedPhotoPrice = item.basePrice
-        let discountedFramePrice = item.framePrice
-        
-        if (item.withFrame && item.framePrice) {
-          const photoRatio = item.basePrice / totalPrice
-          discountedPhotoPrice = discountedTotal * photoRatio
-          discountedFramePrice = discountedTotal - discountedPhotoPrice
-        } else {
-          discountedPhotoPrice = discountedTotal
-        }
+        // IMPORTANT: La réduction s'applique UNIQUEMENT sur le prix de la photo, PAS sur le cadre
+        const discountedPhotoPrice = item.basePrice * (1 - discount)
         
         processed.push({
           ...item,
           quantity: 1,
           discountedPrice: discountedPhotoPrice,
-          framePrice: discountedFramePrice
+          framePrice: item.framePrice // Le prix du cadre reste TOUJOURS le même
         })
       }
     })
@@ -195,12 +182,17 @@ export function calculateOrderPricing(items: CartItemPricing[]): {
   // Étape 1: Appliquer l'offre duo (2ème à -50%)
   const itemsWithDuo = calculateDuoDiscount(items)
   
-  // Calculer le sous-total après offre duo (photos + cadres)
-  const subtotalAfterDuo = itemsWithDuo.reduce((sum, item) => {
-    const photoPrice = item.discountedPrice * item.quantity
-    const framePrice = item.withFrame && item.framePrice ? item.framePrice * item.quantity : 0
-    return sum + photoPrice + framePrice
+  // Séparer les prix des photos et des cadres
+  const subtotalPhotosAfterDuo = itemsWithDuo.reduce((sum, item) => {
+    return sum + (item.discountedPrice * item.quantity)
   }, 0)
+  
+  const subtotalFrames = itemsWithDuo.reduce((sum, item) => {
+    const framePrice = item.withFrame && item.framePrice ? item.framePrice * item.quantity : 0
+    return sum + framePrice
+  }, 0)
+  
+  const subtotalAfterDuo = subtotalPhotosAfterDuo + subtotalFrames
   
   // Calculer le prix original (sans réductions)
   const originalSubtotal = items.reduce((sum, item) => {
@@ -209,10 +201,11 @@ export function calculateOrderPricing(items: CartItemPricing[]): {
     return sum + photoPrice + framePrice
   }, 0)
   
-  // Étape 2: Appliquer le palier de réduction sur TOUT (photos + cadres)
+  // Étape 2: Appliquer le palier de réduction UNIQUEMENT sur les photos (JAMAIS sur les cadres)
   const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0)
   const tierDiscountRate = getTierDiscount(totalQuantity)
-  const tierDiscountAmount = subtotalAfterDuo * tierDiscountRate
+  // IMPORTANT: La réduction de palier s'applique UNIQUEMENT sur le prix des photos après Duo
+  const tierDiscountAmount = subtotalPhotosAfterDuo * tierDiscountRate
   
   // Étape 3: Calculer les frais de livraison avec les nouvelles règles
   const hasFrames = items.some(item => item.withFrame)
@@ -267,7 +260,8 @@ export function calculateOrderPricing(items: CartItemPricing[]): {
   }
   
   // Calculer le total final
-  const finalSubtotal = subtotalAfterDuo - tierDiscountAmount
+  // Photos avec toutes les réductions + Cadres sans aucune réduction
+  const finalSubtotal = (subtotalPhotosAfterDuo - tierDiscountAmount) + subtotalFrames
   
   // Déterminer le palier appliqué
   let appliedTier = 'Aucun'

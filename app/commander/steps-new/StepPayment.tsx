@@ -60,7 +60,7 @@ function PaymentForm({ cart, customerInfo, total }: StepPaymentProps) {
           }
           
           formData.append(`${key}[format]`, format.format)
-          formData.append(`${key}[withFrame]`, format.withFrame.toString())
+          formData.append(`${key}[withFrame]`, photo.withFrame.toString())
           formData.append(`${key}[quantity]`, photo.quantity.toString())
           formData.append(`${key}[message]`, photo.message || '')
           formData.append(`${key}[signature]`, photo.signature || '')

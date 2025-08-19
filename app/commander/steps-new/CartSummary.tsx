@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import React, { useState } from 'react'
 
 import { Trash2, Plus, ShoppingBag, MessageSquare, Save, Edit, Tag } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -65,11 +65,12 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
     const items: CartItemPricing[] = []
     
     cart.forEach(format => {
-      const priceInfo = getPhotoPrice(format.format as PhotoFormat, format.withFrame)
       format.photos.forEach(photo => {
+        // Utiliser le withFrame individuel de chaque photo
+        const priceInfo = getPhotoPrice(format.format as PhotoFormat, photo.withFrame)
         items.push({
           format: format.format as PhotoFormat,
-          withFrame: format.withFrame,
+          withFrame: photo.withFrame,
           quantity: photo.quantity,
           basePrice: priceInfo.photoPrice,
           discountedPrice: priceInfo.photoPrice,
@@ -85,8 +86,11 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
   const pricingData = calculateOrderPricing(prepareCartItems())
   
   const calculateFormatTotal = (format: CartFormat) => {
-    const priceInfo = getPhotoPrice(format.format as PhotoFormat, format.withFrame)
-    return format.photos.reduce((acc, photo) => acc + (priceInfo.total * photo.quantity), 0)
+    // Calculer le total en tenant compte du withFrame individuel de chaque photo
+    return format.photos.reduce((acc, photo) => {
+      const priceInfo = getPhotoPrice(format.format as PhotoFormat, photo.withFrame)
+      return acc + (priceInfo.total * photo.quantity)
+    }, 0)
   }
 
   const calculateSubtotal = () => {
@@ -153,7 +157,6 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
               <tr>
                 <th className="text-left p-4">Format</th>
                 <th className="text-left p-4">Photos</th>
-                <th className="text-left p-4">Destination</th>
                 <th className="text-right p-4">Prix</th>
                 <th className="p-4"></th>
               </tr>
@@ -164,18 +167,18 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                 const rowCount = (forMe.length > 0 ? 1 : 0) + Object.keys(gifts).length
                 
                 return (
-                  <>
+                  <React.Fragment key={formatIndex}>
                     {/* Photos pour moi */}
                     {forMe.length > 0 && (
                       <tr key={`${formatIndex}-forme`} className="border-b">
                         <td className="p-4" rowSpan={rowCount}>
                           <div className="font-semibold">{formatDisplay(format.format)}</div>
                           <div className="text-sm text-gray-600">
-                            {format.withFrame ? 'Avec cadre' : 'Sans cadre'}
+                            {format.withFrame ? 'Groupe avec cadre' : 'Groupe sans cadre'}
                           </div>
                         </td>
                         <td className="p-4">
-                          <div className="flex gap-2 flex-wrap">
+                          <div className="flex flex-wrap gap-2 max-w-md">
                             {forMe.map((photo) => (
                               <div key={photo.id} className="relative">
                                 <div className="relative group">
@@ -195,6 +198,12 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                                       <MessageSquare className="w-2.5 h-2.5 text-white" />
                                     </div>
                                   )}
+                                  {/* Indicateur cadre */}
+                                  {photo.withFrame && format.format !== 'carre' && (
+                                    <div className="absolute top-1 left-1 bg-gray-800/80 text-white text-[10px] px-1 rounded">
+                                      Cadre
+                                    </div>
+                                  )}
                                 </div>
                                 {photo.message && (
                                   <div className="text-xs text-gray-600 italic mt-1 max-w-16 break-words">
@@ -204,9 +213,6 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                               </div>
                             ))}
                           </div>
-                        </td>
-                        <td className="p-4">
-                          <span className="text-sm text-gray-600">Pour moi</span>
                         </td>
                         <td className="p-4 text-right" rowSpan={rowCount}>
                           <div className="font-semibold">
@@ -252,7 +258,7 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                             </>
                           )}
                           <td className="p-4">
-                            <div className="flex gap-2 flex-wrap">
+                            <div className="flex flex-wrap gap-2 max-w-md">
                               {giftPhotos.map((photo) => (
                                 <div key={photo.id} className="relative">
                                   <div className="relative group">
@@ -280,16 +286,6 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                                   )}
                                 </div>
                               ))}
-                            </div>
-                          </td>
-                          <td className="p-4">
-                            <div className="text-sm">
-                              <div className="font-medium text-purple-600">Cadeau pour :</div>
-                              <div>{firstPhoto.giftFirstName} {firstPhoto.giftLastName}</div>
-                              <div className="text-gray-600">
-                                {firstPhoto.giftAddress}<br />
-                                {firstPhoto.giftPostalCode} {firstPhoto.giftCity}
-                              </div>
                             </div>
                           </td>
                           {forMe.length === 0 && giftIndex === 0 && (
@@ -324,7 +320,7 @@ export default function CartSummary({ cart, onUpdateCart, onProceedToInfo, onCon
                         </tr>
                       )
                     })}
-                  </>
+                  </React.Fragment>
                 )
               })}
             </tbody>

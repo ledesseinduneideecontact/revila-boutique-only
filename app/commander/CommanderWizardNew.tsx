@@ -16,7 +16,7 @@ import { calculateOrderPricing, CartItemPricing, PhotoFormat } from '@/lib/prici
 export interface PhotoItem {
   id: string
   format: 'carre' | '10x15' | '20x30' | '30x45'
-  withFrame: boolean
+  withFrame: boolean  // Maintenant géré individuellement par photo
   photoFile?: File
   videoFile?: File
   photoPreview?: string
@@ -39,7 +39,7 @@ export interface CartFormat {
 }
 
 const PRICES = {
-  'carre': { withoutFrame: 9.00, withFrame: 9.00 }, // Pas de cadre pour le carré
+  'carre': { withoutFrame: 7.50, withFrame: 7.50 }, // Pas de cadre pour le carré
   '10x15': { withoutFrame: 9.50, withFrame: 27.50 },
   '20x30': { withoutFrame: 24.90, withFrame: 59.90 },
   '30x45': { withoutFrame: 39.90, withFrame: 94.90 }
@@ -64,7 +64,7 @@ const STEPS = [
 export default function CommanderWizardNew() {
   const [currentStep, setCurrentStep] = useState(1)
   const [cart, setCart] = useState<CartFormat[]>([])
-  const [currentFormat, setCurrentFormat] = useState<{ format: 'carre' | '10x15' | '20x30' | '30x45', withFrame: boolean } | null>(null)
+  const [currentFormat, setCurrentFormat] = useState<'carre' | '10x15' | '20x30' | '30x45' | null>(null)
   const [currentPhotos, setCurrentPhotos] = useState<PhotoItem[]>([])
   const [editingFormatIndex, setEditingFormatIndex] = useState<number | null>(null)
   const [customerInfo, setCustomerInfo] = useState({
@@ -145,31 +145,18 @@ export default function CommanderWizardNew() {
     sessionStorage.setItem('customerInfo', JSON.stringify(customerInfo))
   }, [customerInfo])
 
-  const handleFormatSelect = (format: 'carre' | '10x15' | '20x30' | '30x45', withFrame: boolean) => {
-    // Vérifier si ce format existe déjà dans le panier
-    const existingFormatIndex = cart.findIndex(
-      item => item.format === format && item.withFrame === withFrame
-    )
-    
-    if (existingFormatIndex !== -1) {
-      // Le format existe déjà, charger la galerie existante
-      const existingFormat = cart[existingFormatIndex]
-      setCurrentFormat({ format, withFrame })
-      setCurrentPhotos(existingFormat.photos)
-      setEditingFormatIndex(existingFormatIndex)
-      // Aller à l'upload pour ajouter une nouvelle photo
-      setCurrentStep(2)
-    } else {
-      // Nouveau format
-      setCurrentFormat({ format, withFrame })
-      setCurrentPhotos([])
-      setCurrentStep(2)
-    }
+  const handleFormatSelect = (format: 'carre' | '10x15' | '20x30' | '30x45') => {
+    // Maintenant on ne gère plus withFrame au niveau du format
+    setCurrentFormat(format)
+    setCurrentPhotos([])
+    setCurrentStep(2)
   }
 
   const handlePhotoUpload = (photo: PhotoItem) => {
     // Ajouter la nouvelle photo aux photos existantes au lieu de remplacer
-    setCurrentPhotos([...currentPhotos, photo])
+    // Par défaut, les photos n'ont pas de cadre
+    const photoWithFrame = { ...photo, withFrame: false }
+    setCurrentPhotos([...currentPhotos, photoWithFrame])
     setCurrentStep(3)
   }
 
@@ -179,21 +166,37 @@ export default function CommanderWizardNew() {
 
   const handleAddToCart = () => {
     if (currentFormat && currentPhotos.length > 0) {
-      const newCartItem: CartFormat = {
-        format: currentFormat.format,
-        withFrame: currentFormat.withFrame,
-        photos: currentPhotos
+      // Regrouper les photos par statut de cadre
+      const photosWithFrame = currentPhotos.filter(p => p.withFrame)
+      const photosWithoutFrame = currentPhotos.filter(p => !p.withFrame)
+      
+      const newCartItems: CartFormat[] = []
+      
+      if (photosWithoutFrame.length > 0) {
+        newCartItems.push({
+          format: currentFormat,
+          withFrame: false,
+          photos: photosWithoutFrame
+        })
+      }
+      
+      if (photosWithFrame.length > 0) {
+        newCartItems.push({
+          format: currentFormat,
+          withFrame: true,
+          photos: photosWithFrame
+        })
       }
       
       if (editingFormatIndex !== null) {
         // Si on édite, on remplace le format existant
         const newCart = [...cart]
-        newCart[editingFormatIndex] = newCartItem
+        newCart.splice(editingFormatIndex, 1, ...newCartItems)
         setCart(newCart)
         setEditingFormatIndex(null)
       } else {
         // Sinon on ajoute au panier
-        setCart([...cart, newCartItem])
+        setCart([...cart, ...newCartItems])
       }
       
       setCurrentFormat(null)
@@ -229,7 +232,7 @@ export default function CommanderWizardNew() {
     const formatToEdit = cart[formatIndex]
     if (formatToEdit) {
       // Charger le format et les photos à éditer
-      setCurrentFormat({ format: formatToEdit.format, withFrame: formatToEdit.withFrame })
+      setCurrentFormat(formatToEdit.format)
       setCurrentPhotos(formatToEdit.photos)
       setEditingFormatIndex(formatIndex)
       // NE PAS retirer du panier - on le garde jusqu'à validation
@@ -385,8 +388,7 @@ export default function CommanderWizardNew() {
         
         {currentStep === 2 && currentFormat && (
           <StepUpload 
-            format={currentFormat.format}
-            withFrame={currentFormat.withFrame}
+            format={currentFormat}
             onComplete={handlePhotoUpload}
           />
         )}
@@ -394,8 +396,7 @@ export default function CommanderWizardNew() {
         {currentStep === 3 && (
           <StepGallery
             photos={currentPhotos}
-            format={currentFormat?.format || '10x15'}
-            withFrame={currentFormat?.withFrame || false}
+            format={currentFormat || '10x15'}
             onUpdate={handleGalleryUpdate}
             onNext={() => setCurrentStep(4)}
             onAddPhoto={() => setCurrentStep(2)}

@@ -11,7 +11,6 @@ import { calculateOrderPricing, getPhotoPrice, CartItemPricing, PhotoFormat, DIS
 interface StepGalleryProps {
   photos: PhotoItem[]
   format: 'carre' | '10x15' | '20x30' | '30x45'
-  withFrame: boolean
   onUpdate: (photos: PhotoItem[]) => void
   onNext: () => void
   onAddPhoto: () => void
@@ -154,6 +153,7 @@ function EditModal({ photo, isOpen, onClose, onSave }: EditModalProps) {
   const [showCropper, setShowCropper] = useState(false)
   const [originalImageSrc, setOriginalImageSrc] = useState<string>('')
   const [cropConfig, setCropConfig] = useState<any>(null)
+  const [originalPhotoFile, setOriginalPhotoFile] = useState<File | null>(null)
 
   useEffect(() => {
     if (photo) {
@@ -161,6 +161,9 @@ function EditModal({ photo, isOpen, onClose, onSave }: EditModalProps) {
       setSignature(photo.signature || '')
       setPhotoPreview(photo.photoPreview || '')
       setVideoPreview(photo.videoPreview || '')
+      setPhotoFile(photo.photoFile || null)
+      setOriginalPhotoFile(photo.photoFile || null)
+      setCropConfig((photo as any).cropConfig || null)
     }
   }, [photo])
 
@@ -176,15 +179,18 @@ function EditModal({ photo, isOpen, onClose, onSave }: EditModalProps) {
 
   const handleCropComplete = (croppedFileData: File, meta: any) => {
     setPhotoFile(croppedFileData)
-    if (meta.cropConfig) {
-      setCropConfig(meta.cropConfig)
-    }
-    if (photoPreview) {
+    setCropConfig(meta) // Sauvegarder toute la configuration
+    if (photoPreview && photoPreview.startsWith('blob:')) {
       URL.revokeObjectURL(photoPreview)
     }
     const newPreview = URL.createObjectURL(croppedFileData)
     setPhotoPreview(newPreview)
     setShowCropper(false)
+    
+    if (originalImageSrc && originalImageSrc.startsWith('blob:')) {
+      URL.revokeObjectURL(originalImageSrc)
+      setOriginalImageSrc('')
+    }
   }
 
   const handleCropCancel = () => {
@@ -210,8 +216,9 @@ function EditModal({ photo, isOpen, onClose, onSave }: EditModalProps) {
       photoFile: photoFile || photo?.photoFile,
       photoPreview: photoPreview || photo?.photoPreview,
       videoFile: videoFile || photo?.videoFile,
-      videoPreview: videoPreview || photo?.videoPreview
-    })
+      videoPreview: videoPreview || photo?.videoPreview,
+      cropConfig: cropConfig // Sauvegarder la configuration de recadrage
+    } as any)
     onClose()
   }
 
@@ -242,16 +249,51 @@ function EditModal({ photo, isOpen, onClose, onSave }: EditModalProps) {
                     className="w-full h-48 object-contain bg-gray-100 rounded-lg cursor-pointer"
                     onClick={() => photoInputRef.current?.click()}
                   />
-                  {/* Overlay au survol */}
+                  {/* Overlay au survol pour recadrer */}
                   <div 
-                    onClick={() => photoInputRef.current?.click()}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      // Utiliser le fichier original pour recadrage
+                      if (originalPhotoFile || photoFile || photo?.photoFile) {
+                        const fileToUse = originalPhotoFile || photoFile || photo?.photoFile
+                        const imageUrl = URL.createObjectURL(fileToUse!)
+                        setOriginalImageSrc(imageUrl)
+                        setShowCropper(true)
+                      } else if (photoPreview) {
+                        setOriginalImageSrc(photoPreview)
+                        setShowCropper(true)
+                      }
+                    }}
                     className="absolute inset-0 bg-black/0 hover:bg-black/20 rounded-lg flex items-center justify-center opacity-0 hover:opacity-100 transition-all cursor-pointer"
                   >
                     <div className="bg-white/90 rounded-lg px-3 py-2 flex items-center gap-2">
                       <Crop className="w-4 h-4" />
-                      <span className="text-sm font-medium">Recadrer</span>
+                      <span className="text-lg font-medium">Recadrer</span>
                     </div>
                   </div>
+                  
+                  {/* Bouton réinitialiser si modifications */}
+                  {cropConfig && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setCropConfig(null)
+                        if (originalPhotoFile) {
+                          // Nettoyer l'ancien preview
+                          if (photoPreview && photoPreview.startsWith('blob:')) {
+                            URL.revokeObjectURL(photoPreview)
+                          }
+                          const resetPreview = URL.createObjectURL(originalPhotoFile)
+                          setPhotoPreview(resetPreview)
+                          setPhotoFile(originalPhotoFile)
+                        }
+                      }}
+                      className="absolute bottom-2 right-2 bg-red-500/90 hover:bg-red-600 text-white text-xs px-2 py-1 rounded-lg z-10"
+                    >
+                      <RotateCw className="w-3 h-3 inline mr-1" />
+                      Réinitialiser
+                    </button>
+                  )}
                 </div>
                 <Button
                   onClick={() => photoInputRef.current?.click()}
@@ -378,34 +420,11 @@ function EditModal({ photo, isOpen, onClose, onSave }: EditModalProps) {
 
 function PreviewModal({ photo, isOpen, onClose, onEdit }: PreviewModalProps) {
   const [isVideoPlaying, setIsVideoPlaying] = useState(false)
-  const [showCropper, setShowCropper] = useState(false)
-  const [originalImageSrc, setOriginalImageSrc] = useState<string>('')
-  const [cropConfig, setCropConfig] = useState<any>(null)
 
   const handlePhotoClick = () => {
-    if (photo?.photoPreview) {
-      setOriginalImageSrc(photo.photoPreview)
-      setShowCropper(true)
-    }
-  }
-
-  const handleCropComplete = (croppedFileData: File, meta: any) => {
-    // On doit appeler onEdit pour sauvegarder les changements
-    if (onEdit && photo) {
-      // Fermer d'abord la modal preview
-      onClose()
-      // Ouvrir la modal edit avec la nouvelle photo
+    // Appeler onEdit qui va fermer ce modal et ouvrir le recadrage
+    if (onEdit) {
       onEdit()
-      // Note: La logique de sauvegarde sera gérée par EditModal
-    }
-    setShowCropper(false)
-  }
-
-  const handleCropCancel = () => {
-    setShowCropper(false)
-    if (originalImageSrc && originalImageSrc !== photo?.photoPreview) {
-      URL.revokeObjectURL(originalImageSrc)
-      setOriginalImageSrc('')
     }
   }
 
@@ -414,7 +433,7 @@ function PreviewModal({ photo, isOpen, onClose, onEdit }: PreviewModalProps) {
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={onClose}>
       <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto relative" onClick={(e) => e.stopPropagation()}>
-        <div className="p-6 pb-20">
+        <div className="p-6 pb-24">
           <div className="flex justify-between items-start mb-4">
             <h3 className="text-xl font-semibold">Aperçu de votre création</h3>
             <button
@@ -519,38 +538,34 @@ function PreviewModal({ photo, isOpen, onClose, onEdit }: PreviewModalProps) {
           </div>
         </div>
         
-        {/* Bouton modifier en bas à droite */}
+        {/* Boutons d'action en bas */}
         {onEdit && (
-          <div className="absolute bottom-4 right-4">
+          <div className="absolute bottom-0 left-0 right-0 bg-white border-t p-4 flex gap-3">
             <Button
               onClick={() => {
                 onClose()
                 onEdit()
               }}
-              className="bg-orange-500 hover:bg-orange-600 text-white"
+              className="flex-1 bg-blue-500 hover:bg-blue-600 text-white"
             >
-              <Edit className="w-4 h-4 mr-2" />
-              Modifier
+              <Crop className="w-4 h-4 mr-2" />
+              Recadrer la photo
+            </Button>
+            <Button
+              onClick={onClose}
+              variant="outline"
+              className="flex-1"
+            >
+              Fermer
             </Button>
           </div>
         )}
       </div>
-      
-      {/* Modal de recadrage */}
-      {showCropper && originalImageSrc && photo && (
-        <PhotoCropper
-          imageSrc={originalImageSrc}
-          onCropComplete={handleCropComplete}
-          onCancel={handleCropCancel}
-          initialConfig={cropConfig}
-          format={photo.format}
-        />
-      )}
     </div>
   )
 }
 
-export default function StepGallery({ photos, format, withFrame, onUpdate, onNext, onAddPhoto }: StepGalleryProps) {
+export default function StepGallery({ photos, format, onUpdate, onNext, onAddPhoto }: StepGalleryProps) {
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null)
   const [showGiftModal, setShowGiftModal] = useState(false)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
@@ -652,15 +667,28 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
     onUpdate(updated)
   }
 
-  const handlePhotoClick = (photo: PhotoItem) => {
-    // Ouvrir directement le cropper pour recadrer la photo
-    setCropPhoto(photo)
-    setOriginalImageSrc(photo.photoPreview || '')
-    setShowCropper(true)
+  const handlePhotoClick = async (photo: PhotoItem) => {
+    // Si on a le fichier original, l'utiliser directement
+    if (photo.photoFile) {
+      const imageUrl = URL.createObjectURL(photo.photoFile)
+      setCropPhoto(photo)
+      setOriginalImageSrc(imageUrl)
+      setShowCropper(true)
+    } else if (photo.photoPreview) {
+      // Si on n'a que le preview, essayer de le récupérer
+      setCropPhoto(photo)
+      setOriginalImageSrc(photo.photoPreview)
+      setShowCropper(true)
+    }
   }
 
   const handleCropComplete = (croppedFileData: File, meta: any) => {
     if (cropPhoto) {
+      // Nettoyer l'ancien preview s'il existe
+      if (cropPhoto.photoPreview && cropPhoto.photoPreview.startsWith('blob:')) {
+        URL.revokeObjectURL(cropPhoto.photoPreview)
+      }
+      
       // Créer un nouveau preview pour la photo recadrée
       const newPreview = URL.createObjectURL(croppedFileData)
       
@@ -679,7 +707,7 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
     
     setShowCropper(false)
     setCropPhoto(null)
-    if (originalImageSrc) {
+    if (originalImageSrc && originalImageSrc.startsWith('blob:')) {
       URL.revokeObjectURL(originalImageSrc)
       setOriginalImageSrc('')
     }
@@ -707,10 +735,10 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
     const items: CartItemPricing[] = []
     
     photos.forEach(photo => {
-      const priceInfo = getPhotoPrice(format as PhotoFormat, withFrame)
+      const priceInfo = getPhotoPrice(format as PhotoFormat, photo.withFrame)
       items.push({
         format: format as PhotoFormat,
-        withFrame: withFrame,
+        withFrame: photo.withFrame,
         quantity: photo.quantity,
         basePrice: priceInfo.photoPrice,
         discountedPrice: priceInfo.photoPrice,
@@ -759,8 +787,8 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
         <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
           Galerie • Format {format === 'carre' ? '10×10 cm Polaroid' : format.replace('x', '×') + ' cm'}
         </h2>
-        {withFrame && format !== 'carre' && (
-          <p className="text-gray-600 mt-1">avec cadre noir</p>
+        {format !== 'carre' && (
+          <p className="text-gray-600 mt-1">Vous pouvez ajouter un cadre à chaque photo individuellement</p>
         )}
       </div>
 
@@ -811,14 +839,20 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
                       </svg>
                     </button>
                     
-                    {/* Crop overlay on hover */}
+                    {/* Preview overlay on hover */}
                     <div 
-                      onClick={() => handlePhotoClick(photo)}
+                      onClick={() => {
+                        setPreviewPhoto(photo)
+                        setShowPreviewModal(true)
+                      }}
                       className="absolute inset-0 bg-black/0 hover:bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-all cursor-pointer"
                     >
                       <div className="bg-white/90 rounded-lg px-3 py-2 flex items-center gap-2">
-                        <Crop className="w-4 h-4" />
-                        <span className="text-sm font-medium">Recadrer</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                          <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <span className="text-sm font-medium">Prévisualiser</span>
                       </div>
                     </div>
                   </div>
@@ -838,6 +872,31 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
                     "{photo.message}"
                     {photo.signature && <span className="block mt-1">- {photo.signature}</span>}
                   </div>
+                </div>
+              )}
+
+              {/* Option cadre - seulement si le format le permet */}
+              {format !== 'carre' && (
+                <div className="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={photo.withFrame}
+                      onChange={(e) => {
+                        const updated = photos.map(p => 
+                          p.id === photo.id 
+                            ? { ...p, withFrame: e.target.checked }
+                            : p
+                        )
+                        onUpdate(updated)
+                      }}
+                      className="w-4 h-4 text-orange-500 rounded focus:ring-orange-500"
+                    />
+                    <span className="text-sm font-medium">Ajouter un cadre</span>
+                  </label>
+                  <span className="text-sm text-orange-600 font-semibold">
+                    +{getPhotoPrice(format as PhotoFormat, true).framePrice?.toFixed(2)}€
+                  </span>
                 </div>
               )}
 
@@ -919,13 +978,13 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
                 <Plus className="w-5 h-5 text-orange-600" />
                 <span className="text-orange-800 font-medium">Ajouter maintenant</span>
               </div>
-              <span className="text-xs text-gray-600 mt-1">Format {format} cm {withFrame ? 'avec cadre' : 'sans cadre'}</span>
+              <span className="text-xs text-gray-600 mt-1">Format {format === 'carre' ? '10×10' : format.replace('x', '×')} cm</span>
             </>
           ) : (
             <>
               <Plus className="w-12 h-12 text-gray-400" />
               <span className="text-gray-600 font-medium">Ajouter une photo</span>
-              <span className="text-xs text-gray-500">Format {format} cm {withFrame ? 'avec cadre' : 'sans cadre'}</span>
+              <span className="text-xs text-gray-500">Format {format === 'carre' ? '10×10' : format.replace('x', '×')} cm</span>
             </>
           )}
         </button>
@@ -1047,8 +1106,11 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
           setPreviewPhoto(null)
         }}
         onEdit={() => {
-          setEditPhoto(previewPhoto)
-          setShowEditModal(true)
+          // Fermer le modal de preview et ouvrir le recadrage
+          setShowPreviewModal(false)
+          if (previewPhoto) {
+            handlePhotoClick(previewPhoto)
+          }
         }}
       />
       

@@ -8,7 +8,6 @@ import type { PhotoItem } from '../CommanderWizardNew'
 
 interface StepUploadProps {
   format: 'carre' | '10x15' | '20x30' | '30x45'
-  withFrame: boolean
   onComplete: (photo: PhotoItem) => void
 }
 
@@ -19,7 +18,7 @@ interface CropConfig {
   orientation: 'portrait' | 'landscape'
 }
 
-export default function StepUpload({ format, withFrame, onComplete }: StepUploadProps) {
+export default function StepUpload({ format, onComplete }: StepUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const videoInputRef = useRef<HTMLInputElement>(null)
   const [originalFile, setOriginalFile] = useState<File | null>(null) // Garde la photo originale
@@ -137,7 +136,7 @@ export default function StepUpload({ format, withFrame, onComplete }: StepUpload
     const photo: PhotoItem = {
       id: `photo-${Date.now()}`,
       format,
-      withFrame,
+      withFrame: false, // Par défaut sans cadre, sera choisi dans la galerie
       photoFile: croppedFile, // Envoie la photo RECADRÉE
       videoFile: videoFile || undefined,
       photoPreview: croppedPreview, // Preview de la photo RECADRÉE

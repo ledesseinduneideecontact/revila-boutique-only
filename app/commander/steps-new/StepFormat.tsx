@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { Check, Frame, Square } from 'lucide-react'
 
 interface StepFormatProps {
-  onSelect: (format: 'carre' | '10x15' | '20x30' | '30x45', withFrame: boolean) => void
+  onSelect: (format: 'carre' | '10x15' | '20x30' | '30x45') => void
 }
 
 import { BASE_PRICES_TTC } from '@/lib/pricing'
@@ -77,14 +77,11 @@ const prices = {
 }
 
 export default function StepFormat({ onSelect }: StepFormatProps) {
-  const [selected, setSelected] = useState<{ format: string, withFrame: boolean } | null>(null)
+  const [selected, setSelected] = useState<string | null>(null)
 
-  const handleSelect = (format: 'carre' | '10x15' | '20x30' | '30x45', withFrame: boolean) => {
-    // Pour le format carré, pas de cadre disponible
-    if (format === 'carre' && withFrame) return
-    
-    setSelected({ format, withFrame })
-    setTimeout(() => onSelect(format, withFrame), 300) // Petit délai pour voir la sélection
+  const handleSelect = (format: 'carre' | '10x15' | '20x30' | '30x45') => {
+    setSelected(format)
+    setTimeout(() => onSelect(format), 300) // Petit délai pour voir la sélection
   }
 
   return (
@@ -93,6 +90,7 @@ export default function StepFormat({ onSelect }: StepFormatProps) {
       <div className="text-center">
         <h2 className="text-2xl font-bold mb-2">Choisissez votre format</h2>
         <p className="text-gray-600">Sélectionnez la taille de vos photos</p>
+        <p className="text-sm text-gray-500 mt-2">Vous pourrez ajouter un cadre individuellement pour chaque photo</p>
       </div>
 
       {/* Grille de sélection - Formats disponibles */}
@@ -102,13 +100,13 @@ export default function StepFormat({ onSelect }: StepFormatProps) {
           {formats.map((format) => (
             <button
               key={`${format.size}`}
-              onClick={() => handleSelect(format.size as 'carre' | '10x15' | '20x30' | '30x45', false)}
+              onClick={() => handleSelect(format.size as 'carre' | '10x15' | '20x30' | '30x45')}
               className={`group relative bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-200 hover:-translate-y-1 ${
-                selected?.format === format.size && !selected.withFrame ? 'ring-2 ring-orange-500 shadow-orange-200' : ''
+                selected === format.size ? 'ring-2 ring-orange-500 shadow-orange-200' : ''
               }`}
             >
               {/* Badge sélection */}
-              {selected?.format === format.size && !selected.withFrame && (
+              {selected === format.size && (
                 <div className="absolute -top-2 -right-2 z-10 bg-orange-500 rounded-full p-1.5 shadow-lg">
                   <Check className="w-4 h-4 text-white" />
                 </div>
