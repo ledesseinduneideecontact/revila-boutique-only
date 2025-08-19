@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 function ConfirmationContent() {
   const searchParams = useSearchParams()
-  const orderId = searchParams.get('order')
+  const orderId = searchParams.get('order') || searchParams.get('orderId') // Support both params
   const isValidated = searchParams.get('validated') === 'true'
   const [orderNumber, setOrderNumber] = useState<string>('')
   const [webhookSent, setWebhookSent] = useState(false)
