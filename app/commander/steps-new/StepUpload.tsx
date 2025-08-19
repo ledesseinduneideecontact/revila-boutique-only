@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef } from 'react'
-import { Upload, Image as ImageIcon, Video, MessageSquare, Sparkles, Crop, RotateCw } from 'lucide-react'
+import { Upload, Image as ImageIcon, Video, MessageSquare, Sparkles, Crop, RotateCw, ChevronDown, ChevronUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import PhotoCropper from '@/components/PhotoCropper'
 import type { PhotoItem } from '../CommanderWizardNew'
@@ -34,6 +34,7 @@ export default function StepUpload({ format, withFrame, onComplete }: StepUpload
   const [originalImageSrc, setOriginalImageSrc] = useState<string>('')
   const [orientation, setOrientation] = useState<'portrait' | 'paysage'>('portrait')
   const [cropConfig, setCropConfig] = useState<CropConfig | null>(null) // Sauvegarde la config de crop
+  const [showMessage, setShowMessage] = useState(false) // État pour le toggle du message
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault()
@@ -283,45 +284,57 @@ export default function StepUpload({ format, withFrame, onComplete }: StepUpload
         )}
       </div>
 
-      {/* Message personnalisé (optionnel) */}
-      <div className="bg-white rounded-xl shadow-lg p-6">
-        <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <MessageSquare className="w-5 h-5 text-pink-500" />
-          Message personnalisé (optionnel)
-        </h3>
+      {/* Message personnalisé (optionnel) - Toggle déroulant */}
+      <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+        <button
+          onClick={() => setShowMessage(!showMessage)}
+          className="w-full p-6 flex items-center justify-between hover:bg-gray-50 transition-colors"
+        >
+          <h3 className="text-lg font-semibold flex items-center gap-2">
+            <MessageSquare className="w-5 h-5 text-pink-500" />
+            Ajouter un message (optionnel)
+          </h3>
+          {showMessage ? (
+            <ChevronUp className="w-5 h-5 text-gray-500" />
+          ) : (
+            <ChevronDown className="w-5 h-5 text-gray-500" />
+          )}
+        </button>
 
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Message
-            </label>
-            <textarea
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Votre message d'amour, de tendresse..."
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-none"
-              rows={3}
-              maxLength={150}
-            />
-            <p className="text-xs text-gray-500 mt-1">
-              {message.length}/150 caractères
-            </p>
-          </div>
+        {showMessage && (
+          <div className="px-6 pb-6 space-y-4 border-t">
+            <div className="pt-4">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Message
+              </label>
+              <textarea
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Votre message d'amour, de tendresse..."
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-none"
+                rows={3}
+                maxLength={150}
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                {message.length}/150 caractères
+              </p>
+            </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Signature (optionnel)
-            </label>
-            <input
-              type="text"
-              value={signature}
-              onChange={(e) => setSignature(e.target.value)}
-              placeholder="Votre nom..."
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-              maxLength={50}
-            />
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Signature (optionnel)
+              </label>
+              <input
+                type="text"
+                value={signature}
+                onChange={(e) => setSignature(e.target.value)}
+                placeholder="Votre nom..."
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                maxLength={50}
+              />
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Bouton de validation */}

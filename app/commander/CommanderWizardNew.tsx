@@ -11,6 +11,7 @@ import CartSummary from './steps-new/CartSummary'
 import StepCustomerInfo from './steps-new/StepCustomerInfo'
 import StepPayment from './steps-new/StepPayment'
 import { toast } from 'sonner'
+import { calculateOrderPricing, CartItemPricing, PhotoFormat } from '@/lib/pricing'
 
 export interface PhotoItem {
   id: string
@@ -53,7 +54,7 @@ const SHIPPING_PRICES = {
 const STEPS = [
   { id: 1, title: 'Format', icon: Package, description: 'Choisissez la taille' },
   { id: 2, title: 'Upload', icon: Camera, description: 'Ajoutez vos médias' },
-  { id: 3, title: 'Galerie', icon: Image, description: 'Gérez vos photos' },
+  { id: 3, title: 'Ma Galerie', icon: Image, description: 'Gérez vos photos' },
   { id: 4, title: 'Continuer', icon: Sparkles, description: 'Continuer ou payer' },
   { id: 5, title: 'Panier', icon: ShoppingCart, description: 'Récapitulatif' },
   { id: 6, title: 'Infos', icon: User, description: 'Vos coordonnées' },
@@ -244,25 +245,31 @@ export default function CommanderWizardNew() {
 
 
   const calculateTotal = () => {
-    let total = 0
-    let hasFramedPhotos = false
-    let giftCount = 0
-
+    // Préparer les items pour le calcul avec la fonction centralisée
+    const items: CartItemPricing[] = []
+    
     cart.forEach(format => {
-      const price = PRICES[format.format][format.withFrame ? 'withFrame' : 'withoutFrame']
       format.photos.forEach(photo => {
-        total += price * photo.quantity
-        if (photo.isGift) giftCount += photo.quantity
+        const basePrice = PRICES[format.format][format.withFrame ? 'withFrame' : 'withoutFrame']
+        const framePrice = format.withFrame && format.format !== 'carre' 
+          ? basePrice - PRICES[format.format]['withoutFrame']
+          : 0
+        
+        items.push({
+          format: format.format as PhotoFormat,
+          withFrame: format.withFrame,
+          quantity: photo.quantity,
+          basePrice: format.withFrame ? basePrice - framePrice : basePrice,
+          discountedPrice: format.withFrame ? basePrice - framePrice : basePrice,
+          framePrice: format.withFrame ? framePrice : undefined,
+          isGift: photo.isGift
+        })
       })
-      if (format.withFrame) hasFramedPhotos = true
     })
-
-    // Ajouter les frais de livraison
-    const baseShipping = hasFramedPhotos ? SHIPPING_PRICES.withFrame : SHIPPING_PRICES.withoutFrame
-    const giftShipping = giftCount * SHIPPING_PRICES.perGift
-    total += baseShipping + giftShipping
-
-    return total
+    
+    // Utiliser la fonction centralisée pour calculer avec toutes les réductions
+    const pricingData = calculateOrderPricing(items)
+    return pricingData.total
   }
 
   const getStepTitle = () => {

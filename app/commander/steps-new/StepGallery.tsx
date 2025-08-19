@@ -1,9 +1,10 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { Plus, Minus, Gift, User, Copy, Trash2, Info, Play, MessageSquare, X, Edit, Tag, TrendingUp, Sparkles } from 'lucide-react'
+import { Plus, Minus, Gift, User, Copy, Trash2, Info, Play, MessageSquare, X, Edit, Tag, TrendingUp, Sparkles, Crop, RotateCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import ConfirmationModal from './ConfirmationModal'
+import PhotoCropper from '@/components/PhotoCropper'
 import type { PhotoItem } from '../CommanderWizardNew'
 import { calculateOrderPricing, getPhotoPrice, CartItemPricing, PhotoFormat, DISCOUNT_TIERS } from '@/lib/pricing'
 
@@ -27,6 +28,7 @@ interface PreviewModalProps {
   photo: PhotoItem | null
   isOpen: boolean
   onClose: () => void
+  onEdit?: () => void
 }
 
 interface GiftModalProps {
@@ -143,17 +145,55 @@ function GiftModal({ photo, isOpen, onClose, onSave }: GiftModalProps) {
 function EditModal({ photo, isOpen, onClose, onSave }: EditModalProps) {
   const [message, setMessage] = useState('')
   const [signature, setSignature] = useState('')
+  const photoInputRef = useRef<HTMLInputElement>(null)
   const videoInputRef = useRef<HTMLInputElement>(null)
+  const [photoFile, setPhotoFile] = useState<File | null>(null)
+  const [photoPreview, setPhotoPreview] = useState('')
   const [videoFile, setVideoFile] = useState<File | null>(null)
   const [videoPreview, setVideoPreview] = useState('')
+  const [showCropper, setShowCropper] = useState(false)
+  const [originalImageSrc, setOriginalImageSrc] = useState<string>('')
+  const [cropConfig, setCropConfig] = useState<any>(null)
 
   useEffect(() => {
     if (photo) {
       setMessage(photo.message || '')
       setSignature(photo.signature || '')
+      setPhotoPreview(photo.photoPreview || '')
       setVideoPreview(photo.videoPreview || '')
     }
   }, [photo])
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file && file.type.startsWith('image/')) {
+      const url = URL.createObjectURL(file)
+      setOriginalImageSrc(url)
+      setShowCropper(true)
+    }
+    e.target.value = ''
+  }
+
+  const handleCropComplete = (croppedFileData: File, meta: any) => {
+    setPhotoFile(croppedFileData)
+    if (meta.cropConfig) {
+      setCropConfig(meta.cropConfig)
+    }
+    if (photoPreview) {
+      URL.revokeObjectURL(photoPreview)
+    }
+    const newPreview = URL.createObjectURL(croppedFileData)
+    setPhotoPreview(newPreview)
+    setShowCropper(false)
+  }
+
+  const handleCropCancel = () => {
+    setShowCropper(false)
+    if (originalImageSrc) {
+      URL.revokeObjectURL(originalImageSrc)
+      setOriginalImageSrc('')
+    }
+  }
 
   const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -167,6 +207,8 @@ function EditModal({ photo, isOpen, onClose, onSave }: EditModalProps) {
     onSave({
       message,
       signature,
+      photoFile: photoFile || photo?.photoFile,
+      photoPreview: photoPreview || photo?.photoPreview,
       videoFile: videoFile || photo?.videoFile,
       videoPreview: videoPreview || photo?.videoPreview
     })
@@ -186,12 +228,55 @@ function EditModal({ photo, isOpen, onClose, onSave }: EditModalProps) {
             </button>
           </div>
 
-          {/* Aperçu de la photo */}
+          {/* Photo */}
           <div className="mb-4">
-            <img
-              src={photo.photoPreview}
-              alt="Aperçu"
-              className="w-full h-48 object-contain bg-gray-100 rounded-lg"
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Photo principale
+            </label>
+            {photoPreview ? (
+              <div className="space-y-2">
+                <div className="relative group">
+                  <img
+                    src={photoPreview}
+                    alt="Aperçu"
+                    className="w-full h-48 object-contain bg-gray-100 rounded-lg cursor-pointer"
+                    onClick={() => photoInputRef.current?.click()}
+                  />
+                  {/* Overlay au survol */}
+                  <div 
+                    onClick={() => photoInputRef.current?.click()}
+                    className="absolute inset-0 bg-black/0 hover:bg-black/20 rounded-lg flex items-center justify-center opacity-0 hover:opacity-100 transition-all cursor-pointer"
+                  >
+                    <div className="bg-white/90 rounded-lg px-3 py-2 flex items-center gap-2">
+                      <Crop className="w-4 h-4" />
+                      <span className="text-sm font-medium">Recadrer</span>
+                    </div>
+                  </div>
+                </div>
+                <Button
+                  onClick={() => photoInputRef.current?.click()}
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                >
+                  Changer la photo
+                </Button>
+              </div>
+            ) : (
+              <Button
+                onClick={() => photoInputRef.current?.click()}
+                variant="outline"
+                size="sm"
+              >
+                Ajouter une photo
+              </Button>
+            )}
+            <input
+              ref={photoInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handlePhotoChange}
             />
           </div>
 
@@ -207,25 +292,14 @@ function EditModal({ photo, isOpen, onClose, onSave }: EditModalProps) {
                   controls
                   className="w-full h-32 object-contain bg-gray-100 rounded-lg"
                 />
-                <div className="flex gap-2">
-                  <Button
-                    onClick={() => videoInputRef.current?.click()}
-                    variant="outline"
-                    size="sm"
-                  >
-                    Changer la vidéo
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      setVideoFile(null)
-                      setVideoPreview('')
-                    }}
-                    variant="outline"
-                    size="sm"
-                  >
-                    Supprimer
-                  </Button>
-                </div>
+                <Button
+                  onClick={() => videoInputRef.current?.click()}
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                >
+                  Changer la vidéo
+                </Button>
               </div>
             ) : (
               <Button
@@ -287,19 +361,60 @@ function EditModal({ photo, isOpen, onClose, onSave }: EditModalProps) {
           </div>
         </div>
       </div>
+      
+      {/* Modal de recadrage */}
+      {showCropper && originalImageSrc && photo && (
+        <PhotoCropper
+          imageSrc={originalImageSrc}
+          onCropComplete={handleCropComplete}
+          onCancel={handleCropCancel}
+          initialConfig={cropConfig}
+          format={photo.format}
+        />
+      )}
     </div>
   )
 }
 
-function PreviewModal({ photo, isOpen, onClose }: PreviewModalProps) {
+function PreviewModal({ photo, isOpen, onClose, onEdit }: PreviewModalProps) {
   const [isVideoPlaying, setIsVideoPlaying] = useState(false)
+  const [showCropper, setShowCropper] = useState(false)
+  const [originalImageSrc, setOriginalImageSrc] = useState<string>('')
+  const [cropConfig, setCropConfig] = useState<any>(null)
+
+  const handlePhotoClick = () => {
+    if (photo?.photoPreview) {
+      setOriginalImageSrc(photo.photoPreview)
+      setShowCropper(true)
+    }
+  }
+
+  const handleCropComplete = (croppedFileData: File, meta: any) => {
+    // On doit appeler onEdit pour sauvegarder les changements
+    if (onEdit && photo) {
+      // Fermer d'abord la modal preview
+      onClose()
+      // Ouvrir la modal edit avec la nouvelle photo
+      onEdit()
+      // Note: La logique de sauvegarde sera gérée par EditModal
+    }
+    setShowCropper(false)
+  }
+
+  const handleCropCancel = () => {
+    setShowCropper(false)
+    if (originalImageSrc && originalImageSrc !== photo?.photoPreview) {
+      URL.revokeObjectURL(originalImageSrc)
+      setOriginalImageSrc('')
+    }
+  }
 
   if (!isOpen || !photo) return null
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        <div className="p-6">
+      <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto relative" onClick={(e) => e.stopPropagation()}>
+        <div className="p-6 pb-20">
           <div className="flex justify-between items-start mb-4">
             <h3 className="text-xl font-semibold">Aperçu de votre création</h3>
             <button
@@ -314,22 +429,33 @@ function PreviewModal({ photo, isOpen, onClose }: PreviewModalProps) {
             {/* Photo preview */}
             <div>
               <h4 className="text-sm font-medium text-gray-700 mb-2">Photo</h4>
-              <div className="relative bg-gray-100 rounded-lg overflow-hidden">
+              <div className="relative bg-gray-100 rounded-lg overflow-hidden group">
                 {photo.photoPreview && (
-                  <img
-                    src={photo.photoPreview}
-                    alt="Photo preview"
-                    className="w-full h-auto"
-                  />
+                  <>
+                    <img
+                      src={photo.photoPreview}
+                      alt="Photo preview"
+                      className="w-full h-auto cursor-pointer"
+                      onClick={handlePhotoClick}
+                    />
+                    {/* Overlay au survol pour indiquer qu'on peut recadrer */}
+                    <div 
+                      onClick={handlePhotoClick}
+                      className="absolute inset-0 bg-black/0 hover:bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-all cursor-pointer"
+                    >
+                      <div className="bg-white/90 rounded-lg px-3 py-2 flex items-center gap-2">
+                        <Crop className="w-4 h-4" />
+                        <span className="text-sm font-medium">Recadrer</span>
+                      </div>
+                    </div>
+                  </>
                 )}
                 {photo.videoPreview && !isVideoPlaying && (
                   <button
                     onClick={() => setIsVideoPlaying(true)}
-                    className="absolute inset-0 bg-black/30 flex items-center justify-center hover:bg-black/40 transition-colors"
+                    className="absolute bottom-2 right-2 bg-white/90 rounded-full p-2 hover:bg-white transition-colors"
                   >
-                    <div className="bg-white rounded-full p-4">
-                      <Play className="w-8 h-8 text-gray-700" />
-                    </div>
+                    <Play className="w-4 h-4 text-gray-700" />
                   </button>
                 )}
               </div>
@@ -392,7 +518,34 @@ function PreviewModal({ photo, isOpen, onClose }: PreviewModalProps) {
             )}
           </div>
         </div>
+        
+        {/* Bouton modifier en bas à droite */}
+        {onEdit && (
+          <div className="absolute bottom-4 right-4">
+            <Button
+              onClick={() => {
+                onClose()
+                onEdit()
+              }}
+              className="bg-orange-500 hover:bg-orange-600 text-white"
+            >
+              <Edit className="w-4 h-4 mr-2" />
+              Modifier
+            </Button>
+          </div>
+        )}
       </div>
+      
+      {/* Modal de recadrage */}
+      {showCropper && originalImageSrc && photo && (
+        <PhotoCropper
+          imageSrc={originalImageSrc}
+          onCropComplete={handleCropComplete}
+          onCancel={handleCropCancel}
+          initialConfig={cropConfig}
+          format={photo.format}
+        />
+      )}
     </div>
   )
 }
@@ -406,6 +559,9 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
   const [previewPhoto, setPreviewPhoto] = useState<PhotoItem | null>(null)
   const [showEditModal, setShowEditModal] = useState(false)
   const [editPhoto, setEditPhoto] = useState<PhotoItem | null>(null)
+  const [showCropper, setShowCropper] = useState(false)
+  const [cropPhoto, setCropPhoto] = useState<PhotoItem | null>(null)
+  const [originalImageSrc, setOriginalImageSrc] = useState<string>('')
 
   const updateQuantity = (id: string, delta: number) => {
     const updated = photos.map(photo => 
@@ -496,13 +652,55 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
     onUpdate(updated)
   }
 
+  const handlePhotoClick = (photo: PhotoItem) => {
+    // Ouvrir directement le cropper pour recadrer la photo
+    setCropPhoto(photo)
+    setOriginalImageSrc(photo.photoPreview || '')
+    setShowCropper(true)
+  }
+
+  const handleCropComplete = (croppedFileData: File, meta: any) => {
+    if (cropPhoto) {
+      // Créer un nouveau preview pour la photo recadrée
+      const newPreview = URL.createObjectURL(croppedFileData)
+      
+      // Mettre à jour la photo avec le nouveau fichier et preview
+      const updated = photos.map(p => 
+        p.id === cropPhoto.id 
+          ? { 
+              ...p, 
+              photoFile: croppedFileData,
+              photoPreview: newPreview
+            }
+          : p
+      )
+      onUpdate(updated)
+    }
+    
+    setShowCropper(false)
+    setCropPhoto(null)
+    if (originalImageSrc) {
+      URL.revokeObjectURL(originalImageSrc)
+      setOriginalImageSrc('')
+    }
+  }
+
+  const handleCropCancel = () => {
+    setShowCropper(false)
+    setCropPhoto(null)
+    if (originalImageSrc) {
+      URL.revokeObjectURL(originalImageSrc)
+      setOriginalImageSrc('')
+    }
+  }
+
   const addNewPhoto = () => {
     // Retourner à l'étape d'upload pour ajouter une nouvelle photo
     onAddPhoto()
   }
 
-  const countForMe = photos.reduce((acc, p) => acc + (p.isGift ? 0 : p.quantity), 0)
-  const countGift = photos.reduce((acc, p) => acc + (p.isGift ? p.quantity : 0), 0)
+  const countForMe = photos.reduce((acc, p) => acc + p.quantity, 0)
+  const countGift = 0 // Plus de cadeaux
   
   // Calculer le prix total temporaire et les réductions
   const prepareCartItems = (): CartItemPricing[] => {
@@ -572,11 +770,7 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
           <div key={photo.id} className="bg-white rounded-xl shadow-lg overflow-hidden">
             {/* Preview with photo and video indicator */}
             <div 
-              className={`relative group cursor-pointer ${format === 'carre' ? 'bg-white p-3 pb-8' : 'aspect-square bg-gray-100'}`}
-              onClick={() => {
-                setPreviewPhoto(photo)
-                setShowPreviewModal(true)
-              }}
+              className={`relative group ${format === 'carre' ? 'bg-white p-3 pb-8' : 'aspect-square bg-gray-100'}`}
             >
               {photo.photoPreview && (
                 <>
@@ -598,40 +792,52 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
                     />
                   )}
                   
-                  {/* Click overlay - Shows eye icon persistently */}
-                  <div className="absolute inset-0 bg-black/10 flex items-center justify-center pointer-events-none">
-                    <div className="bg-white/80 backdrop-blur-sm rounded-full p-2 shadow-lg">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6 text-gray-700">
+                  {/* Click overlays - Eye icon and Crop on hover */}
+                  <div 
+                    className="absolute inset-0 flex items-center justify-center"
+                  >
+                    {/* Eye icon for preview */}
+                    <button
+                      onClick={() => {
+                        setPreviewPhoto(photo)
+                        setShowPreviewModal(true)
+                      }}
+                      className="absolute top-2 right-2 bg-white/80 backdrop-blur-sm rounded-full p-2 shadow-lg hover:bg-white transition-colors"
+                      title="Aperçu"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-gray-700">
                         <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
                         <circle cx="12" cy="12" r="3"/>
                       </svg>
+                    </button>
+                    
+                    {/* Crop overlay on hover */}
+                    <div 
+                      onClick={() => handlePhotoClick(photo)}
+                      className="absolute inset-0 bg-black/0 hover:bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-all cursor-pointer"
+                    >
+                      <div className="bg-white/90 rounded-lg px-3 py-2 flex items-center gap-2">
+                        <Crop className="w-4 h-4" />
+                        <span className="text-sm font-medium">Recadrer</span>
+                      </div>
                     </div>
                   </div>
                   
-                  {/* Message indicator */}
-                  {photo.message && (
-                    <div className="absolute bottom-2 left-2 bg-white/90 rounded-full p-1.5">
-                      <MessageSquare className="w-4 h-4 text-pink-500" />
-                    </div>
-                  )}
+                  {/* Message indicator - removed from photo overlay */}
                 </>
-              )}
-              
-              {/* Badge cadeau */}
-              {photo.isGift && (
-                <div className="absolute top-2 right-2 bg-purple-500 text-white px-2 py-1 rounded-full text-xs font-semibold">
-                  Cadeau
-                </div>
               )}
             </div>
 
-            {/* Infos et contrôles */}
-            <div className="p-4 space-y-3">
-              {/* Message si présent */}
+            {/* Infos et contrôles - hauteur fixe pour alignement */}
+            <div className="p-4 space-y-3" style={{ minHeight: '200px' }}>
+              {/* Message si présent - avec icône à gauche */}
               {photo.message && (
-                <div className="text-xs text-gray-600 italic">
-                  "{photo.message}"
-                  {photo.signature && <span className="block mt-1">- {photo.signature}</span>}
+                <div className="flex items-start gap-2">
+                  <MessageSquare className="w-4 h-4 text-pink-500 flex-shrink-0 mt-0.5" />
+                  <div className="text-xs text-gray-600 italic flex-1">
+                    "{photo.message}"
+                    {photo.signature && <span className="block mt-1">- {photo.signature}</span>}
+                  </div>
                 </div>
               )}
 
@@ -656,17 +862,8 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
                 </div>
               </div>
 
-              {/* Actions */}
+              {/* Actions - sans cadeau */}
               <div className="flex gap-2">
-                <Button
-                  onClick={() => toggleGift(photo.id)}
-                  variant={photo.isGift ? "default" : "outline"}
-                  size="sm"
-                  className="flex-1"
-                >
-                  {photo.isGift ? <Gift className="w-4 h-4 mr-1" /> : <User className="w-4 h-4 mr-1" />}
-                  {photo.isGift ? 'Cadeau' : 'Pour moi'}
-                </Button>
                 <Button
                   onClick={() => {
                     setEditPhoto(photo)
@@ -674,9 +871,11 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
                   }}
                   variant="outline"
                   size="sm"
+                  className="flex-1"
                   title="Modifier"
                 >
-                  <Edit className="w-4 h-4" />
+                  <Edit className="w-4 h-4 mr-1" />
+                  Modifier
                 </Button>
                 <Button
                   onClick={() => duplicatePhoto(photo.id)}
@@ -696,15 +895,6 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
                 </Button>
               </div>
 
-              {/* Adresse cadeau si applicable */}
-              {photo.isGift && photo.giftFirstName && (
-                <div className="text-xs text-gray-600 bg-purple-50 p-2 rounded">
-                  <p className="font-semibold">Livraison à :</p>
-                  <p>{photo.giftFirstName} {photo.giftLastName}</p>
-                  <p>{photo.giftAddress}</p>
-                  <p>{photo.giftPostalCode} {photo.giftCity}</p>
-                </div>
-              )}
             </div>
           </div>
         ))}
@@ -744,21 +934,9 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
       {/* Résumé en bas avec prix */}
       <div className="bg-white rounded-xl shadow-lg p-6">
         <div className="space-y-4">
-          {/* Récapitulatif des quantités */}
-          <div className="flex flex-wrap gap-4 text-sm">
+          {/* Récapitulatif des quantités - sans cadeau */}
+          <div className="flex justify-between items-center text-sm">
             <div className="flex items-center gap-2">
-              <User className="w-5 h-5 text-gray-600" />
-              <span>
-                <strong>{countForMe}</strong> photo{countForMe !== 1 ? 's' : ''} pour moi
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Gift className="w-5 h-5 text-purple-600" />
-              <span>
-                <strong>{countGift}</strong> photo{countGift !== 1 ? 's' : ''} cadeau
-              </span>
-            </div>
-            <div className="flex items-center gap-2 ml-auto">
               <Sparkles className="w-5 h-5 text-yellow-600" />
               <span className="font-semibold">
                 Total : {totalPhotos} photo{totalPhotos !== 1 ? 's' : ''}
@@ -766,28 +944,73 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
             </div>
           </div>
           
-          {/* Prix - uniquement le sous-total */}
-          <div className="border-t pt-4">
-            <div className="flex justify-between items-center">
-              <span className="font-semibold text-lg">Sous-total</span>
-              <span className="font-bold text-xl text-orange-600">
-                {pricingData.subtotal.toFixed(2)}€
-              </span>
+          {/* Bannière de progression vers le prochain palier AVANT le prix */}
+          {nextTier && photosToNextTier > 0 && nextTier > 2 && (
+            <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-4">
+              <div className="flex items-center gap-3">
+                <TrendingUp className="w-6 h-6 text-purple-600 flex-shrink-0" />
+                <div className="flex-1">
+                  <p className="font-semibold text-purple-900">
+                    Plus que {photosToNextTier} photo{photosToNextTier > 1 ? 's' : ''} pour atteindre le palier {nextTier} photos !
+                  </p>
+                  <p className="text-sm text-purple-700 mt-1">
+                    Bénéficiez de <span className="font-bold">-{nextTierDiscount}%</span> de réduction sur votre commande
+                  </p>
+                  {/* Barre de progression */}
+                  <div className="mt-2 bg-purple-100 rounded-full h-2 overflow-hidden">
+                    <div 
+                      className="bg-gradient-to-r from-purple-500 to-pink-500 h-full transition-all duration-500"
+                      style={{ width: `${(totalPhotos / nextTier) * 100}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
-            <p className="text-xs text-gray-500 mt-1 text-right">hors frais de livraison</p>
-            
-            {(pricingData.duoDiscount > 0 || pricingData.tierDiscount > 0) && (
-              <div className="mt-3 bg-green-50 border border-green-200 rounded-lg p-2 text-center">
-                <span className="text-green-700 font-semibold text-sm">
-                  {pricingData.duoDiscount > 0 && pricingData.tierDiscount > 0 
-                    ? `Offre Duo + ${pricingData.appliedTier} appliquées !`
-                    : pricingData.duoDiscount > 0 
-                    ? `Offre Duo appliquée !`
-                    : `${pricingData.appliedTier} appliquée !`
-                  }
+          )}
+          
+          {/* Prix avec réductions visibles */}
+          <div className="border-t pt-4">
+            {(pricingData.duoDiscount > 0 || pricingData.tierDiscount > 0) ? (
+              <>
+                <div className="flex justify-between items-center text-sm mb-2">
+                  <span className="text-gray-600">Prix initial</span>
+                  <span className="text-gray-600 line-through">
+                    {pricingData.subtotal.toFixed(2)}€
+                  </span>
+                </div>
+                {pricingData.duoDiscount > 0 && (
+                  <div className="flex justify-between items-center text-sm mb-2">
+                    <span className="text-green-600">Réduction Duo (-50%)</span>
+                    <span className="text-green-600">-{pricingData.duoDiscount.toFixed(2)}€</span>
+                  </div>
+                )}
+                {pricingData.tierDiscount > 0 && (
+                  <div className="flex justify-between items-center text-sm mb-2">
+                    <span className="text-green-600">{pricingData.appliedTier}</span>
+                    <span className="text-green-600">-{pricingData.tierDiscount.toFixed(2)}€</span>
+                  </div>
+                )}
+                <div className="flex justify-between items-center pt-2 border-t">
+                  <span className="font-semibold text-lg">Sous-total</span>
+                  <div className="text-right">
+                    <span className="font-bold text-xl text-orange-600">
+                      {(pricingData.subtotal - pricingData.duoDiscount - pricingData.tierDiscount).toFixed(2)}€
+                    </span>
+                    <p className="text-xs text-green-600 font-medium">
+                      Économie: {(pricingData.duoDiscount + pricingData.tierDiscount).toFixed(2)}€
+                    </p>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="flex justify-between items-center">
+                <span className="font-semibold text-lg">Sous-total</span>
+                <span className="font-bold text-xl text-orange-600">
+                  {pricingData.subtotal.toFixed(2)}€
                 </span>
               </div>
             )}
+            <p className="text-xs text-gray-500 mt-1 text-right">hors frais de livraison</p>
           </div>
           
           {/* Bouton continuer */}
@@ -801,52 +1024,7 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
         </div>
       </div>
       
-      {/* Bannière de progression vers le prochain palier (sauf pour le palier 2 qui a déjà sa pub) */}
-      {nextTier && photosToNextTier > 0 && nextTier > 2 && (
-        <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-4">
-          <div className="flex items-center gap-3">
-            <TrendingUp className="w-6 h-6 text-purple-600 flex-shrink-0" />
-            <div className="flex-1">
-              <p className="font-semibold text-purple-900">
-                Plus que {photosToNextTier} photo{photosToNextTier > 1 ? 's' : ''} pour atteindre le palier {nextTier} photos !
-              </p>
-              <p className="text-sm text-purple-700 mt-1">
-                Bénéficiez de <span className="font-bold">-{nextTierDiscount}%</span> de réduction sur votre commande
-              </p>
-              {/* Barre de progression */}
-              <div className="mt-2 bg-purple-100 rounded-full h-2 overflow-hidden">
-                <div 
-                  className="bg-gradient-to-r from-purple-500 to-pink-500 h-full transition-all duration-500"
-                  style={{ width: `${(totalPhotos / nextTier) * 100}%` }}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-      
-      {/* Information sur les frais de livraison */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <div className="flex items-start gap-3">
-          <Info className="w-5 h-5 text-blue-600 mt-0.5" />
-          <div className="text-sm text-blue-700">
-            <p className="font-semibold mb-2">Frais de livraison :</p>
-            <ul className="space-y-1">
-              <li>• <strong>Pour vous :</strong> Minimum 2,99€ (ajusté selon le poids)</li>
-              <li>• <strong>Cadeau :</strong> 2€ par photo cadeau</li>
-              <li className="text-xs italic">Note : Si toutes les photos sont en cadeau (sauf s'il n'y en a qu'une), pas de frais de base.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
 
-      {/* Modal cadeau */}
-      <GiftModal
-        photo={photos.find(p => p.id === selectedPhotoId)!}
-        isOpen={showGiftModal}
-        onClose={() => setShowGiftModal(false)}
-        onSave={handleGiftSave}
-      />
 
       {/* Modal de confirmation de suppression */}
       <ConfirmationModal
@@ -868,6 +1046,10 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
           setShowPreviewModal(false)
           setPreviewPhoto(null)
         }}
+        onEdit={() => {
+          setEditPhoto(previewPhoto)
+          setShowEditModal(true)
+        }}
       />
       
       {/* Modal d'édition */}
@@ -880,6 +1062,16 @@ export default function StepGallery({ photos, format, withFrame, onUpdate, onNex
         }}
         onSave={handleEditSave}
       />
+      
+      {/* Modal de recadrage principale */}
+      {showCropper && originalImageSrc && cropPhoto && (
+        <PhotoCropper
+          imageSrc={originalImageSrc}
+          onCropComplete={handleCropComplete}
+          onCancel={handleCropCancel}
+          format={cropPhoto.format}
+        />
+      )}
     </div>
   )
 }

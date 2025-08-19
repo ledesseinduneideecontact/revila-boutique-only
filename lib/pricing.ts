@@ -114,7 +114,7 @@ export interface CartItemPricing {
 
 /**
  * Calcule le prix d'un groupe d'articles du même format
- * Applique l'offre "2ème à -50%" pour chaque paire (sur photo + cadre)
+ * Applique l'offre "2ème à -50%" UNIQUEMENT sur la 2ème photo (sur photo + cadre)
  */
 function calculateDuoDiscount(items: CartItemPricing[]): CartItemPricing[] {
   // Grouper par format et type (avec/sans cadre)
@@ -133,8 +133,9 @@ function calculateDuoDiscount(items: CartItemPricing[]): CartItemPricing[] {
     group.forEach(item => {
       for (let i = 0; i < item.quantity; i++) {
         count++
-        const isSecondInPair = count % 2 === 0
-        const discount = isSecondInPair ? DISCOUNT_TIERS.duo : 0
+        // La réduction s'applique UNIQUEMENT sur la 2ème photo (count === 2)
+        const isSecondPhoto = count === 2
+        const discount = isSecondPhoto ? DISCOUNT_TIERS.duo : 0
         
         // La réduction s'applique sur le prix total (photo + cadre)
         const totalPrice = item.basePrice + (item.framePrice || 0)
