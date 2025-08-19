@@ -172,14 +172,17 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
     <div className="space-y-6">
       {/* Version Desktop */}
       <div className="hidden md:block">
-        <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+        <div className="bg-white rounded-xl shadow-lg p-6">
+          <div className="flex justify-between items-start mb-4">
+            <h3 className="text-lg font-semibold">Votre sélection</h3>
+          </div>
           <table className="w-full">
-            <thead className="bg-gray-50 border-b">
+            <thead>
               <tr>
-                <th className="text-left p-4">Format</th>
-                <th className="text-left p-4">Photos</th>
-                <th className="text-right p-4">Prix</th>
-                <th className="p-4"></th>
+                <th className="text-left pb-3 text-gray-600 font-medium">Format</th>
+                <th className="text-left pb-3 pl-4 text-gray-600 font-medium">Photos</th>
+                <th className="text-right pb-3 pr-4 text-gray-600 font-medium">Prix</th>
+                <th className="pb-3"></th>
               </tr>
             </thead>
             <tbody>
@@ -191,11 +194,11 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
                   <React.Fragment key={formatIndex}>
                     {/* Photos pour moi */}
                     {forMe.length > 0 && (
-                      <tr key={`${formatIndex}-forme`} className="border-b">
-                        <td className="p-4" rowSpan={rowCount}>
+                      <tr key={`${formatIndex}-forme`}>
+                        <td className="py-4 pr-4" rowSpan={rowCount}>
                           <div className="font-semibold">{formatDisplay(format.format)}</div>
                         </td>
-                        <td className="p-4">
+                        <td className="py-4 px-4">
                           <div className="flex flex-wrap gap-2 max-w-md">
                             {forMe.map((photo) => (
                               <div key={photo.id} className="relative">
@@ -232,13 +235,13 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
                             ))}
                           </div>
                         </td>
-                        <td className="p-4 text-right" rowSpan={rowCount}>
+                        <td className="py-4 pr-4 text-right" rowSpan={rowCount}>
                           <div className="font-semibold">
                             {calculateFormatTotal(format).toFixed(2)}€
                           </div>
                         </td>
-                        <td className="p-4" rowSpan={rowCount}>
-                          <div className="flex gap-2">
+                        <td className="py-4 pl-4 text-right" rowSpan={rowCount}>
+                          <div className="flex gap-2 justify-end">
                             {onEditFormat && (
                               <button
                                 onClick={() => onEditFormat(formatIndex)}
@@ -264,7 +267,7 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
                     {Object.entries(gifts).map(([key, giftPhotos], giftIndex) => {
                       const firstPhoto = giftPhotos[0]
                       return (
-                        <tr key={`${formatIndex}-gift-${giftIndex}`} className="border-b">
+                        <tr key={`${formatIndex}-gift-${giftIndex}`}>
                           {forMe.length === 0 && giftIndex === 0 && (
                             <>
                               <td className="p-4" rowSpan={Object.keys(gifts).length}>
@@ -272,7 +275,7 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
                               </td>
                             </>
                           )}
-                          <td className="p-4">
+                          <td className="py-4 px-4">
                             <div className="flex flex-wrap gap-2 max-w-md">
                               {giftPhotos.map((photo) => (
                                 <div key={photo.id} className="relative">
@@ -305,13 +308,13 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
                           </td>
                           {forMe.length === 0 && giftIndex === 0 && (
                             <>
-                              <td className="p-4 text-right" rowSpan={Object.keys(gifts).length}>
+                              <td className="py-4 pr-4 text-right" rowSpan={Object.keys(gifts).length}>
                                 <div className="font-semibold">
                                   {calculateFormatTotal(format).toFixed(2)}€
                                 </div>
                               </td>
-                              <td className="p-4" rowSpan={Object.keys(gifts).length}>
-                                <div className="flex gap-2">
+                              <td className="py-4 pl-4 text-right" rowSpan={Object.keys(gifts).length}>
+                                <div className="flex gap-2 justify-end">
                                   {onEditFormat && (
                                     <button
                                       onClick={() => onEditFormat(formatIndex)}

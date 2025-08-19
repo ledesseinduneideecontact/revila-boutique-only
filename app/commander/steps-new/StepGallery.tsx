@@ -14,6 +14,7 @@ interface StepGalleryProps {
   onUpdate: (photos: PhotoItem[]) => void
   onNext: () => void
   onAddPhoto: () => void
+  onEditPhoto: (photoId: string) => void
 }
 
 interface EditModalProps {
@@ -527,7 +528,6 @@ function PreviewModal({ photo, isOpen, onClose, onEdit }: PreviewModalProps) {
           
           {/* Format info */}
           <div className="mt-4 p-3 bg-gray-50 rounded-lg text-sm text-gray-600">
-            <p>Format: <strong>{photo.format} cm</strong> {photo.withFrame ? 'avec cadre noir' : 'sans cadre'}</p>
             <p>Quantité: <strong>{photo.quantity}</strong></p>
             {photo.isGift && (
               <p className="text-purple-600 mt-1">
@@ -565,7 +565,7 @@ function PreviewModal({ photo, isOpen, onClose, onEdit }: PreviewModalProps) {
   )
 }
 
-export default function StepGallery({ photos, format, onUpdate, onNext, onAddPhoto }: StepGalleryProps) {
+export default function StepGallery({ photos, format, onUpdate, onNext, onAddPhoto, onEditPhoto }: StepGalleryProps) {
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null)
   const [showGiftModal, setShowGiftModal] = useState(false)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
@@ -600,7 +600,9 @@ export default function StepGallery({ photos, format, onUpdate, onNext, onAddPho
       giftLastName: '',
       giftAddress: '',
       giftPostalCode: '',
-      giftCity: ''
+      giftCity: '',
+      // Conserver aussi l'originalPhotoFile lors de la duplication
+      originalPhotoFile: (photo as any).originalPhotoFile
     }
     
     onUpdate([...photos, duplicate])
@@ -668,16 +670,12 @@ export default function StepGallery({ photos, format, onUpdate, onNext, onAddPho
   }
 
   const handlePhotoClick = async (photo: PhotoItem) => {
-    // Si on a le fichier original, l'utiliser directement
-    if (photo.photoFile) {
-      const imageUrl = URL.createObjectURL(photo.photoFile)
+    // Utiliser le fichier original s'il existe, sinon le fichier recadré
+    const fileToUse = (photo as any).originalPhotoFile || photo.photoFile
+    if (fileToUse) {
+      const imageUrl = URL.createObjectURL(fileToUse)
       setCropPhoto(photo)
       setOriginalImageSrc(imageUrl)
-      setShowCropper(true)
-    } else if (photo.photoPreview) {
-      // Si on n'a que le preview, essayer de le récupérer
-      setCropPhoto(photo)
-      setOriginalImageSrc(photo.photoPreview)
       setShowCropper(true)
     }
   }
@@ -698,7 +696,9 @@ export default function StepGallery({ photos, format, onUpdate, onNext, onAddPho
           ? { 
               ...p, 
               photoFile: croppedFileData,
-              photoPreview: newPreview
+              photoPreview: newPreview,
+              // Conserver le fichier original (ou le définir si c'est le premier recadrage)
+              originalPhotoFile: (p as any).originalPhotoFile || p.photoFile
             }
           : p
       )
@@ -787,9 +787,6 @@ export default function StepGallery({ photos, format, onUpdate, onNext, onAddPho
         <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
           Galerie • Format {format === 'carre' ? '10×10 cm Polaroid' : format.replace('x', '×') + ' cm'}
         </h2>
-        {format !== 'carre' && (
-          <p className="text-gray-600 mt-1">Vous pouvez ajouter un cadre à chaque photo individuellement</p>
-        )}
       </div>
 
       {/* Galerie de photos */}
@@ -900,10 +897,7 @@ export default function StepGallery({ photos, format, onUpdate, onNext, onAddPho
               {/* Actions - sans cadeau */}
               <div className="flex gap-2">
                 <Button
-                  onClick={() => {
-                    setEditPhoto(photo)
-                    setShowEditModal(true)
-                  }}
+                  onClick={() => onEditPhoto(photo.id)}
                   variant="outline"
                   size="sm"
                   className="flex-1"
@@ -1031,9 +1025,6 @@ export default function StepGallery({ photos, format, onUpdate, onNext, onAddPho
                     <span className="font-bold text-xl text-orange-600">
                       {(pricingData.subtotal - pricingData.duoDiscount - pricingData.tierDiscount).toFixed(2)}€
                     </span>
-                    <p className="text-xs text-green-600 font-medium">
-                      Économie: {(pricingData.duoDiscount + pricingData.tierDiscount).toFixed(2)}€
-                    </p>
                   </div>
                 </div>
               </>

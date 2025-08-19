@@ -159,7 +159,6 @@ export async function POST(request: NextRequest) {
         discount_code: promoCode,
         order_status: 'received',
         payment_status: 'pending',
-        payment_intent_id: null,
       })
       .select()
       .single()

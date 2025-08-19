@@ -13,8 +13,8 @@ import { BASE_PRICES_TTC } from '@/lib/pricing'
 const formats = [
   { 
     size: 'carre', 
-    displayName: 'Carré',
-    description: 'Style Polaroid',
+    displayName: 'Style rétro',
+    description: '10×10 cm',
     width: 10, 
     height: 10, 
     scale: 1,
@@ -24,8 +24,8 @@ const formats = [
   },
   { 
     size: '10x15', 
-    displayName: '10×15 cm',
-    description: 'Format classique',
+    displayName: 'Classique',
+    description: '10×15 cm',
     width: 15, 
     height: 10, 
     scale: 1,
@@ -35,8 +35,8 @@ const formats = [
   },
   { 
     size: '20x30', 
-    displayName: '20×30 cm',
-    description: 'Format moyen',
+    displayName: 'Moyen',
+    description: '20×30 cm',
     width: 30, 
     height: 20, 
     scale: 1.2,
@@ -46,8 +46,8 @@ const formats = [
   },
   { 
     size: '30x45', 
-    displayName: '30×45 cm',
-    description: 'Grand format',
+    displayName: 'Grand',
+    description: '30×45 cm',
     width: 45, 
     height: 30, 
     scale: 1.5,
@@ -89,13 +89,10 @@ export default function StepFormat({ onSelect }: StepFormatProps) {
       {/* Titre et description */}
       <div className="text-center">
         <h2 className="text-2xl font-bold mb-2">Choisissez votre format</h2>
-        <p className="text-gray-600">Sélectionnez la taille de vos photos</p>
-        <p className="text-sm text-gray-500 mt-2">Vous pourrez ajouter un cadre individuellement pour chaque photo</p>
       </div>
 
       {/* Grille de sélection - Formats disponibles */}
       <div>
-        <h3 className="text-lg font-semibold mb-4 text-gray-700">Formats disponibles</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {formats.map((format) => (
             <button
@@ -170,12 +167,10 @@ export default function StepFormat({ onSelect }: StepFormatProps) {
               {/* Informations avec hauteur fixe */}
               <div className="p-4 border-t bg-gradient-to-b from-white to-blue-50 rounded-b-xl">
                 <h4 className="font-semibold text-gray-900 flex items-center justify-center gap-1">
-                  {format.icon && <format.icon className="w-4 h-4" />}
                   {format.displayName}
                 </h4>
                 <p className="text-xs text-gray-600 mt-0.5">{format.description}</p>
                 <div className="mt-2">
-                  <p className="text-xs text-gray-500">À partir de</p>
                   <p className="text-lg font-bold text-orange-600">
                     {prices[format.size as keyof typeof prices].withoutFrame.toFixed(2)}€
                   </p>

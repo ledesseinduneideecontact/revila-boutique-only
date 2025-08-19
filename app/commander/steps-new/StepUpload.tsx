@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Upload, Image as ImageIcon, Video, MessageSquare, Sparkles, Crop, RotateCw, ChevronDown, ChevronUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import PhotoCropper from '@/components/PhotoCropper'
@@ -9,6 +9,7 @@ import type { PhotoItem } from '../CommanderWizardNew'
 interface StepUploadProps {
   format: 'carre' | '10x15' | '20x30' | '30x45'
   onComplete: (photo: PhotoItem) => void
+  editingPhoto?: PhotoItem
 }
 
 interface CropConfig {
@@ -18,22 +19,31 @@ interface CropConfig {
   orientation: 'portrait' | 'landscape'
 }
 
-export default function StepUpload({ format, onComplete }: StepUploadProps) {
+export default function StepUpload({ format, onComplete, editingPhoto }: StepUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const videoInputRef = useRef<HTMLInputElement>(null)
-  const [originalFile, setOriginalFile] = useState<File | null>(null) // Garde la photo originale
-  const [croppedFile, setCroppedFile] = useState<File | null>(null) // Photo recadrée
-  const [videoFile, setVideoFile] = useState<File | null>(null)
-  const [croppedPreview, setCroppedPreview] = useState<string>('') // Preview de la photo recadrée
-  const [videoPreview, setVideoPreview] = useState<string>('')
-  const [message, setMessage] = useState('')
-  const [signature, setSignature] = useState('')
+  const [originalFile, setOriginalFile] = useState<File | null>((editingPhoto as any)?.originalPhotoFile || editingPhoto?.photoFile || null) // Garde la photo originale
+  const [croppedFile, setCroppedFile] = useState<File | null>(editingPhoto?.photoFile || null) // Photo recadrée
+  const [videoFile, setVideoFile] = useState<File | null>(editingPhoto?.videoFile || null)
+  const [croppedPreview, setCroppedPreview] = useState<string>(editingPhoto?.photoPreview || '') // Preview de la photo recadrée
+  const [videoPreview, setVideoPreview] = useState<string>(editingPhoto?.videoPreview || '')
+  const [message, setMessage] = useState(editingPhoto?.message || '')
+  const [signature, setSignature] = useState(editingPhoto?.signature || '')
   const [dragActive, setDragActive] = useState(false)
   const [showCropper, setShowCropper] = useState(false)
   const [originalImageSrc, setOriginalImageSrc] = useState<string>('')
   const [orientation, setOrientation] = useState<'portrait' | 'paysage'>('portrait')
   const [cropConfig, setCropConfig] = useState<CropConfig | null>(null) // Sauvegarde la config de crop
-  const [showMessage, setShowMessage] = useState(false) // État pour le toggle du message
+  const [showMessage, setShowMessage] = useState(!!editingPhoto?.message) // État pour le toggle du message
+
+  // Si on édite et qu'on a une photo, permettre de recadrer directement
+  useEffect(() => {
+    if (editingPhoto && originalFile && !originalImageSrc && !showCropper) {
+      // Préparer l'URL pour permettre le recadrage immédiatement
+      const url = URL.createObjectURL(originalFile)
+      setOriginalImageSrc(url)
+    }
+  }, [editingPhoto, originalFile])
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault()
@@ -138,6 +148,7 @@ export default function StepUpload({ format, onComplete }: StepUploadProps) {
       format,
       withFrame: false, // Par défaut sans cadre, sera choisi dans la galerie
       photoFile: croppedFile, // Envoie la photo RECADRÉE
+      originalPhotoFile: originalFile || undefined, // Conserve la photo ORIGINALE
       videoFile: videoFile || undefined,
       photoPreview: croppedPreview, // Preview de la photo RECADRÉE
       videoPreview: videoPreview || undefined,

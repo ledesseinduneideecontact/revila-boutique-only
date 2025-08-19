@@ -19,7 +19,8 @@ export interface PhotoItem {
   id: string
   format: 'carre' | '10x15' | '20x30' | '30x45'
   withFrame: boolean  // Maintenant géré individuellement par photo
-  photoFile?: File
+  photoFile?: File  // Photo recadrée finale
+  originalPhotoFile?: File  // Photo originale non recadrée
   videoFile?: File
   photoPreview?: string
   videoPreview?: string
@@ -69,6 +70,7 @@ export default function CommanderWizardNew() {
   const [cart, setCart] = useState<CartFormat[]>([])
   const [currentFormat, setCurrentFormat] = useState<'carre' | '10x15' | '20x30' | '30x45' | null>(null)
   const [currentPhotos, setCurrentPhotos] = useState<PhotoItem[]>([])
+  const [editingPhotoId, setEditingPhotoId] = useState<string | null>(null)
   const [editingFormatIndex, setEditingFormatIndex] = useState<number | null>(null)
   const [frameSelection, setFrameSelection] = useState<FrameSelection>({
     '10x15': 0,
@@ -161,15 +163,42 @@ export default function CommanderWizardNew() {
   }
 
   const handlePhotoUpload = (photo: PhotoItem) => {
-    // Ajouter la nouvelle photo aux photos existantes au lieu de remplacer
-    // Par défaut, les photos n'ont pas de cadre
-    const photoWithFrame = { ...photo, withFrame: false }
-    setCurrentPhotos([...currentPhotos, photoWithFrame])
+    if (editingPhotoId) {
+      // Si on édite une photo, la remplacer en conservant certaines propriétés
+      const updatedPhotos = currentPhotos.map(p => {
+        if (p.id === editingPhotoId) {
+          return { 
+            ...photo, 
+            id: editingPhotoId, 
+            withFrame: p.withFrame, // Conserver le statut de cadre
+            quantity: p.quantity, // Conserver la quantité
+            originalPhotoFile: photo.originalPhotoFile || p.originalPhotoFile // Assurer qu'on conserve l'original
+          }
+        }
+        return p
+      })
+      setCurrentPhotos(updatedPhotos)
+      setEditingPhotoId(null)
+    } else {
+      // Ajouter la nouvelle photo aux photos existantes au lieu de remplacer
+      // Par défaut, les photos n'ont pas de cadre
+      const photoWithFrame = { ...photo, withFrame: false }
+      setCurrentPhotos([...currentPhotos, photoWithFrame])
+    }
     setCurrentStep(3)
   }
 
   const handleGalleryUpdate = (photos: PhotoItem[]) => {
     setCurrentPhotos(photos)
+  }
+
+  const handleEditPhoto = (photoId: string) => {
+    // Trouver la photo à éditer
+    const photoToEdit = currentPhotos.find(p => p.id === photoId)
+    if (photoToEdit) {
+      setEditingPhotoId(photoId)
+      setCurrentStep(2) // Aller à l'étape Upload
+    }
   }
 
   const handleAddToCart = () => {
@@ -430,6 +459,7 @@ export default function CommanderWizardNew() {
           <StepUpload 
             format={currentFormat}
             onComplete={handlePhotoUpload}
+            editingPhoto={editingPhotoId ? currentPhotos.find(p => p.id === editingPhotoId) : undefined}
           />
         )}
         
@@ -440,6 +470,7 @@ export default function CommanderWizardNew() {
             onUpdate={handleGalleryUpdate}
             onNext={() => setCurrentStep(4)}
             onAddPhoto={() => setCurrentStep(2)}
+            onEditPhoto={handleEditPhoto}
           />
         )}
         
