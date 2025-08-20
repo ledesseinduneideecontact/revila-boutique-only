@@ -117,27 +117,27 @@ export default function TutoPage() {
           </h3>
           
           {/* Toggle Apple/Android */}
-          <div className="flex justify-center mb-8">
-            <div className="bg-gray-200 rounded-full p-1 flex">
+          <div className="flex justify-center mb-10">
+            <div className="bg-gray-200 rounded-full p-2 flex gap-2">
               <button
                 onClick={() => setPhoneType(phoneType === 'apple' ? null : 'apple')}
-                className={`px-6 py-3 rounded-full font-semibold transition-all ${
+                className={`px-8 py-4 rounded-full text-lg font-semibold transition-all ${
                   phoneType === 'apple' 
                     ? 'bg-white shadow-md text-gray-900' 
-                    : 'text-gray-600 hover:text-gray-900'
+                    : 'text-gray-700 hover:text-gray-900'
                 }`}
               >
-                <span className="mr-2">🍎</span> Apple
+                <span className="mr-3">🍎</span> Apple
               </button>
               <button
                 onClick={() => setPhoneType(phoneType === 'android' ? null : 'android')}
-                className={`px-6 py-3 rounded-full font-semibold transition-all ${
+                className={`px-8 py-4 rounded-full text-lg font-semibold transition-all ${
                   phoneType === 'android' 
                     ? 'bg-white shadow-md text-gray-900' 
-                    : 'text-gray-600 hover:text-gray-900'
+                    : 'text-gray-700 hover:text-gray-900'
                 }`}
               >
-                <span className="mr-2">🤖</span> Android
+                <span className="mr-3">🤖</span> Android
               </button>
             </div>
           </div>
@@ -145,56 +145,13 @@ export default function TutoPage() {
           {/* Contenu selon le type de téléphone */}
           {phoneType === 'apple' && (
             <div className="bg-white rounded-2xl shadow-lg p-8 mb-12">
-              {/* Guide pas-à-pas pour iPhone */}
+              {/* Vidéo tutorielle iPhone */}
               <div className="mb-8">
-                <h4 className="text-2xl font-bold text-gray-900 mb-6">Guide pas-à-pas pour iPhone</h4>
-                
-                {/* Étape 1: Localiser l'antenne NFC */}
-                <div className="mb-6 p-4 bg-blue-50 rounded-lg">
-                  <div className="flex items-start gap-3">
-                    <div className="bg-blue-500 text-white rounded-full p-2 mt-1">
-                      <span className="text-sm font-bold">1</span>
-                    </div>
-                    <div>
-                      <h5 className="font-semibold text-gray-900 mb-2">Localiser l'antenne NFC</h5>
-                      <p className="text-gray-700">L'antenne NFC se trouve derrière la caméra FaceTime, en haut du dos de votre iPhone (iPhone 7 et suivants).</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Étape 2: Activer la lecture NFC */}
-                <div className="mb-6 p-4 bg-green-50 rounded-lg">
-                  <div className="flex items-start gap-3">
-                    <div className="bg-green-500 text-white rounded-full p-2 mt-1">
-                      <span className="text-sm font-bold">2</span>
-                    </div>
-                    <div>
-                      <h5 className="font-semibold text-gray-900 mb-2">Activer la lecture NFC</h5>
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-5 h-5 text-green-600" />
-                          <span className="text-gray-700"><strong>iPhone XS/XR et ultérieurs :</strong> NFC automatique (pas d'app requise)</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <AlertCircle className="w-5 h-5 text-orange-600" />
-                          <span className="text-gray-700"><strong>iPhone 7/8/X :</strong> Réglages → Centre de contrôle → ajouter "Lecteur de tags NFC"</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Étape 3: Utiliser les photos */}
-                <div className="mb-6 p-4 bg-purple-50 rounded-lg">
-                  <div className="flex items-start gap-3">
-                    <div className="bg-purple-500 text-white rounded-full p-2 mt-1">
-                      <span className="text-sm font-bold">3</span>
-                    </div>
-                    <div>
-                      <h5 className="font-semibold text-gray-900 mb-2">Utiliser vos photos magiques</h5>
-                      <p className="text-gray-700">Posez simplement votre iPhone sur la photo. La vidéo s'ouvrira automatiquement dans votre navigateur.</p>
-                    </div>
-                  </div>
+                <div className="aspect-video max-w-3xl mx-auto rounded-2xl overflow-hidden shadow-2xl">
+                  <video className="w-full h-full" controls>
+                    <source src="/frontend-pictures/Guide Revila Apple.mp4" type="video/mp4" />
+                    Votre navigateur ne supporte pas la lecture de vidéos.
+                  </video>
                 </div>
               </div>
 
@@ -242,47 +199,13 @@ export default function TutoPage() {
 
           {phoneType === 'android' && (
             <div className="bg-white rounded-2xl shadow-lg p-8 mb-12">
-              {/* Guide pas-à-pas pour Android */}
+              {/* Vidéo tutorielle Android */}
               <div className="mb-8">
-                <h4 className="text-2xl font-bold text-gray-900 mb-6">Guide pas-à-pas pour Android</h4>
-                
-                {/* Étape 1: Vérifier la compatibilité NFC */}
-                <div className="mb-6 p-4 bg-blue-50 rounded-lg">
-                  <div className="flex items-start gap-3">
-                    <div className="bg-blue-500 text-white rounded-full p-2 mt-1">
-                      <span className="text-sm font-bold">1</span>
-                    </div>
-                    <div>
-                      <h5 className="font-semibold text-gray-900 mb-2">Vérifier la compatibilité NFC</h5>
-                      <p className="text-gray-700">La plupart des smartphones Android récents ont le NFC intégré. Vérifiez dans Réglages → Connexions → NFC.</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Étape 2: Activer NFC */}
-                <div className="mb-6 p-4 bg-green-50 rounded-lg">
-                  <div className="flex items-start gap-3">
-                    <div className="bg-green-500 text-white rounded-full p-2 mt-1">
-                      <span className="text-sm font-bold">2</span>
-                    </div>
-                    <div>
-                      <h5 className="font-semibold text-gray-900 mb-2">Activer NFC</h5>
-                      <p className="text-gray-700">Réglages → Connexions → NFC et paiement → Activer NFC. Sur certains modèles, vous pouvez aussi l'activer depuis le panneau de notifications.</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Étape 3: Utiliser les photos */}
-                <div className="mb-6 p-4 bg-purple-50 rounded-lg">
-                  <div className="flex items-start gap-3">
-                    <div className="bg-purple-500 text-white rounded-full p-2 mt-1">
-                      <span className="text-sm font-bold">3</span>
-                    </div>
-                    <div>
-                      <h5 className="font-semibold text-gray-900 mb-2">Utiliser vos photos magiques</h5>
-                      <p className="text-gray-700">Posez votre téléphone sur la photo. Une notification apparaîtra, cliquez dessus pour ouvrir la vidéo.</p>
-                    </div>
-                  </div>
+                <div className="aspect-video max-w-3xl mx-auto rounded-2xl overflow-hidden shadow-2xl">
+                  <video className="w-full h-full" controls>
+                    <source src="/frontend-pictures/Guide Revila Android.mp4" type="video/mp4" />
+                    Votre navigateur ne supporte pas la lecture de vidéos.
+                  </video>
                 </div>
               </div>
 
