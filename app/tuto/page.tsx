@@ -105,18 +105,7 @@ export default function TutoPage() {
             Selon votre marque et modèle de téléphone
           </p>
           
-          <div className="aspect-video max-w-3xl mx-auto rounded-2xl overflow-hidden shadow-2xl">
-            <iframe
-              width="100%"
-              height="100%"
-              src="https://www.youtube.com/embed/pb2mCS0OgAI"
-              title="Méthode pas à pas REVILA"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="w-full h-full"
-            ></iframe>
-          </div>
+          {/* Vidéo supprimée */}
         </div>
       </section>
 
