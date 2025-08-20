@@ -142,6 +142,40 @@ export default function TutoPage() {
                 </div>
               </div>
 
+              {/* Description iPhone */}
+              <div className="max-w-3xl mx-auto text-left text-gray-800 space-y-4 mb-10">
+                <h4 className="text-xl font-semibold">Vérifiez l’éligibilité de votre iPhone</h4>
+                <p>Consultez la liste des modèles compatibles.</p>
+                <p>
+                  Pour les modèles non éligibles, téléchargez gratuitement l’application « NFC Tag Info »
+                  :
+                  {" "}
+                  <a
+                    href="https://apps.apple.com/fr/app/nfc-taginfo-by-nxp/id1246142101"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-orange-600 underline"
+                  >
+                    Lien App Store
+                  </a>
+                </p>
+
+                <h4 className="text-xl font-semibold">Repérage des capteurs / puces NFC</h4>
+                <p>Le capteur NFC de votre iPhone se situe sur la partie supérieure de l’appareil.</p>
+                <p>La puce NFC intégrée à la photo se situe au centre de celle-ci.</p>
+
+                <h4 className="text-xl font-semibold">Posez et glissez</h4>
+                <p>
+                  Placez votre téléphone à plat sur la photo, puis faites-le glisser vers le bas jusqu’à ce que
+                  votre capteur se superpose avec la puce. Une notification apparaîtra alors.
+                </p>
+
+                <h4 className="text-xl font-semibold">Revivez votre moment</h4>
+                <p>
+                  Cliquez sur la notification, et votre souvenir vidéo se déclenche immédiatement.
+                </p>
+              </div>
+
               {/* Liste des iPhones compatibles */}
               <div className="border-t pt-6">
                 <button
@@ -194,6 +228,30 @@ export default function TutoPage() {
                     Votre navigateur ne supporte pas la lecture de vidéos.
                   </video>
                 </div>
+              </div>
+
+              {/* Description Android */}
+              <div className="max-w-3xl mx-auto text-left text-gray-800 space-y-4 mb-10">
+                <h4 className="text-xl font-semibold">Vérifiez l’éligibilité de votre Android</h4>
+                <p>Consultez la liste des modèles compatibles.</p>
+
+                <h4 className="text-xl font-semibold">Repérage des capteurs / puces NFC</h4>
+                <p>
+                  Le capteur NFC des téléphones Android se situe généralement au centre ou sur la partie supérieure
+                  du téléphone.
+                </p>
+                <p>La puce NFC intégrée à la photo se trouve au centre de celle-ci.</p>
+
+                <h4 className="text-xl font-semibold">Posez et glissez</h4>
+                <p>
+                  Placez votre téléphone à plat sur la photo, puis faites-le glisser vers le bas jusqu’à ce que votre
+                  capteur se superpose avec la puce. Une notification apparaîtra alors.
+                </p>
+
+                <h4 className="text-xl font-semibold">Revivez votre moment</h4>
+                <p>
+                  Cliquez sur la notification, et votre souvenir vidéo se déclenche immédiatement.
+                </p>
               </div>
 
               {/* Liste des marques Android compatibles */}
