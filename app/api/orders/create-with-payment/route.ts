@@ -137,28 +137,25 @@ export async function POST(request: NextRequest) {
     const orderNumber = `REV-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
 
     // Calculer les montants
-    const shippingAmount = 2.99
-    const subtotalAmount = Math.max(0, total - shippingAmount)
+    const shippingCost = 2.99
     const discountAmount = promoDiscount || 0
+    // Le subtotal est le total moins les frais de livraison
+    const subtotalAmount = total - shippingCost
     
-    // Créer la commande
+    // Créer la commande avec les colonnes exactes de la BD
     console.log('📦 Creating order:', orderNumber)
     const { data: order, error: orderError } = await supabaseAdmin
       .from('orders')
       .insert({
         order_number: orderNumber,
         customer_id: customer.id,
-        shipping_address: customerInfo.address,
-        shipping_postal_code: customerInfo.postalCode,
-        shipping_city: customerInfo.city,
-        shipping_country: customerInfo.country,
         subtotal_amount: subtotalAmount,
-        shipping_amount: shippingAmount,
+        shipping_cost: shippingCost,
         discount_amount: discountAmount,
         total_amount: total,
-        discount_code: promoCode,
         order_status: 'received',
         payment_status: 'pending',
+        discount_code: promoCode || null,
       })
       .select()
       .single()
@@ -303,8 +300,6 @@ export async function POST(request: NextRequest) {
             adresse: recipientAddress || null,
             code_postal: recipientPostalCode || null,
             ville: recipientCity || null,
-            format: photoSize,
-            with_frame: withFrame,
           })
         
         if (itemError) {
@@ -383,7 +378,7 @@ export async function POST(request: NextRequest) {
       await supabaseAdmin
         .from('orders')
         .update({ 
-          payment_intent_id: paymentIntent.id,
+          stripe_payment_intent_id: paymentIntent.id,
           payment_status: 'pending'
         })
         .eq('id', order.id)
