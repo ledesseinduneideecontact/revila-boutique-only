@@ -432,12 +432,9 @@ export default function CommanderWizardNew() {
                 onClick={handleHomeClick}
                 className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors group"
               >
-                <div className="relative">
-                  <span className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                    REVILA
-                  </span>
-                  <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-purple-600 to-pink-600 transform scale-x-0 group-hover:scale-x-100 transition-transform" />
-                </div>
+                <h1 className="text-4xl font-black text-accent-primary tracking-tight">
+                  REVILA
+                </h1>
                 <Home className="w-4 h-4 text-gray-600 group-hover:text-purple-600 transition-colors" />
               </button>
               
