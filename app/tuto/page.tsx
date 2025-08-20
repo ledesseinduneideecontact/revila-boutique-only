@@ -100,30 +100,32 @@ export default function TutoPage() {
       {/* Section Compatibilité téléphones */}
       <section className="py-20 px-4 bg-gray-50">
         <div className="container mx-auto max-w-4xl">
-          
-          {/* Toggle Apple/Android */}
-          <div className="flex justify-center mb-10">
-            <div className="bg-gray-200 rounded-full p-2 flex gap-2">
-              <button
-                onClick={() => setPhoneType(phoneType === 'apple' ? null : 'apple')}
-                className={`px-8 py-4 rounded-full text-lg font-semibold transition-all ${
-                  phoneType === 'apple' 
-                    ? 'bg-white shadow-md text-gray-900' 
-                    : 'text-gray-700 hover:text-gray-900'
-                }`}
-              >
-                <span className="mr-3">🍎</span> Apple
-              </button>
-              <button
-                onClick={() => setPhoneType(phoneType === 'android' ? null : 'android')}
-                className={`px-8 py-4 rounded-full text-lg font-semibold transition-all ${
-                  phoneType === 'android' 
-                    ? 'bg-white shadow-md text-gray-900' 
-                    : 'text-gray-700 hover:text-gray-900'
-                }`}
-              >
-                <span className="mr-3">🤖</span> Android
-              </button>
+          {/* Titre + boutons centrés verticalement */}
+          <div className="min-h-[60vh] flex flex-col items-center justify-center text-center">
+            <h2 className="text-4xl font-bold text-gray-900 mb-8 uppercase tracking-tight">tuto</h2>
+            <div className="flex justify-center">
+              <div className="bg-gray-200 rounded-full p-2 flex gap-2">
+                <button
+                  onClick={() => setPhoneType(phoneType === 'apple' ? null : 'apple')}
+                  className={`px-8 py-4 rounded-full text-lg font-semibold transition-all ${
+                    phoneType === 'apple' 
+                      ? 'bg-white shadow-md text-gray-900' 
+                      : 'text-gray-700 hover:text-gray-900'
+                  }`}
+                >
+                  <span className="mr-3">🍎</span> Apple
+                </button>
+                <button
+                  onClick={() => setPhoneType(phoneType === 'android' ? null : 'android')}
+                  className={`px-8 py-4 rounded-full text-lg font-semibold transition-all ${
+                    phoneType === 'android' 
+                      ? 'bg-white shadow-md text-gray-900' 
+                      : 'text-gray-700 hover:text-gray-900'
+                  }`}
+                >
+                  <span className="mr-3">🤖</span> Android
+                </button>
+              </div>
             </div>
           </div>
 
@@ -226,11 +228,33 @@ export default function TutoPage() {
         </div>
       </section>
 
-      {/* Footer simple */}
-      <footer className="bg-white py-12 border-t">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">REVILA</h2>
-          <p className="text-gray-600">Photos magiques qui prennent vie</p>
+      {/* Footer principal (comme page d'accueil) */}
+      <footer className="bg-white border-t relative overflow-hidden">
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="flex items-center justify-between h-32 md:h-48">
+            {/* Image gauche - cachée sur mobile */}
+            <img 
+              src="/70.png" 
+              alt="Décoration" 
+              className="hidden md:block h-full w-auto object-contain"
+            />
+            
+            {/* Contenu central - prend toute la largeur sur mobile */}
+            <div className="text-center py-8 md:py-12 flex-1">
+              <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-2">REVILA</h2>
+              <p className="text-sm md:text-base text-gray-600 mb-4">Photos magiques qui prennent vie</p>
+              <a href="/mentions-legales" className="text-xs md:text-sm text-gray-500 hover:text-gray-700 underline">
+                Mentions légales
+              </a>
+            </div>
+            
+            {/* Image droite - cachée sur mobile */}
+            <img 
+              src="/69.png" 
+              alt="Décoration" 
+              className="hidden md:block h-full w-auto object-contain"
+            />
+          </div>
         </div>
       </footer>
     </div>
