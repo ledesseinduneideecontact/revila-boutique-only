@@ -95,26 +95,11 @@ export default function TutoPage() {
         </div>
       </header>
 
-      {/* Section Méthode pas à pas */}
-      <section className="py-20 px-4 bg-gray-50">
-        <div className="container mx-auto max-w-4xl text-center">
-          <h3 className="text-4xl font-bold text-gray-900 mb-4">
-            Notre méthode pas à pas
-          </h3>
-          <p className="text-xl text-gray-600 mb-8">
-            Selon votre marque et modèle de téléphone
-          </p>
-          
-          {/* Vidéo supprimée */}
-        </div>
-      </section>
+      
 
       {/* Section Compatibilité téléphones */}
-      <section className="py-20 px-4">
+      <section className="py-20 px-4 bg-gray-50">
         <div className="container mx-auto max-w-4xl">
-          <h3 className="text-4xl font-bold text-center text-gray-900 mb-12">
-            Tuto démarrage
-          </h3>
           
           {/* Toggle Apple/Android */}
           <div className="flex justify-center mb-10">
