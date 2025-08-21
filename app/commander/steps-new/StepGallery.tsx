@@ -247,7 +247,7 @@ function EditModal({ photo, isOpen, onClose, onSave }: EditModalProps) {
                   <div 
                     className="w-full bg-gray-100 rounded-lg overflow-hidden cursor-pointer"
                     style={{ 
-                      aspectRatio: format === 'carre' ? '1 / 1' : (cropConfig?.orientation === 'landscape' ? '1.5 / 1' : '1 / 1.5')
+                      aspectRatio: photo?.format === 'carre' ? '1 / 1' : (cropConfig?.orientation === 'landscape' ? '1.5 / 1' : '1 / 1.5')
                     }}
                     onClick={() => photoInputRef.current?.click()}
                   >

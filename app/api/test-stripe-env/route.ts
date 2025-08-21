@@ -27,7 +27,7 @@ export async function GET() {
   }
 
   // Test de connexion Stripe
-  let stripeTest = { success: false, error: null as any }
+  let stripeTest: any = { success: false, error: null }
   try {
     const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY)
     const account = await stripe.accounts.retrieve()

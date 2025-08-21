@@ -84,7 +84,7 @@ export async function POST(request: NextRequest) {
     }
     const allKeys = Array.from(formData.keys())
     console.log('📦 FormData received, keys:', allKeys)
-    console.log('📸 Item keys found:', allKeys.filter(k => k.startsWith('items[')))
+    console.log('📸 Item keys found:', allKeys.filter(k => typeof k === 'string' && k.startsWith('items[')))
     
     // Récupérer les données du formulaire
     const customerInfoStr = formData.get('customerInfo') as string
@@ -263,8 +263,8 @@ export async function POST(request: NextRequest) {
       
       // Debug: vérifier le contenu exact du FormData pour cet item
       console.log(`🔍 Debug FormData pour item ${itemIndex}:`)
-      const itemKeys = allKeys.filter(k => k.includes(`[${itemIndex}_0]`) || k.includes(`[${itemIndex}]`))
-      itemKeys.forEach(key => {
+      const itemKeys = allKeys.filter(k => typeof k === 'string' && (k.includes(`[${itemIndex}_0]`) || k.includes(`[${itemIndex}]`)))
+      itemKeys.forEach((key: string) => {
         const value = formData.get(key)
         if (value instanceof File) {
           console.log(`  - ${key}: File(${value.name}, ${value.size} bytes, ${value.type})`)
@@ -440,11 +440,11 @@ export async function POST(request: NextRequest) {
       }
       
       for (const [format, quantity] of Object.entries(frameSelection)) {
-        if (quantity > 0) {
+        if (Number(quantity) > 0) {
           const framePrice = framePrices[format as keyof typeof framePrices]
           
           // Créer une ligne par cadre (car pas de colonne quantity)
-          for (let i = 0; i < quantity; i++) {
+          for (let i = 0; i < Number(quantity); i++) {
             const position = (itemIndex + 1).toString().padStart(3, '0')
             
             console.log(`📦 Creating frame order item ${i + 1}/${quantity}: cadre-${format}`)
