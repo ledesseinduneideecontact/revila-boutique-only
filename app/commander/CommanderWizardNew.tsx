@@ -520,7 +520,7 @@ export default function CommanderWizardNew() {
       </div>
 
       {/* Contenu principal */}
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <div className="max-w-6xl mx-auto px-2 sm:px-4 py-4 sm:py-8 commander-mobile-container">
         {currentStep === 1 && (
           <StepFormat onSelect={handleFormatSelect} />
         )}

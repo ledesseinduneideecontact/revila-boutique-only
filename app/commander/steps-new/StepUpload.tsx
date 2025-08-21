@@ -174,17 +174,17 @@ export default function StepUpload({ format, onComplete, editingPhoto }: StepUpl
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="max-w-2xl mx-auto space-y-3 sm:space-y-6">
       {/* Zone d'upload photo */}
-      <div className="bg-white rounded-xl shadow-lg p-6">
-        <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <ImageIcon className="w-5 h-5 text-orange-500" />
+      <div className="bg-white rounded-xl shadow-lg p-3 sm:p-6">
+        <h3 className="text-base sm:text-lg font-semibold mb-2 sm:mb-4 flex items-center gap-2">
+          <ImageIcon className="w-4 h-4 sm:w-5 sm:h-5 text-orange-500" />
           Votre photo
         </h3>
 
         {!croppedPreview ? (
           <div
-            className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
+            className={`border-2 border-dashed rounded-lg p-4 sm:p-8 text-center transition-colors ${
               dragActive ? 'border-orange-500 bg-orange-50' : 'border-gray-300 hover:border-gray-400'
             }`}
             onDragEnter={handleDrag}
