@@ -45,6 +45,11 @@
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/mentions-legales/page.js"
+    ],
+    "/api/orders/create-with-payment/route": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/api/orders/create-with-payment/route.js"
     ]
   }
 }
