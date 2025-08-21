@@ -1,6 +1,6 @@
 {
   "/commander/page": "app/commander/page.js",
   "/page": "app/page.js",
-  "/ma-commande/page": "app/ma-commande/page.js",
-  "/mentions-legales/page": "app/mentions-legales/page.js"
+  "/mentions-legales/page": "app/mentions-legales/page.js",
+  "/ma-commande/page": "app/ma-commande/page.js"
 }
