@@ -80,7 +80,7 @@ export default function StepOptions({ cart, onUpdateFrames, onNext }: StepOption
         )}
 
         {/* Grille des formats avec cadres */}
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="w-[90vw] md:w-full mx-auto grid md:grid-cols-3 gap-6">
           {/* Format 10x15 */}
           {photosByFormat['10x15'] && (
             <div className="bg-white rounded-xl shadow-lg overflow-hidden">

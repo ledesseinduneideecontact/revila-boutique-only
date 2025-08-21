@@ -766,7 +766,7 @@ export default function StepGallery({ photos, format, onUpdate, onNext, onAddPho
       </div>
 
       {/* Galerie de photos */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="w-[90vw] md:w-full mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {photos.map((photo) => (
           <div key={photo.id} className="bg-white rounded-xl shadow-lg overflow-hidden">
             {/* Preview with photo and video indicator */}
