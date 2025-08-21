@@ -145,7 +145,7 @@ export default function Home() {
       >
         {/* Image de fond responsive */}
         <img
-          src="/frontend-pictures/Simple Lined Watercolor Art Mockup Facebook Post.png"
+          src="/frontend-pictures/2738fc72c91347fd8cdd48ce8b41bd95_raw.jpg"
           alt="REVILA - Photos magiques"
           className={isMobile ? "object-cover w-full h-full" : "object-cover w-screen h-screen"}
         />
