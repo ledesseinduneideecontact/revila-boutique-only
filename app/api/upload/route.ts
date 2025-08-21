@@ -4,7 +4,7 @@ import { supabaseAdmin } from '@/lib/supabase'
 export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData()
-    const file = formData.get('file') as File
+    const file = formData.get('file') as any
     const type = formData.get('type') as string // 'photo' ou 'video'
     const orderId = formData.get('orderId') as string
     const position = formData.get('position') as string

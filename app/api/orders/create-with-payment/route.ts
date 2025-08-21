@@ -221,8 +221,8 @@ export async function POST(request: NextRequest) {
       console.log(`🔍 Vérification item index ${itemIndex}...`)
       
       // Essayer d'abord le format items[0_0] (nouveau format du frontend)
-      let photoFile = formData.get(`items[${itemIndex}_0][photo]`) as File
-      let videoFile = formData.get(`items[${itemIndex}_0][video]`) as File
+      let photoFile = formData.get(`items[${itemIndex}_0][photo]`) as any
+      let videoFile = formData.get(`items[${itemIndex}_0][video]`) as any
       let message = formData.get(`items[${itemIndex}_0][message]`) as string
       let signature = formData.get(`items[${itemIndex}_0][signature]`) as string
       let giftAddress = formData.get(`items[${itemIndex}_0][adresse]`) as string
@@ -235,8 +235,8 @@ export async function POST(request: NextRequest) {
       
       // Si pas trouvé, essayer le format items[0] (ancien format)
       if (!photoFile || !videoFile) {
-        photoFile = formData.get(`items[${itemIndex}][photo]`) as File
-        videoFile = formData.get(`items[${itemIndex}][video]`) as File
+        photoFile = formData.get(`items[${itemIndex}][photo]`) as any
+        videoFile = formData.get(`items[${itemIndex}][video]`) as any
         message = formData.get(`items[${itemIndex}][message]`) as string
         signature = formData.get(`items[${itemIndex}][signature]`) as string
         giftAddress = formData.get(`items[${itemIndex}][adresse]`) as string
@@ -266,8 +266,8 @@ export async function POST(request: NextRequest) {
       const itemKeys = allKeys.filter(k => typeof k === 'string' && (k.includes(`[${itemIndex}_0]`) || k.includes(`[${itemIndex}]`)))
       itemKeys.forEach((key: string) => {
         const value = formData.get(key)
-        if (value instanceof File) {
-          console.log(`  - ${key}: File(${value.name}, ${value.size} bytes, ${value.type})`)
+        if (value && typeof value === 'object' && 'name' in value && 'size' in value) {
+          console.log(`  - ${key}: File(${(value as any).name}, ${(value as any).size} bytes, ${(value as any).type})`)
         } else {
           console.log(`  - ${key}: ${value}`)
         }

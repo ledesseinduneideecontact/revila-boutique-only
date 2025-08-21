@@ -209,8 +209,8 @@ export async function POST(request: NextRequest) {
     
     // Parcourir tous les items uploadés
     while (true) {
-      const photoFile = formData.get(`items[${itemIndex}][photo]`) as File
-      const videoFile = formData.get(`items[${itemIndex}][video]`) as File
+      const photoFile = formData.get(`items[${itemIndex}][photo]`) as any
+      const videoFile = formData.get(`items[${itemIndex}][video]`) as any
       const message = formData.get(`items[${itemIndex}][message]`) as string
       const signature = formData.get(`items[${itemIndex}][signature]`) as string
       const giftAddress = formData.get(`items[${itemIndex}][adresse]`) as string

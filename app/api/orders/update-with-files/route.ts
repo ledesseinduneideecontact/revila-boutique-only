@@ -104,8 +104,8 @@ export async function PUT(request: NextRequest) {
     const monthFolder = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`
 
     for (let i = 0; ; i++) {
-      const photoFile = formData.get(`items[${i}][photo]`) as File
-      const videoFile = formData.get(`items[${i}][video]`) as File
+      const photoFile = formData.get(`items[${i}][photo]`) as any
+      const videoFile = formData.get(`items[${i}][video]`) as any
       const message = formData.get(`items[${i}][message]`) as string
       const signature = formData.get(`items[${i}][signature]`) as string
 
