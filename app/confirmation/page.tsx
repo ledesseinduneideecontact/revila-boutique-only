@@ -17,7 +17,11 @@ function ConfirmationContent() {
   useEffect(() => {
     if (orderId) {
       // Récupérer le vrai numéro de commande depuis l'API
-      fetch(`/api/orders/${orderId}`)
+      fetch('/api/get-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId })
+      })
         .then(res => res.json())
         .then(data => {
           if (data && data.order_number) {
@@ -64,50 +68,121 @@ function ConfirmationContent() {
   }, [orderId, webhookSent])
 
   return (
-    <div className="container mx-auto max-w-2xl px-4 py-16">
-      <Card className="text-center">
-        <CardHeader>
-          <div className="flex justify-center mb-4">
-            <CheckCircle className="h-16 w-16 text-green-500" />
+    <div className="container mx-auto max-w-3xl px-4 py-12">
+      {/* Animation de confettis */}
+      <div className="fixed inset-0 pointer-events-none">
+        <div className="absolute top-0 left-1/4 animate-bounce delay-100">
+          <span className="text-6xl">🎉</span>
+        </div>
+        <div className="absolute top-0 right-1/4 animate-bounce delay-300">
+          <span className="text-5xl">✨</span>
+        </div>
+        <div className="absolute top-0 left-1/3 animate-bounce delay-500">
+          <span className="text-4xl">🎊</span>
+        </div>
+      </div>
+
+      <Card className="relative overflow-hidden border-0 shadow-2xl bg-gradient-to-br from-green-50 via-white to-emerald-50">
+        {/* Bandeau de succès */}
+        <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-green-400 via-emerald-500 to-teal-500"></div>
+        
+        <CardHeader className="pb-0">
+          <div className="flex justify-center mb-6">
+            <div className="relative">
+              <div className="absolute inset-0 bg-green-500 rounded-full blur-xl opacity-30 animate-pulse"></div>
+              <CheckCircle className="h-24 w-24 text-green-500 relative z-10" />
+            </div>
           </div>
-          <CardTitle className="text-3xl">
-            {isValidated ? 'Commande validée !' : 'Commande confirmée !'}
+          <CardTitle className="text-4xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+            {isValidated ? 'Commande validée !' : 'Félicitations !'}
           </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <p className="text-lg">
-            {isValidated 
-              ? 'Votre commande a été validée avec succès. Vos photos magiques sont en cours de préparation.'
-              : 'Merci pour votre commande. Vos photos magiques sont en cours de préparation.'
-            }
+          <p className="text-xl text-gray-700 mt-2">
+            Votre commande a été confirmée avec succès
           </p>
-          
+        </CardHeader>
+        
+        <CardContent className="space-y-8 pt-8">
+          {/* Numéro de commande */}
           {orderNumber && (
-            <div className="bg-gray-50 p-4 rounded-medium">
-              <p className="text-sm text-gray-600">Numéro de commande</p>
-              <p className="text-xl font-bold">{orderNumber}</p>
+            <div className="bg-gradient-to-r from-gray-50 to-gray-100 p-6 rounded-2xl border border-gray-200 shadow-inner">
+              <p className="text-sm text-gray-600 uppercase tracking-wide font-semibold">Numéro de commande</p>
+              <p className="text-2xl font-bold mt-1 font-mono">{orderNumber}</p>
+              <p className="text-xs text-gray-500 mt-2">Conservez ce numéro pour le suivi de votre commande</p>
             </div>
           )}
 
-          <div className="space-y-4">
-            <p className="text-gray-700">
-              Vous recevrez un email de confirmation avec les détails de votre commande.
-            </p>
-            <p className="text-gray-700">
-              Vos photos magiques seront livrées dans un délai de 5 à 7 jours ouvrés.
+          {/* Prochaines étapes */}
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold text-gray-800">Les prochaines étapes :</h3>
+            
+            <div className="space-y-4">
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0 w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                  <span className="text-blue-600 font-bold">1</span>
+                </div>
+                <div className="flex-1">
+                  <p className="font-medium text-gray-800">Email de confirmation</p>
+                  <p className="text-sm text-gray-600">Vous allez recevoir un email récapitulatif dans quelques minutes</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0 w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                  <span className="text-purple-600 font-bold">2</span>
+                </div>
+                <div className="flex-1">
+                  <p className="font-medium text-gray-800">Préparation de votre commande</p>
+                  <p className="text-sm text-gray-600">Nos équipes vont préparer vos photos magiques avec soin</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0 w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                  <span className="text-green-600 font-bold">3</span>
+                </div>
+                <div className="flex-1">
+                  <p className="font-medium text-gray-800">Livraison</p>
+                  <p className="text-sm text-gray-600">Réception sous 7 à 10 jours ouvrés directement dans votre boîte aux lettres</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Message de remerciement */}
+          <div className="bg-gradient-to-r from-blue-50 to-cyan-50 p-6 rounded-2xl border border-blue-200">
+            <p className="text-center text-gray-700">
+              <span className="text-2xl mb-2 block">💌</span>
+              <span className="font-medium">Merci pour votre confiance !</span><br/>
+              <span className="text-sm">Vos proches vont adorer découvrir leurs souvenirs qui prennent vie</span>
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-6">
-            <Button asChild variant="outline">
-              <Link href="/">Retour à l'accueil</Link>
+          {/* Boutons d'action */}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+            <Button asChild size="lg" variant="outline" className="border-2">
+              <Link href="/">
+                <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                Retour à l'accueil
+              </Link>
             </Button>
-            <Button asChild variant="outline">
-              <Link href="/commander">Nouvelle commande</Link>
+            <Button asChild size="lg" className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white">
+              <Link href="/commander">
+                <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                Nouvelle commande
+              </Link>
             </Button>
           </div>
         </CardContent>
       </Card>
+
+      {/* Informations supplémentaires */}
+      <div className="mt-8 text-center text-sm text-gray-600">
+        <p>Une question ? Contactez-nous à <a href="mailto:contact@revila.fr" className="text-blue-600 hover:underline">contact@revila.fr</a></p>
+      </div>
     </div>
   )
 }
@@ -117,11 +192,16 @@ export default function Confirmation() {
     sessionStorage.removeItem('commanderConfig');
   }, []);
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="min-h-screen bg-gradient-to-b from-green-50 via-white to-emerald-50">
       {/* Header */}
-      <header className="bg-white py-6 shadow-sm">
+      <header className="bg-white py-8 shadow-xl border-b border-border-light">
         <div className="container mx-auto px-4">
-          <h1 className="text-3xl font-bold text-center tracking-wide">REVIVE</h1>
+          <div className="text-center">
+            <h1 className="text-5xl font-black text-accent-primary tracking-tight">
+              REVILA
+            </h1>
+            <p className="text-text-secondary mt-3 font-semibold text-lg">Photos magiques qui prennent vie</p>
+          </div>
         </div>
       </header>
 

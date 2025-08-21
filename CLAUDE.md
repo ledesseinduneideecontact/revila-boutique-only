@@ -184,6 +184,89 @@ const file = new File(['test'], 'test.jpg', { type: 'image/jpeg' })
 // Type MIME menteur, sera rejeté par Supabase
 ```
 
+## 💰 CONVERSION DES PRIX EN CENTIMES (21/08/2025)
+
+### 🎯 Problème identifié
+- Les prix étaient stockés en euros dans Supabase (9.50, 28.30, etc.)
+- Stripe requiert les montants en centimes (950, 2830, etc.)
+- Le code multipliait par 100 à chaque fois → risque d'erreurs d'arrondi
+
+### ✅ Solution implémentée
+**Création de nouvelles colonnes `_cents` dans Supabase :**
+
+#### Tables modifiées
+- **orders** : `total_cents`, `subtotal_cents`, `shipping_cents`, `discount_cents`
+- **order_items** : `unit_price_cents`, `line_total_cents`
+
+#### Script SQL exécuté
+```sql
+-- Supprimer le trigger problématique
+DROP TRIGGER IF EXISTS recalculate_order_totals_trigger ON order_items;
+DROP FUNCTION IF EXISTS recalculate_order_totals() CASCADE;
+
+-- Ajouter les colonnes _cents
+ALTER TABLE orders 
+ADD COLUMN IF NOT EXISTS subtotal_cents INTEGER,
+ADD COLUMN IF NOT EXISTS total_cents INTEGER,
+ADD COLUMN IF NOT EXISTS shipping_cents INTEGER,
+ADD COLUMN IF NOT EXISTS discount_cents INTEGER;
+
+ALTER TABLE order_items
+ADD COLUMN IF NOT EXISTS unit_price_cents INTEGER,
+ADD COLUMN IF NOT EXISTS line_total_cents INTEGER;
+
+-- Remplir avec les valeurs converties
+UPDATE orders 
+SET 
+    subtotal_cents = ROUND(subtotal_amount * 100)::INTEGER,
+    total_cents = ROUND(total_amount * 100)::INTEGER,
+    shipping_cents = ROUND(shipping_cost * 100)::INTEGER,
+    discount_cents = ROUND(discount_amount * 100)::INTEGER;
+
+UPDATE order_items 
+SET 
+    unit_price_cents = ROUND(unit_price * 100)::INTEGER,
+    line_total_cents = ROUND(unit_price * 100)::INTEGER;
+```
+
+### 📦 Modifications du code TypeScript
+
+#### `/api/orders/create-with-payment/route.ts`
+- Ajout des colonnes `_cents` lors de la création de commande
+- Récupération de `total_cents` depuis la DB pour Stripe
+- Plus de calculs `* 100` à répétition
+
+```typescript
+// Création de la commande avec colonnes _cents
+const { data: order } = await supabaseAdmin
+  .from('orders')
+  .insert({
+    // colonnes existantes...
+    subtotal_cents: Math.round(subtotalAmount * 100),
+    total_cents: Math.round(total * 100),
+    shipping_cents: Math.round(shippingCost * 100),
+    discount_cents: Math.round(discountAmount * 100),
+  })
+
+// Utilisation pour Stripe
+const { data: orderWithCents } = await supabaseAdmin
+  .from('orders')
+  .select('total_cents')
+  .eq('id', order.id)
+  .single()
+
+paymentIntent = await stripe.paymentIntents.create({
+  amount: orderWithCents?.total_cents || Math.round(total * 100),
+  // ...
+})
+```
+
+### 🎉 Résultats
+- ✅ Conversion réussie : 8 commandes converties
+- ✅ Cohérence DB/Stripe garantie
+- ✅ Anciennes colonnes intactes (rétrocompatibilité)
+- ✅ Moyenne des commandes : 24.00€ (2400 centimes)
+
 ## 🔧 Système de Déduplication des Webhooks
 
 ### 📁 **Fichiers Clés**

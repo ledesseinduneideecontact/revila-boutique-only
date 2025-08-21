@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { stripe } from '@/lib/stripe'
+import { uploadToGCS } from '@/lib/gcs'
+
+// Configuration pour accepter des fichiers jusqu'à 200MB
+export const maxDuration = 60 // Timeout de 60 secondes pour les gros fichiers
+export const dynamic = 'force-dynamic'
+const MAX_FILE_BYTES = 200 * 1024 * 1024 // 200 Mo pour photo et vidéo
 
 // Fonction de validation du code promo
 function validatePromoCode(code: string | null): { isValid: boolean; discount: number; message: string } {
@@ -19,9 +25,19 @@ function validatePromoCode(code: string | null): { isValid: boolean; discount: n
 
 export async function POST(request: NextRequest) {
   console.log('🚀 Starting order creation with payment...')
-  console.log('📋 Request headers:', Object.fromEntries(request.headers.entries()))
+  
+  // Log immédiat pour vérifier que la route est bien appelée
+  console.log('📍 Route called at:', new Date().toISOString())
+  console.log('📍 Content-Type:', request.headers.get('content-type'))
+  console.log('📍 Content-Length:', request.headers.get('content-length'))
   
   try {
+    // Log pour debug
+    console.log('📍 Environment check:')
+    console.log('  - NODE_ENV:', process.env.NODE_ENV)
+    console.log('  - Has Stripe key:', !!process.env.STRIPE_SECRET_KEY)
+    console.log('  - Has Supabase URL:', !!process.env.NEXT_PUBLIC_SUPABASE_URL)
+    console.log('  - Max file size (bytes):', MAX_FILE_BYTES)
     // Vérifier que les variables d'environnement sont présentes
     const missingVars = []
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL) missingVars.push('NEXT_PUBLIC_SUPABASE_URL')
@@ -53,8 +69,22 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const formData = await request.formData()
-    console.log('📦 FormData received, keys:', Array.from(formData.keys()))
+    console.log('📦 Attempting to parse FormData...')
+    let formData
+    try {
+      formData = await request.formData()
+      console.log('✅ FormData parsed successfully')
+    } catch (parseError: any) {
+      console.error('❌ Failed to parse FormData:', parseError)
+      return NextResponse.json({
+        error: 'Impossible de traiter les données du formulaire',
+        details: parseError.message,
+        help: 'Vérifiez que les fichiers ne sont pas trop volumineux'
+      }, { status: 400 })
+    }
+    const allKeys = Array.from(formData.keys())
+    console.log('📦 FormData received, keys:', allKeys)
+    console.log('📸 Item keys found:', allKeys.filter(k => k.startsWith('items[')))
     
     // Récupérer les données du formulaire
     const customerInfoStr = formData.get('customerInfo') as string
@@ -96,15 +126,12 @@ export async function POST(request: NextRequest) {
       throw new Error('Le montant doit être supérieur à 0€ pour un paiement')
     }
 
-    // Vérifier si le client existe déjà (même nom, prénom, email et téléphone)
-    console.log('🔍 Checking if customer exists:', customerInfo)
+    // Vérifier si le client existe déjà (par email uniquement pour éviter conflits sur téléphone null/"")
+    console.log('🔍 Checking if customer exists by email:', customerInfo.email)
     const { data: existingCustomer } = await supabaseAdmin
       .from('customers')
       .select()
       .eq('email', customerInfo.email)
-      .eq('first_name', customerInfo.firstName)
-      .eq('last_name', customerInfo.lastName)
-      .eq('phone', customerInfo.phone || '')
       .single()
 
     let customer
@@ -150,9 +177,14 @@ export async function POST(request: NextRequest) {
         order_number: orderNumber,
         customer_id: customer.id,
         subtotal_amount: subtotalAmount,
-        shipping_cost: shippingCost,
         discount_amount: discountAmount,
         total_amount: total,
+        shipping_cost: shippingCost,  // Ajouter shipping_cost
+        // Ajouter aussi les colonnes _cents
+        subtotal_cents: Math.round(subtotalAmount * 100),
+        discount_cents: Math.round(discountAmount * 100),
+        total_cents: Math.round(total * 100),
+        shipping_cents: Math.round(shippingCost * 100),
         order_status: 'received',
         payment_status: 'pending',
         discount_code: promoCode || null,
@@ -179,20 +211,39 @@ export async function POST(request: NextRequest) {
     
     console.log(`🔍 Début du traitement des items de commande...`)
     
+    // Chercher les items avec les deux formats possibles : items[0] et items[0_0]
+    let actualItemIndex = 0
+    
     while (true) {
       console.log(`🔍 Vérification item index ${itemIndex}...`)
       
-      const photoFile = formData.get(`items[${itemIndex}][photo]`) as File
-      const videoFile = formData.get(`items[${itemIndex}][video]`) as File
-      const message = formData.get(`items[${itemIndex}][message]`) as string
-      const signature = formData.get(`items[${itemIndex}][signature]`) as string
-      const giftAddress = formData.get(`items[${itemIndex}][adresse]`) as string
-      const giftFirstName = formData.get(`items[${itemIndex}][giftFirstName]`) as string
-      const giftLastName = formData.get(`items[${itemIndex}][giftLastName]`) as string
-      const giftPostalCode = formData.get(`items[${itemIndex}][giftPostalCode]`) as string
-      const giftCity = formData.get(`items[${itemIndex}][giftCity]`) as string
-      const photoSize = formData.get(`items[${itemIndex}][photoSize]`) as string || '10x15'
-      const withFrame = formData.get(`items[${itemIndex}][withFrame]`) === 'true'
+      // Essayer d'abord le format items[0_0] (nouveau format du frontend)
+      let photoFile = formData.get(`items[${itemIndex}_0][photo]`) as File
+      let videoFile = formData.get(`items[${itemIndex}_0][video]`) as File
+      let message = formData.get(`items[${itemIndex}_0][message]`) as string
+      let signature = formData.get(`items[${itemIndex}_0][signature]`) as string
+      let giftAddress = formData.get(`items[${itemIndex}_0][adresse]`) as string
+      let giftFirstName = formData.get(`items[${itemIndex}_0][giftFirstName]`) as string
+      let giftLastName = formData.get(`items[${itemIndex}_0][giftLastName]`) as string
+      let giftPostalCode = formData.get(`items[${itemIndex}_0][giftPostalCode]`) as string
+      let giftCity = formData.get(`items[${itemIndex}_0][giftCity]`) as string
+      let photoSize = formData.get(`items[${itemIndex}_0][format]`) as string || formData.get(`items[${itemIndex}_0][photoSize]`) as string || '10x15'
+      let withFrame = formData.get(`items[${itemIndex}_0][withFrame]`) === 'true'
+      
+      // Si pas trouvé, essayer le format items[0] (ancien format)
+      if (!photoFile || !videoFile) {
+        photoFile = formData.get(`items[${itemIndex}][photo]`) as File
+        videoFile = formData.get(`items[${itemIndex}][video]`) as File
+        message = formData.get(`items[${itemIndex}][message]`) as string
+        signature = formData.get(`items[${itemIndex}][signature]`) as string
+        giftAddress = formData.get(`items[${itemIndex}][adresse]`) as string
+        giftFirstName = formData.get(`items[${itemIndex}][giftFirstName]`) as string
+        giftLastName = formData.get(`items[${itemIndex}][giftLastName]`) as string
+        giftPostalCode = formData.get(`items[${itemIndex}][giftPostalCode]`) as string
+        giftCity = formData.get(`items[${itemIndex}][giftCity]`) as string
+        photoSize = formData.get(`items[${itemIndex}][format]`) as string || formData.get(`items[${itemIndex}][photoSize]`) as string || '10x15'
+        withFrame = formData.get(`items[${itemIndex}][withFrame]`) === 'true'
+      }
       
       console.log(`📋 Item ${itemIndex} data:`, {
         hasPhoto: !!photoFile && photoFile.size > 0,
@@ -202,13 +253,50 @@ export async function POST(request: NextRequest) {
         photoSize: photoFile?.size || 0,
         videoSize: videoFile?.size || 0,
         photoName: photoFile?.name || 'none',
-        videoName: videoFile?.name || 'none'
+        videoName: videoFile?.name || 'none',
+        format: photoSize,
+        withFrame: withFrame
       })
       
-      // Vérification uniquement des fichiers obligatoires
-      if (!photoFile || !videoFile || photoFile.size === 0 || videoFile.size === 0) {
-        console.log(`⚠️  Arrêt boucle à l'index ${itemIndex} - fichiers manquants ou vides`)
+      // Debug: vérifier le contenu exact du FormData pour cet item
+      console.log(`🔍 Debug FormData pour item ${itemIndex}:`)
+      const itemKeys = allKeys.filter(k => k.includes(`[${itemIndex}_0]`) || k.includes(`[${itemIndex}]`))
+      itemKeys.forEach(key => {
+        const value = formData.get(key)
+        if (value instanceof File) {
+          console.log(`  - ${key}: File(${value.name}, ${value.size} bytes, ${value.type})`)
+        } else {
+          console.log(`  - ${key}: ${value}`)
+        }
+      })
+      
+      // Vérification qu'au moins un fichier est présent (photo ou vidéo)
+      const hasValidPhoto = photoFile && photoFile.size > 0
+      const hasValidVideo = videoFile && videoFile.size > 0
+      
+      if (!hasValidPhoto && !hasValidVideo) {
+        console.log(`⚠️  Arrêt boucle à l'index ${itemIndex} - aucun fichier valide trouvé`)
         break // Plus d'items
+      }
+      
+      // Vérifier la taille des fichiers (200 Mo) avant tout upload
+      if (hasValidPhoto && photoFile.size > MAX_FILE_BYTES) {
+        console.error(`❌ Photo trop volumineuse: ${(photoFile.size/1024/1024).toFixed(1)} Mo (> ${(MAX_FILE_BYTES/1024/1024)} Mo)`)
+        await supabaseAdmin.from('orders').delete().eq('id', order.id)
+        return NextResponse.json({
+          error: 'Photo trop volumineuse',
+          details: `Taille: ${(photoFile.size/1024/1024).toFixed(1)} Mo. Limite actuelle: ${(MAX_FILE_BYTES/1024/1024)} Mo.`,
+          hint: "Compressez la photo ou augmentez la limite du bucket 'revive.v3' à 200 Mo"
+        }, { status: 413 })
+      }
+      if (hasValidVideo && videoFile.size > MAX_FILE_BYTES) {
+        console.error(`❌ Vidéo trop volumineuse: ${(videoFile.size/1024/1024).toFixed(1)} Mo (> ${(MAX_FILE_BYTES/1024/1024)} Mo)`)
+        await supabaseAdmin.from('orders').delete().eq('id', order.id)
+        return NextResponse.json({
+          error: 'Vidéo trop volumineuse',
+          details: `Taille: ${(videoFile.size/1024/1024).toFixed(1)} Mo. Limite actuelle: ${(MAX_FILE_BYTES/1024/1024)} Mo.`,
+          hint: "Compressez la vidéo ou augmentez la limite du bucket 'revive.v3' à 200 Mo"
+        }, { status: 413 })
       }
       
       // Message et signature peuvent être vides
@@ -217,14 +305,22 @@ export async function POST(request: NextRequest) {
       const position = itemIndex + 1
       
       // Créer les noms de fichiers avec compteurs séparés pour photos et vidéos
-      const photoExt = photoFile.name.split('.').pop()
-      const videoExt = videoFile.name.split('.').pop()
-      const photoFileName = `photo-${photoCounter}.${photoExt}`
-      const videoFileName = `video-${videoCounter}.${videoExt}`
+      let photoFileName = null
+      let videoFileName = null
+      let photoPath = null
+      let videoPath = null
       
-      // Chemins finaux dans le bucket revive.v3
-      const photoPath = `${basePath}/${photoFileName}`
-      const videoPath = `${basePath}/${videoFileName}`
+      if (hasValidPhoto) {
+        const photoExt = photoFile.name.split('.').pop()
+        photoFileName = `photo-${photoCounter}.${photoExt}`
+        photoPath = `${basePath}/${photoFileName}`
+      }
+      
+      if (hasValidVideo) {
+        const videoExt = videoFile.name.split('.').pop()
+        videoFileName = `video-${videoCounter}.${videoExt}`
+        videoPath = `${basePath}/${videoFileName}`
+      }
       
       // Construire l'adresse cadeau utilisée pour stockage:
       // - si giftAddress fourni pour l'item → l'utiliser
@@ -241,33 +337,26 @@ export async function POST(request: NextRequest) {
           ].filter(Boolean).join('\n') || null
 
       try {
-        // Upload photo dans le bucket revive.v3
-        const { error: photoUploadError } = await supabaseAdmin.storage
-          .from('revive.v3')
-          .upload(photoPath, photoFile, {
-            cacheControl: '3600',
-            upsert: true
-          })
-        
-        if (photoUploadError) {
-          console.error('Photo upload error:', photoUploadError)
-          throw new Error(`Erreur upload photo ${position}: ${photoUploadError.message}`)
+        // Upload vers Google Cloud Storage (GCS)
+        console.log(`☁️ Uploading to Google Cloud Storage...`)
+
+        let photoUrl: string | null = null
+        let videoUrl: string | null = null
+
+        if (hasValidPhoto) {
+          console.log(`   - Photo path: ${photoPath} (${(photoFile.size/1024/1024).toFixed(1)} Mo, ${photoFile.type})`)
+          const photoBuffer = Buffer.from(await photoFile.arrayBuffer())
+          photoUrl = await uploadToGCS(photoBuffer, photoPath!, photoFile.type)
+          console.log(`   ✅ Photo uploaded to GCS: ${photoUrl}`)
         }
-        
-        // Upload vidéo dans le bucket revive.v3
-        const { error: videoUploadError } = await supabaseAdmin.storage
-          .from('revive.v3')
-          .upload(videoPath, videoFile, {
-            cacheControl: '3600',
-            upsert: true
-          })
-        
-        if (videoUploadError) {
-          console.error('Video upload error:', videoUploadError)
-          throw new Error(`Erreur upload vidéo ${position}: ${videoUploadError.message}`)
+
+        if (hasValidVideo) {
+          console.log(`   - Video path: ${videoPath} (${(videoFile.size/1024/1024).toFixed(1)} Mo, ${videoFile.type})`)
+          const videoBuffer = Buffer.from(await videoFile.arrayBuffer())
+          videoUrl = await uploadToGCS(videoBuffer, videoPath!, videoFile.type)
+          console.log(`   ✅ Video uploaded to GCS: ${videoUrl}`)
         }
-        
-        // Créer l'enregistrement de l'item de commande
+
         console.log(`📸 Creating order item ${position}...`)
         // Déterminer si c'est un cadeau et les informations d'adresse
         const isGift = Boolean(giftFirstName || giftLastName || giftAddress || giftPostalCode || giftCity)
@@ -283,25 +372,28 @@ export async function POST(request: NextRequest) {
           .insert({
             order_id: order.id,
             item_number: position,
-            photo_gcs_url: photoPath,
-            video_gcs_url: videoPath,
+            photo_gcs_url: photoUrl,
+            video_gcs_url: videoUrl,
             photo_filename: photoFileName,
             video_filename: videoFileName,
-            photo_size_bytes: photoFile.size,
-            video_size_bytes: videoFile.size,
-            photo_mime_type: photoFile.type,
-            video_mime_type: videoFile.type,
-            message_text: message?.trim() || null,
-            message_signature: signature?.trim() || null,
+            photo_size_bytes: hasValidPhoto ? photoFile.size : null,
+            video_size_bytes: hasValidVideo ? videoFile.size : null,
+            photo_mime_type: hasValidPhoto ? photoFile.type : null,
+            video_mime_type: hasValidVideo ? videoFile.type : null,
             unit_price: subtotalAmount / (itemIndex + 1),
+            unit_price_cents: Math.round((subtotalAmount / (itemIndex + 1)) * 100),
             gcs_upload_status: 'uploaded',
+            // Ajouter les champs manquants
+            message_text: message || null,
+            message_signature: signature || null,
             cadeau: isGift,
             nom: recipientName || null,
             adresse: recipientAddress || null,
             code_postal: recipientPostalCode || null,
             ville: recipientCity || null,
+            pays: 'France'
           })
-        
+
         if (itemError) {
           console.error(`❌ Order item ${position} creation error:`, itemError)
           const message = (itemError as any)?.message || 'Insert order_items error'
@@ -316,10 +408,10 @@ export async function POST(request: NextRequest) {
           message: message || '',
           signature: signature || ''
         })
-        
-        // Incrémenter les compteurs
-        photoCounter++
-        videoCounter++
+
+        // Incrémenter les compteurs seulement si les fichiers ont été uploadés
+        if (hasValidPhoto) photoCounter++
+        if (hasValidVideo) videoCounter++
         
       } catch (uploadError) {
         console.error(`Upload error for item ${position}:`, uploadError)
@@ -328,7 +420,7 @@ export async function POST(request: NextRequest) {
           .from('orders')
           .delete()
           .eq('id', order.id)
-        throw uploadError
+        throw new Error(`Erreur upload GCS pour item ${position}: ${uploadError instanceof Error ? uploadError.message : String(uploadError)}`)
       }
       
       itemIndex++
@@ -339,8 +431,18 @@ export async function POST(request: NextRequest) {
     try {
       console.log('💳 Creating Stripe PaymentIntent for amount:', total)
       
+      // Récupérer le total_cents depuis la commande créée
+      const { data: orderWithCents } = await supabaseAdmin
+        .from('orders')
+        .select('total_cents')
+        .eq('id', order.id)
+        .single()
+      
+      const amountInCents = orderWithCents?.total_cents || Math.round(total * 100)
+      console.log('💰 Amount in cents from DB:', amountInCents)
+      
       paymentIntent = await stripe.paymentIntents.create({
-        amount: Math.round(total * 100), // Montant en centimes
+        amount: amountInCents, // Utilise total_cents de la DB
         currency: 'eur',
         metadata: {
           orderId: order.id,
@@ -417,11 +519,17 @@ export async function POST(request: NextRequest) {
       filesUploaded: cartItems.length,
     })
   } catch (error: any) {
-    console.error('Error creating order with payment:', error)
+    console.error('❌ Error creating order with payment:')
+    console.error('  - Message:', error?.message)
+    console.error('  - Stack:', error?.stack)
+    console.error('  - Type:', error?.constructor?.name)
+    console.error('  - Full error:', error)
+    
     return NextResponse.json(
       { 
         error: 'Erreur lors de la création de la commande avec paiement',
-        details: error?.message || 'Unknown error'
+        details: error?.message || 'Unknown error',
+        stack: process.env.NODE_ENV === 'development' ? error?.stack : undefined
       },
       { status: 500 }
     )
