@@ -87,24 +87,7 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
     return items
   }
 
-  // Calculer la livraison en tenant compte des cadres de StepOptions
-  const cartFrameCount = prepareCartItems().filter(item => item.withFrame).reduce((sum, item) => sum + item.quantity, 0)
-  const optionsFrameCount = totalFrames // Déjà calculé plus haut
-  const totalFrameCount = cartFrameCount + optionsFrameCount
-  
-  // Vérifier s'il y a une photo 30x45
-  const hasLargePhoto = cart.some(format => format.format === '30x45')
-  
-  // Calculer la livraison selon les nouvelles règles
-  const calculatedShipping = calculateShippingCost(totalFrameCount, hasLargePhoto)
-  
-  // Obtenir les données de pricing normales
-  const pricingData = calculateOrderPricing(prepareCartItems())
-  
-  // Remplacer la livraison par notre calcul
-  pricingData.shipping = calculatedShipping
-  
-  // Calculer le total des cadres
+  // Calculer le total des cadres d'abord
   let framesTotal = 0
   let totalFrames = 0
   if (frameSelection) {
@@ -120,6 +103,23 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
       totalFrames += quantity
     })
   }
+
+  // Calculer la livraison en tenant compte des cadres de StepOptions
+  const cartFrameCount = prepareCartItems().filter(item => item.withFrame).reduce((sum, item) => sum + item.quantity, 0)
+  const optionsFrameCount = totalFrames // Maintenant totalFrames est défini
+  const totalFrameCount = cartFrameCount + optionsFrameCount
+  
+  // Vérifier s'il y a une photo 30x45
+  const hasLargePhoto = cart.some(format => format.format === '30x45')
+  
+  // Calculer la livraison selon les nouvelles règles
+  const calculatedShipping = calculateShippingCost(totalFrameCount, hasLargePhoto)
+  
+  // Obtenir les données de pricing normales
+  const pricingData = calculateOrderPricing(prepareCartItems())
+  
+  // Remplacer la livraison par notre calcul
+  pricingData.shipping = calculatedShipping
   
   const calculateFormatTotal = (format: CartFormat) => {
     // Calculer le total en tenant compte du withFrame individuel de chaque photo

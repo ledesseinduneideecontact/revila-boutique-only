@@ -1,1 +1,156 @@
-{"version":3,"caseSensitive":false,"basePath":"","rewrites":{"beforeFiles":[],"afterFiles":[],"fallback":[]},"redirects":[{"source":"/:path+/","destination":"/:path+","permanent":true,"internal":true,"regex":"^(?:\\/((?:[^\\/]+?)(?:\\/(?:[^\\/]+?))*))\\/$"}],"headers":[]}
+{
+  "version": 3,
+  "pages404": true,
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    }
+  ],
+  "headers": [],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": []
+  },
+  "dynamicRoutes": [
+    {
+      "page": "/admin/commande/[id]",
+      "regex": "^/admin/commande/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/admin/commande/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/debug-payment-intent/[paymentIntentId]",
+      "regex": "^/api/debug\\-payment\\-intent/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPpaymentIntentId": "nxtPpaymentIntentId"
+      },
+      "namedRegex": "^/api/debug\\-payment\\-intent/(?<nxtPpaymentIntentId>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/orders/by-payment-intent/[paymentIntentId]",
+      "regex": "^/api/orders/by\\-payment\\-intent/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPpaymentIntentId": "nxtPpaymentIntentId"
+      },
+      "namedRegex": "^/api/orders/by\\-payment\\-intent/(?<nxtPpaymentIntentId>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/orders/validate-payment-intent/[paymentIntentId]",
+      "regex": "^/api/orders/validate\\-payment\\-intent/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPpaymentIntentId": "nxtPpaymentIntentId"
+      },
+      "namedRegex": "^/api/orders/validate\\-payment\\-intent/(?<nxtPpaymentIntentId>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/orders/[id]",
+      "regex": "^/api/orders/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/orders/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/stripe/session/[sessionId]",
+      "regex": "^/api/stripe/session/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPsessionId": "nxtPsessionId"
+      },
+      "namedRegex": "^/api/stripe/session/(?<nxtPsessionId>[^/]+?)(?:/)?$"
+    }
+  ],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/admin",
+      "regex": "^/admin(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin(?:/)?$"
+    },
+    {
+      "page": "/commander",
+      "regex": "^/commander(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/commander(?:/)?$"
+    },
+    {
+      "page": "/confirmation",
+      "regex": "^/confirmation(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/confirmation(?:/)?$"
+    },
+    {
+      "page": "/mariage",
+      "regex": "^/mariage(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/mariage(?:/)?$"
+    },
+    {
+      "page": "/mentions-legales",
+      "regex": "^/mentions\\-legales(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/mentions\\-legales(?:/)?$"
+    },
+    {
+      "page": "/panier",
+      "regex": "^/panier(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/panier(?:/)?$"
+    },
+    {
+      "page": "/test-n8n",
+      "regex": "^/test\\-n8n(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/test\\-n8n(?:/)?$"
+    },
+    {
+      "page": "/test-prix",
+      "regex": "^/test\\-prix(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/test\\-prix(?:/)?$"
+    },
+    {
+      "page": "/tuto",
+      "regex": "^/tuto(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tuto(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "RSC",
+    "varyHeader": "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch",
+    "prefetchHeader": "Next-Router-Prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSuffix": ".prefetch.rsc",
+    "prefetchSegmentHeader": "Next-Router-Segment-Prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments"
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  }
+}
