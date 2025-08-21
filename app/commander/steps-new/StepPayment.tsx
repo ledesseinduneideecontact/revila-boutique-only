@@ -238,63 +238,13 @@ function PaymentForm({ cart, frameSelection, customerInfo, total, onBack, promoC
         </div>
       </div>
 
-      {/* Garanties simplifiées */}
-      <div className="bg-gray-50 rounded-lg p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Truck className="w-5 h-5 text-gray-600" />
-            <span className="text-sm font-medium">Livraison 5-7 jours ouvrés</span>
-          </div>
-          <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">Fabriqué en France 🇫🇷</span>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <Shield className="w-5 h-5 text-gray-600" />
-          <span className="text-sm font-medium">Paiement sécurisé par Stripe</span>
-          <div className="flex gap-2 ml-auto">
-            {/* Icônes Mastercard et Visa */}
-            <svg className="h-8 w-auto" viewBox="0 0 48 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect width="48" height="32" rx="4" fill="#F5F5F5"/>
-              <circle cx="19" cy="16" r="8" fill="#EB001B"/>
-              <circle cx="29" cy="16" r="8" fill="#F79E1B" fillOpacity="0.8"/>
-            </svg>
-            <svg className="h-8 w-auto" viewBox="0 0 48 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect width="48" height="32" rx="4" fill="#1A1F71"/>
-              <path d="M20 11L17 21H14L17 11H20Z" fill="white"/>
-              <path d="M30 11L27 18L24 11H21L25 21H29L33 11H30Z" fill="white"/>
-            </svg>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <CheckCircle className="w-5 h-5 text-gray-600" />
-          <span className="text-sm font-medium">Qualité premium</span>
-        </div>
-      </div>
-
-      {/* Badges de confiance */}
-      <div className="bg-gray-50 rounded-lg p-4">
-        <div className="text-center space-y-3">
-          <p className="text-sm font-semibold text-gray-700">Ils nous font confiance</p>
-          <div className="flex justify-center items-center gap-6">
-            <div className="text-xs text-gray-600">
-              <div className="font-bold text-lg">🔒</div>
-              <div>SSL Sécurisé</div>
-            </div>
-            <div className="text-xs text-gray-600">
-              <div className="font-bold text-lg">💳</div>
-              <div>Stripe Verified</div>
-            </div>
-            <div className="text-xs text-gray-600">
-              <div className="font-bold text-lg">⭐</div>
-              <div>4.8/5 Avis clients</div>
-            </div>
-            <div className="text-xs text-gray-600">
-              <div className="font-bold text-lg">🇫🇷</div>
-              <div>Fabriqué en France</div>
-            </div>
-          </div>
-        </div>
+      {/* Image de garanties */}
+      <div className="w-full">
+        <img 
+          src="/frontend-pictures/Simple Lined Watercolor Art Mockup Facebook Post (4).png"
+          alt="Garanties et confiance"
+          className="w-full h-auto rounded-lg"
+        />
       </div>
     </form>
   )

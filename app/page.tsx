@@ -145,22 +145,20 @@ export default function Home() {
       >
         {/* Image de fond responsive */}
         <img
-          src="/frontend-pictures/Simple Lined Watercolor Art Mockup Facebook Post.png"
+          src="/frontend-pictures/2738fc72c91347fd8cdd48ce8b41bd95_raw.jpg"
           alt="REVILA - Photos magiques"
-          className={isMobile ? "object-cover w-full h-full" : "object-cover w-screen h-screen"}
+          className={isMobile ? "object-cover w-full h-full" : "object-cover w-[100vw] h-screen"}
         />
       </section>
 
       {/* Section explicative Revila */}
       <section className="py-16 px-4 bg-gradient-to-b from-white to-gray-50">
         <div className="container mx-auto max-w-4xl text-center">
-          <h3 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">
-            Qu'est-ce que Revila ?
-          </h3>
-          <p className="text-lg md:text-xl text-gray-600 leading-relaxed">
-            Revila, ce sont des photos magiques qui permettent de faire revivre vos souvenirs précieux. 
-            Il vous suffit de poser votre téléphone sur la photo pour qu'une vidéo associée se lance automatiquement.
-          </p>
+          <img 
+            src="/frontend-pictures/Simple Lined Watercolor Art Mockup Facebook Post (3).png"
+            alt="Qu'est-ce que Revila ?"
+            className="w-full h-auto rounded-lg shadow-lg"
+          />
         </div>
       </section>
 
