@@ -5,4 +5,4 @@ Features:
 - Header transparent sur mobile
 - Menu déroulant: Concept, Guide, Mariage
 - Corrections TypeScript CartSummary
-Deployed: 2025-08-21 17:00
+Deployed: 2025-08-21 17:00Last sync: 2025-08-21 17:04:37
