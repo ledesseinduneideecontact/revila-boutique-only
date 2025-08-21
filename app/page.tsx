@@ -2,13 +2,14 @@
 
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
-import { Gift, Users, Heart, Calendar, Briefcase, PartyPopper, Camera, Smartphone, ChevronDown, Plus, Minus, CheckCircle, AlertCircle, Info } from 'lucide-react'
+import { Gift, Users, Heart, Calendar, Briefcase, PartyPopper, Camera, Smartphone, ChevronDown, Plus, Minus, CheckCircle, AlertCircle, Info, MoreVertical, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export default function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const [isMobile, setIsMobile] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   useEffect(() => {
     const checkDevice = () => {
@@ -45,51 +46,88 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header moderne avec navigation */}
-      <header className="bg-white py-6 shadow-xl border-b border-border-light">
+      <header className={`${isMobile ? 'absolute top-0 left-0 right-0 z-50 py-4' : 'bg-white py-6 shadow-xl border-b border-border-light'}`}>
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between">
-            {/* Logo REVILA à gauche */}
-            <div className="flex-shrink-0">
-              <h1 className="text-4xl font-black text-accent-primary tracking-tight">
+            {/* Navigation mobile avec trois points */}
+            <nav className="md:hidden">
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="text-[#806947] hover:text-[#6a5638] p-2"
+              >
+                {mobileMenuOpen ? <X className="w-6 h-6" /> : <MoreVertical className="w-6 h-6" />}
+              </button>
+              
+              {/* Menu déroulant mobile */}
+              {mobileMenuOpen && (
+                <div className="absolute top-full left-0 mt-2 ml-4 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-50">
+                  <button
+                    onClick={() => {
+                      document.getElementById('principe')?.scrollIntoView({ behavior: 'smooth' })
+                      setMobileMenuOpen(false)
+                    }}
+                    className="block w-full text-left px-4 py-2 text-[#806947] hover:bg-gray-100 font-medium"
+                  >
+                    Concept
+                  </button>
+                  <Link
+                    href="/tuto"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-4 py-2 text-[#806947] hover:bg-gray-100 font-medium"
+                  >
+                    Guide
+                  </Link>
+                  <Link
+                    href="/mariage"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-4 py-2 text-[#806947] hover:bg-gray-100 font-medium"
+                  >
+                    Mariage
+                  </Link>
+                </div>
+              )}
+            </nav>
+
+            {/* Navigation desktop */}
+            <nav className="hidden md:flex items-center space-x-6">
+              <button 
+                onClick={() => document.getElementById('principe')?.scrollIntoView({ behavior: 'smooth' })}
+                className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors"
+              >
+                Concept
+              </button>
+              <Link 
+                href="/tuto"
+                className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors"
+              >
+                Guide
+              </Link>
+              <Link 
+                href="/mariage"
+                className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors"
+              >
+                Mariage
+              </Link>
+            </nav>
+            
+            {/* Logo REVILA centré */}
+            <div className="absolute left-1/2 transform -translate-x-1/2">
+              <h1 className={`text-3xl md:text-4xl font-black ${isMobile ? 'text-[#806947]' : 'text-accent-primary'} tracking-tight`}>
                 REVILA
               </h1>
             </div>
             
-            {/* Navigation centrée */}
-            <nav className="hidden md:flex items-center space-x-8">
-              <button 
-                onClick={() => document.getElementById('principe')?.scrollIntoView({ behavior: 'smooth' })}
-                className="text-gray-700 hover:text-orange-500 font-medium transition-colors"
-              >
-                Principe
-              </button>
-              <button 
-                onClick={() => document.getElementById('comment-ca-marche')?.scrollIntoView({ behavior: 'smooth' })}
-                className="text-gray-700 hover:text-orange-500 font-medium transition-colors"
-              >
-                Comment ça marche
-              </button>
-              <Link 
-                href="/tuto"
-                className="text-gray-700 hover:text-orange-500 font-medium transition-colors"
-              >
-                Tuto
-              </Link>
-              <button 
-                onClick={() => document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth' })}
-                className="text-gray-700 hover:text-orange-500 font-medium transition-colors"
-              >
-                FAQ
-              </button>
-            </nav>
-            
             {/* Bouton Commander à droite */}
-            <div className="flex-shrink-0">
-              <Button asChild size="sm" className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-6 py-2 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
-                <Link href="/commander">
-                  Commander
-                </Link>
-              </Button>
+            <div>
+              <Link href="/commander" className={`${isMobile ? 'text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-sm' : ''}`}>
+                {isMobile ? (
+                  'Commander'
+                ) : (
+                  <Button size="sm" className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-6 py-2 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
+                    Commander
+                  </Button>
+                )}
+              </Link>
             </div>
           </div>
         </div>
