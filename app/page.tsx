@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
-import { Gift, Users, Heart, Calendar, Briefcase, PartyPopper, Camera, Smartphone, ChevronDown, Plus, Minus, CheckCircle, AlertCircle, Info } from 'lucide-react'
+import { Gift, Users, Heart, Calendar, Briefcase, PartyPopper, Camera, Smartphone, ChevronDown, Plus, Minus, CheckCircle, AlertCircle, Info, MoreVertical, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export default function Home() {
@@ -10,6 +10,7 @@ export default function Home() {
   const [faqSectionOpen, setFaqSectionOpen] = useState(false)
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const [isMobile, setIsMobile] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   useEffect(() => {
     const checkDevice = () => {
@@ -49,8 +50,23 @@ export default function Home() {
       <header className="absolute top-0 left-0 right-0 z-50 py-4 md:py-6">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between">
-            {/* Navigation gauche */}
-            <nav className="flex items-center space-x-4 md:space-x-6">
+            {/* Menu mobile (trois points) */}
+            <div className="md:hidden">
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="p-2 text-[#806947] hover:text-[#6a5638] transition-colors"
+                aria-label="Menu"
+              >
+                {mobileMenuOpen ? (
+                  <X className="w-6 h-6" />
+                ) : (
+                  <MoreVertical className="w-6 h-6" />
+                )}
+              </button>
+            </div>
+
+            {/* Navigation desktop */}
+            <nav className="hidden md:flex items-center space-x-4 md:space-x-6">
               <button 
                 onClick={() => document.getElementById('principe')?.scrollIntoView({ behavior: 'smooth' })}
                 className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-sm md:text-base"
@@ -88,6 +104,37 @@ export default function Home() {
               </Link>
             </div>
           </div>
+
+          {/* Menu déroulant mobile */}
+          {mobileMenuOpen && (
+            <div className="md:hidden mt-4 pb-4 border-t border-[#806947]/20 pt-4">
+              <nav className="flex flex-col space-y-3">
+                <button 
+                  onClick={() => {
+                    document.getElementById('principe')?.scrollIntoView({ behavior: 'smooth' })
+                    setMobileMenuOpen(false)
+                  }}
+                  className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-left"
+                >
+                  Concept
+                </button>
+                <Link 
+                  href="/tuto"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors"
+                >
+                  Guide
+                </Link>
+                <Link 
+                  href="/mariage"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors"
+                >
+                  Mariage
+                </Link>
+              </nav>
+            </div>
+          )}
         </div>
       </header>
 
