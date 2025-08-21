@@ -1,5 +1,15 @@
 # CLAUDE.md
 
+## ⚠️ RÈGLE CRITIQUE - NE JAMAIS MODIFIER SANS PERMISSION
+
+**INTERDICTION ABSOLUE** : Ne JAMAIS faire de changements majeurs ou revenir à des versions antérieures sans autorisation explicite de l'utilisateur. Toujours demander confirmation avant de :
+- Changer de branche Git
+- Réinitialiser des fichiers
+- Modifier massivement le code existant
+- Revenir à une version précédente
+
+Cette règle est PRIORITAIRE sur toute autre instruction.
+
 ## 🎯 REVIVE - Photos Magiques NFC
 
 **Principe** : Photos imprimées avec puce NFC → Smartphone posé dessus → Vidéo s'ouvre automatiquement
