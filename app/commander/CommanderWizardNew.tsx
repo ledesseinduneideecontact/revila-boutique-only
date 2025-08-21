@@ -83,6 +83,11 @@ export default function CommanderWizardNew() {
   const [promoCode, setPromoCode] = useState('')
   const [promoDiscount, setPromoDiscount] = useState(0)
 
+  // Scroll en haut de la page à chaque changement d'onglet
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [currentStep])
+
   // Charger depuis sessionStorage ou localStorage
   useEffect(() => {
     // Vérifier si on a un paramètre email dans l'URL
