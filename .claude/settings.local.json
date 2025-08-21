@@ -39,7 +39,12 @@
       "Bash(start http://localhost:3004/forgot-password)",
       "Bash(del nul)",
       "Bash(psql:*)",
-      "Bash(node:*)"
+      "Bash(node:*)",
+      "Bash(start http://localhost:3004/test-stripe)",
+      "Bash(start http://localhost:3004/commander)",
+      "Bash(git fetch:*)",
+      "Bash(git checkout:*)",
+      "Bash(start http://localhost:3004)"
     ],
     "deny": []
   }

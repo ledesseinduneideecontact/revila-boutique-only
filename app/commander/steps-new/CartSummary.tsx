@@ -677,7 +677,7 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
               Code promo ou parrainage (optionnel)
             </label>
             <div className="flex gap-2">
-              <div className="relative flex-1">
+              <div className="relative flex-1 min-w-0">
                 <Tag className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="text"
@@ -700,10 +700,11 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
                 type="button"
                 onClick={handleApplyPromo}
                 variant="outline"
-                className="px-4"
+                className="px-3 sm:px-4 flex-shrink-0"
                 disabled={!localPromoCode || localPromoCode === appliedPromoCode}
               >
-                Appliquer
+                <span className="hidden sm:inline">Appliquer</span>
+                <span className="sm:hidden">OK</span>
               </Button>
               {appliedPromoCode && (
                 <Button
@@ -711,7 +712,7 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
                   onClick={handleRemovePromo}
                   variant="ghost"
                   size="icon"
-                  className="text-red-500 hover:text-red-700"
+                  className="text-red-500 hover:text-red-700 flex-shrink-0"
                   title="Supprimer le code promo"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -762,20 +763,20 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
           )}
         </div>
 
-        <div className="flex gap-3 mt-6">
+        <div className="flex flex-col sm:flex-row gap-3 mt-6">
           <Button 
             onClick={onContinueShopping}
             variant="outline"
-            className="flex-1"
+            className="w-full sm:flex-1"
           >
             <Plus className="w-4 h-4 mr-2" />
-            Ajouter d'autres photos
+            <span className="truncate">Ajouter d'autres photos</span>
           </Button>
           <Button 
             onClick={onProceedToInfo}
-            className="flex-1 bg-orange-500 hover:bg-orange-600"
+            className="w-full sm:flex-1 bg-orange-500 hover:bg-orange-600"
           >
-            Continuer vers le paiement
+            <span className="truncate">Continuer vers le paiement</span>
           </Button>
         </div>
       </div>

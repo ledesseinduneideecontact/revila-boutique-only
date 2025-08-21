@@ -1,8 +1,6 @@
 {
-  "/api/orders/create-with-payment/route": "app/api/orders/create-with-payment/route.js",
-  "/api/orders/[id]/route": "app/api/orders/[id]/route.js",
-  "/api/orders/confirm/route": "app/api/orders/confirm/route.js",
-  "/page": "app/page.js",
   "/commander/page": "app/commander/page.js",
-  "/confirmation/page": "app/confirmation/page.js"
+  "/page": "app/page.js",
+  "/ma-commande/page": "app/ma-commande/page.js",
+  "/mentions-legales/page": "app/mentions-legales/page.js"
 }

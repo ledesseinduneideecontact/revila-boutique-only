@@ -398,19 +398,19 @@ export default function CommanderWizardNew() {
             <p className="text-gray-600 mb-6">
               Si vous quittez maintenant, votre commande en cours sera perdue et vous devrez recommencer.
             </p>
-            <div className="flex gap-3">
+            <div className="flex flex-col sm:flex-row gap-3">
               <Button
                 onClick={() => setShowExitConfirm(false)}
                 variant="outline"
-                className="flex-1"
+                className="w-full sm:flex-1"
               >
-                Continuer ma commande
+                <span className="truncate">Continuer ma commande</span>
               </Button>
               <Button
                 onClick={confirmExit}
-                className="flex-1 bg-red-500 hover:bg-red-600 text-white"
+                className="w-full sm:flex-1 bg-red-500 hover:bg-red-600 text-white"
               >
-                Quitter quand même
+                <span className="truncate">Quitter quand même</span>
               </Button>
             </div>
           </div>
@@ -421,11 +421,11 @@ export default function CommanderWizardNew() {
       <div className="bg-white shadow-sm border-b sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              {/* Logo Revila */}
+            <div className="flex items-center gap-2 md:gap-4 flex-1 min-w-0">
+              {/* Logo Revila - caché sur mobile */}
               <button
                 onClick={handleHomeClick}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors group"
+                className="hidden md:flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors group"
               >
                 <h1 className="text-4xl font-black text-accent-primary tracking-tight">
                   REVILA
@@ -433,20 +433,20 @@ export default function CommanderWizardNew() {
                 <Home className="w-4 h-4 text-gray-600 group-hover:text-purple-600 transition-colors" />
               </button>
               
-              <div className="h-8 w-px bg-gray-300" />
-              <div className="flex items-center gap-2">
+              <div className="hidden md:block h-8 w-px bg-gray-300" />
+              <div className="flex items-center gap-2 min-w-0 flex-1">
                 {canGoBack && (
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => setCurrentStep(currentStep - 1)}
-                    className="flex items-center gap-2"
+                    className="flex items-center gap-1 md:gap-2 flex-shrink-0"
                   >
                     <ChevronLeft className="w-4 h-4" />
-                    Retour
+                    <span className="hidden sm:inline">Retour</span>
                   </Button>
                 )}
-                <h1 className="text-xl font-semibold text-gray-900">
+                <h1 className="text-base sm:text-lg md:text-xl font-semibold text-gray-900 truncate">
                   {getStepTitle()}
                 </h1>
               </div>
