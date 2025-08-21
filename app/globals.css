@@ -33,3 +33,33 @@
 }
 
 .nudge-3s { animation: nudge-fade 3s ease-out 1; }
+
+/* Classes pour optimisation mobile - scroll rétabli */
+@media (max-width: 768px) {
+  .mobile-vh-full {
+    height: 100vh;
+    height: 100dvh; /* Dynamic viewport height pour mobile */
+    max-height: -webkit-fill-available;
+  }
+  
+  .mobile-no-scroll {
+    overflow: hidden;
+    position: fixed;
+    width: 100%;
+  }
+  
+  /* Conteneur pour les onglets commander - scroll autorisé */
+  .commander-mobile-container {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 80px); /* min-height au lieu de height fixe */
+    min-height: calc(100dvh - 80px);
+    /* overflow: hidden; */ /* Commenté pour permettre le scroll */
+  }
+  
+  .commander-content {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}

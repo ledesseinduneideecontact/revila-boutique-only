@@ -1,8 +1,8 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 
-import { Trash2, Plus, Minus, ShoppingBag, MessageSquare, Save, Edit, Tag, SquarePen, Frame } from 'lucide-react'
+import { Trash2, Plus, Minus, ShoppingBag, MessageSquare, Save, Edit, Tag, SquarePen, Frame, Check, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import ConfirmationModal from './ConfirmationModal'
 import SaveCartModal from './SaveCartModal'
@@ -19,6 +19,9 @@ interface CartSummaryProps {
   onEditFormat?: (formatIndex: number) => void
   onEditFrames?: () => void
   onUpdateFrameQuantity?: (format: keyof FrameSelection, quantity: number) => void
+  promoCode?: string
+  promoDiscount?: number
+  onPromoCodeChange?: (code: string, discount: number) => void
 }
 
 const SHIPPING_PRICES = {
@@ -27,10 +30,13 @@ const SHIPPING_PRICES = {
   perGift: 2.00
 }
 
-export default function CartSummary({ cart, frameSelection, onUpdateCart, onProceedToInfo, onContinueShopping, onEditFormat, onEditFrames, onUpdateFrameQuantity }: CartSummaryProps) {
+export default function CartSummary({ cart, frameSelection, onUpdateCart, onProceedToInfo, onContinueShopping, onEditFormat, onEditFrames, onUpdateFrameQuantity, promoCode = '', promoDiscount = 0, onPromoCodeChange }: CartSummaryProps) {
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [formatToDelete, setFormatToDelete] = useState<number | null>(null)
   const [showSaveModal, setShowSaveModal] = useState(false)
+  const [localPromoCode, setLocalPromoCode] = useState(promoCode)
+  const [isPromoValid, setIsPromoValid] = useState<boolean | null>(promoDiscount > 0 ? true : null)
+  const [appliedPromoCode, setAppliedPromoCode] = useState(promoCode) // Code actuellement appliqué
   
   // Helper pour afficher le format correctement
   const formatDisplay = (format: string) => {
@@ -87,7 +93,7 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
     return items
   }
 
-  // Calculer le total des cadres d'abord
+  // Calculer le total des cadres en premier
   let framesTotal = 0
   let totalFrames = 0
   if (frameSelection) {
@@ -135,9 +141,67 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
 
   // Utiliser les données de pricing calculées
   const subtotal = pricingData.subtotal
-  const finalSubtotal = pricingData.total - pricingData.shipping // Prix après réductions, sans livraison
+  // Le finalSubtotal doit être : sous-total - réduction DUO - réduction palier
+  const finalSubtotal = subtotal - pricingData.duoDiscount - pricingData.tierDiscount
   const shipping = pricingData.shipping
-  const total = pricingData.total + framesTotal
+  // Le total avant promo : photos après réductions + cadres + livraison
+  const totalBeforePromo = finalSubtotal + framesTotal + shipping
+  const total = totalBeforePromo - promoDiscount
+
+  const calculatePromoDiscount = (code: string, total: number) => {
+    if (!code) return 0
+    
+    switch(code) {
+      case 'AMIS':
+        return total * 0.40
+      case 'REVIVE10':
+        return total * 0.10
+      case 'PARRAIN20':
+        return total * 0.20
+      case 'NOEL2025':
+        return 5
+      default:
+        return 0
+    }
+  }
+
+  const handleApplyPromo = () => {
+    if (localPromoCode) {
+      const discount = calculatePromoDiscount(localPromoCode, totalBeforePromo)
+      if (discount > 0) {
+        setIsPromoValid(true)
+        setAppliedPromoCode(localPromoCode)
+        if (onPromoCodeChange) {
+          onPromoCodeChange(localPromoCode, discount)
+        }
+      } else {
+        setIsPromoValid(false)
+        setAppliedPromoCode('')
+        if (onPromoCodeChange) {
+          onPromoCodeChange('', 0)
+        }
+      }
+    }
+  }
+
+  const handleRemovePromo = () => {
+    setLocalPromoCode('')
+    setAppliedPromoCode('')
+    setIsPromoValid(null)
+    if (onPromoCodeChange) {
+      onPromoCodeChange('', 0)
+    }
+  }
+
+  // Réappliquer automatiquement le code promo quand le total change
+  useEffect(() => {
+    if (appliedPromoCode) {
+      const discount = calculatePromoDiscount(appliedPromoCode, totalBeforePromo)
+      if (discount > 0 && onPromoCodeChange) {
+        onPromoCodeChange(appliedPromoCode, discount)
+      }
+    }
+  }, [totalBeforePromo, appliedPromoCode])
 
   // Calculer le nombre total de photos
   const calculateTotalPhotos = () => {
@@ -606,35 +670,113 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
             <span>Frais de livraison</span>
             <span>{shipping.toFixed(2)}€</span>
           </div>
+          
+          {/* Section Code Promo */}
+          <div className="pt-3 border-t">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Code promo ou parrainage (optionnel)
+            </label>
+            <div className="flex gap-2">
+              <div className="relative flex-1 min-w-0">
+                <Tag className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <input
+                  type="text"
+                  value={localPromoCode}
+                  onChange={(e) => {
+                    const code = e.target.value.toUpperCase()
+                    setLocalPromoCode(code)
+                    if (!code) {
+                      setIsPromoValid(null)
+                      if (onPromoCodeChange) {
+                        onPromoCodeChange('', 0)
+                      }
+                    }
+                  }}
+                  placeholder="CODE2025"
+                  className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                />
+              </div>
+              <Button
+                type="button"
+                onClick={handleApplyPromo}
+                variant="outline"
+                className="px-3 sm:px-4 flex-shrink-0"
+                disabled={!localPromoCode || localPromoCode === appliedPromoCode}
+              >
+                <span className="hidden sm:inline">Appliquer</span>
+                <span className="sm:hidden">OK</span>
+              </Button>
+              {appliedPromoCode && (
+                <Button
+                  type="button"
+                  onClick={handleRemovePromo}
+                  variant="ghost"
+                  size="icon"
+                  className="text-red-500 hover:text-red-700 flex-shrink-0"
+                  title="Supprimer le code promo"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              )}
+            </div>
+            {isPromoValid === true && appliedPromoCode && (
+              <p className="text-sm text-green-600 mt-1 flex items-center gap-1">
+                <Check className="w-3 h-3" />
+                Code {appliedPromoCode} appliqué ! Vous économisez {promoDiscount.toFixed(2)}€
+              </p>
+            )}
+            {isPromoValid === false && (
+              <p className="text-sm text-red-600 mt-1 flex items-center gap-1">
+                <X className="w-3 h-3" />
+                Code promo invalide ou expiré
+              </p>
+            )}
+          </div>
+          
+          {promoDiscount > 0 && appliedPromoCode && (
+            <div className="flex justify-between text-green-600">
+              <span className="flex items-center gap-1">
+                <Tag className="w-4 h-4" />
+                Réduction ({appliedPromoCode})
+              </span>
+              <span>-{promoDiscount.toFixed(2)}€</span>
+            </div>
+          )}
+          
           <div className="pt-3 border-t flex justify-between text-xl font-bold">
             <span>Total</span>
-            <span className="text-orange-600">{total.toFixed(2)}€</span>
+            <div className="text-right">
+              {promoDiscount > 0 && (
+                <span className="text-sm text-gray-400 line-through block">{totalBeforePromo.toFixed(2)}€</span>
+              )}
+              <span className="text-orange-600">{total.toFixed(2)}€</span>
+            </div>
           </div>
           
           {/* Message d'économie */}
-          {(pricingData.duoDiscount + pricingData.tierDiscount) > 0 && (
+          {(pricingData.duoDiscount + pricingData.tierDiscount + promoDiscount) > 0 && (
             <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-center">
               <span className="text-green-700 font-semibold">
-                Vous économisez {(pricingData.duoDiscount + pricingData.tierDiscount).toFixed(2)}€ !
+                Vous économisez {(pricingData.duoDiscount + pricingData.tierDiscount + promoDiscount).toFixed(2)}€ !
               </span>
             </div>
           )}
         </div>
 
-        <div className="flex gap-3 mt-6">
+        <div className="flex flex-col sm:flex-row gap-3 mt-6">
           <Button 
             onClick={onContinueShopping}
             variant="outline"
-            className="flex-1"
+            className="w-full sm:flex-1"
           >
             <Plus className="w-4 h-4 mr-2" />
-            Ajouter d'autres photos
+            <span className="truncate">Ajouter d'autres photos</span>
           </Button>
           <Button 
             onClick={onProceedToInfo}
-            className="flex-1 bg-orange-500 hover:bg-orange-600"
+            className="w-full sm:flex-1 bg-orange-500 hover:bg-orange-600"
           >
-            Continuer vers le paiement
+            <span className="truncate">Continuer vers le paiement</span>
           </Button>
         </div>
       </div>

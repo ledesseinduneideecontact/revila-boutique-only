@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { CreditCard, Lock, CheckCircle } from 'lucide-react'
+import { CreditCard, Lock, CheckCircle, Shield, Truck, ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { loadStripe } from '@stripe/stripe-js'
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js'
@@ -23,9 +23,12 @@ interface StepPaymentProps {
     city: string
   }
   total: number
+  onBack?: () => void
+  promoCode?: string
+  promoDiscount?: number
 }
 
-function PaymentForm({ cart, frameSelection, customerInfo, total }: StepPaymentProps) {
+function PaymentForm({ cart, frameSelection, customerInfo, total, onBack, promoCode = '', promoDiscount = 0 }: StepPaymentProps) {
   const stripe = useStripe()
   const elements = useElements()
   const [isProcessing, setIsProcessing] = useState(false)
@@ -46,8 +49,12 @@ function PaymentForm({ cart, frameSelection, customerInfo, total }: StepPaymentP
       // Ajouter les informations client
       formData.append('customerInfo', JSON.stringify(customerInfo))
       
-      // Ajouter le montant total calculé
+      // Ajouter le montant total (déjà calculé avec réduction dans le parent)
       formData.append('total', total.toString())
+      if (promoCode && promoDiscount > 0) {
+        formData.append('promoCode', promoCode)
+        formData.append('promoDiscount', promoDiscount.toString())
+      }
       
       // Ajouter les sélections de cadres
       if (frameSelection) {
@@ -55,9 +62,17 @@ function PaymentForm({ cart, frameSelection, customerInfo, total }: StepPaymentP
       }
       
       // Ajouter les items du panier
+      console.log('📦 Cart content before sending:', cart)
       cart.forEach((format, formatIndex) => {
         format.photos.forEach((photo, photoIndex) => {
           const key = `items[${formatIndex}_${photoIndex}]`
+          
+          console.log(`📸 Processing item ${key}:`, {
+            hasPhotoFile: !!photo.photoFile,
+            hasVideoFile: !!photo.videoFile,
+            photoFileSize: photo.photoFile?.size,
+            videoFileSize: photo.videoFile?.size
+          })
           
           if (photo.photoFile) {
             formData.append(`${key}[photo]`, photo.photoFile)
@@ -88,10 +103,24 @@ function PaymentForm({ cart, frameSelection, customerInfo, total }: StepPaymentP
         body: formData
       })
 
-      const data = await response.json()
+      let data
+      try {
+        data = await response.json()
+      } catch (e) {
+        console.error('❌ Failed to parse response as JSON')
+        data = { error: 'Erreur serveur - réponse invalide' }
+      }
+      
+      console.log('📡 API Response:', {
+        ok: response.ok,
+        status: response.status,
+        data: data
+      })
 
       if (!response.ok) {
-        throw new Error(data.error || 'Erreur lors de la création de la commande')
+        console.error('❌ API Error details:', data)
+        const errorMessage = data?.details || data?.error || `Erreur ${response.status}: ${response.statusText}`
+        throw new Error(errorMessage)
       }
 
       // Confirmer le paiement
@@ -132,6 +161,19 @@ function PaymentForm({ cart, frameSelection, customerInfo, total }: StepPaymentP
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {/* Bouton Retour */}
+      {onBack && (
+        <Button
+          type="button"
+          onClick={onBack}
+          variant="outline"
+          className="flex items-center gap-2"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Retour aux informations
+        </Button>
+      )}
+
       <div className="bg-white rounded-xl shadow-lg p-6">
         <div className="flex items-center gap-3 mb-6">
           <CreditCard className="w-6 h-6 text-orange-500" />
@@ -173,6 +215,11 @@ function PaymentForm({ cart, frameSelection, customerInfo, total }: StepPaymentP
             </div>
             <p className="text-xs text-gray-600">
               Inclut la TVA et les frais de livraison
+              {promoCode && promoDiscount > 0 && (
+                <span className="block text-green-600 mt-1">
+                  Code promo {promoCode} appliqué (-{promoDiscount.toFixed(2)}€)
+                </span>
+              )}
             </p>
           </div>
 
@@ -191,18 +238,61 @@ function PaymentForm({ cart, frameSelection, customerInfo, total }: StepPaymentP
         </div>
       </div>
 
-      {/* Informations supplémentaires */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <div className="flex items-start gap-3">
-          <CheckCircle className="w-5 h-5 text-blue-600 mt-0.5" />
-          <div className="text-sm text-blue-700">
-            <p className="font-semibold mb-1">Garanties REVIVE :</p>
-            <ul className="space-y-1">
-              <li>✓ Photos imprimées en haute qualité</li>
-              <li>✓ Puce NFC intégrée et testée</li>
-              <li>✓ Livraison suivie sous 5-7 jours</li>
-              <li>✓ Service client disponible</li>
-            </ul>
+      {/* Garanties simplifiées */}
+      <div className="bg-gray-50 rounded-lg p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Truck className="w-5 h-5 text-gray-600" />
+            <span className="text-sm font-medium">Livraison 5-7 jours ouvrés</span>
+          </div>
+          <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">Fabriqué en France 🇫🇷</span>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <Shield className="w-5 h-5 text-gray-600" />
+          <span className="text-sm font-medium">Paiement sécurisé par Stripe</span>
+          <div className="flex gap-2 ml-auto">
+            {/* Icônes Mastercard et Visa */}
+            <svg className="h-8 w-auto" viewBox="0 0 48 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="48" height="32" rx="4" fill="#F5F5F5"/>
+              <circle cx="19" cy="16" r="8" fill="#EB001B"/>
+              <circle cx="29" cy="16" r="8" fill="#F79E1B" fillOpacity="0.8"/>
+            </svg>
+            <svg className="h-8 w-auto" viewBox="0 0 48 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="48" height="32" rx="4" fill="#1A1F71"/>
+              <path d="M20 11L17 21H14L17 11H20Z" fill="white"/>
+              <path d="M30 11L27 18L24 11H21L25 21H29L33 11H30Z" fill="white"/>
+            </svg>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <CheckCircle className="w-5 h-5 text-gray-600" />
+          <span className="text-sm font-medium">Qualité premium</span>
+        </div>
+      </div>
+
+      {/* Badges de confiance */}
+      <div className="bg-gray-50 rounded-lg p-4">
+        <div className="text-center space-y-3">
+          <p className="text-sm font-semibold text-gray-700">Ils nous font confiance</p>
+          <div className="flex justify-center items-center gap-6">
+            <div className="text-xs text-gray-600">
+              <div className="font-bold text-lg">🔒</div>
+              <div>SSL Sécurisé</div>
+            </div>
+            <div className="text-xs text-gray-600">
+              <div className="font-bold text-lg">💳</div>
+              <div>Stripe Verified</div>
+            </div>
+            <div className="text-xs text-gray-600">
+              <div className="font-bold text-lg">⭐</div>
+              <div>4.8/5 Avis clients</div>
+            </div>
+            <div className="text-xs text-gray-600">
+              <div className="font-bold text-lg">🇫🇷</div>
+              <div>Fabriqué en France</div>
+            </div>
           </div>
         </div>
       </div>

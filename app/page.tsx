@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 
 export default function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
+  const [faqSectionOpen, setFaqSectionOpen] = useState(false)
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const [isMobile, setIsMobile] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -45,131 +46,109 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header moderne avec navigation */}
-      <header className={`${isMobile ? 'absolute top-0 left-0 right-0 z-50 py-4' : 'bg-white py-6 shadow-xl border-b border-border-light'}`}>
+      {/* Header transparent avec navigation */}
+      <header className="absolute top-0 left-0 right-0 z-50 py-4 md:py-6">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between">
-            {/* Navigation mobile avec trois points */}
-            <nav className="md:hidden">
+            {/* Menu mobile (trois points) */}
+            <div className="md:hidden">
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="text-[#806947] hover:text-[#6a5638] p-2"
+                className="p-2 text-[#806947] hover:text-[#6a5638] transition-colors"
+                aria-label="Menu"
               >
-                {mobileMenuOpen ? <X className="w-6 h-6" /> : <MoreVertical className="w-6 h-6" />}
+                {mobileMenuOpen ? (
+                  <X className="w-6 h-6" />
+                ) : (
+                  <MoreVertical className="w-6 h-6" />
+                )}
               </button>
-              
-              {/* Menu déroulant mobile */}
-              {mobileMenuOpen && (
-                <div className="absolute top-full left-0 mt-2 ml-4 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-50">
-                  <button
-                    onClick={() => {
-                      document.getElementById('principe')?.scrollIntoView({ behavior: 'smooth' })
-                      setMobileMenuOpen(false)
-                    }}
-                    className="block w-full text-left px-4 py-2 text-[#806947] hover:bg-gray-100 font-medium"
-                  >
-                    Concept
-                  </button>
-                  <Link
-                    href="/tuto"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block px-4 py-2 text-[#806947] hover:bg-gray-100 font-medium"
-                  >
-                    Guide
-                  </Link>
-                  <Link
-                    href="/mariage"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block px-4 py-2 text-[#806947] hover:bg-gray-100 font-medium"
-                  >
-                    Mariage
-                  </Link>
-                </div>
-              )}
-            </nav>
+            </div>
 
             {/* Navigation desktop */}
-            <nav className="hidden md:flex items-center space-x-6">
+            <nav className="hidden md:flex items-center space-x-4 md:space-x-6">
               <button 
                 onClick={() => document.getElementById('principe')?.scrollIntoView({ behavior: 'smooth' })}
-                className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors"
+                className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-sm md:text-base"
               >
                 Concept
               </button>
               <Link 
                 href="/tuto"
-                className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors"
+                className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-sm md:text-base"
               >
                 Guide
               </Link>
               <Link 
                 href="/mariage"
-                className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors"
+                className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-sm md:text-base"
               >
                 Mariage
               </Link>
             </nav>
             
-            {/* Logo REVILA centré */}
+            {/* Logo REVILA au centre */}
             <div className="absolute left-1/2 transform -translate-x-1/2">
-              <h1 className={`text-3xl md:text-4xl font-black ${isMobile ? 'text-[#806947]' : 'text-accent-primary'} tracking-tight`}>
+              <h1 className="text-3xl md:text-4xl font-black text-[#806947] tracking-tight">
                 REVILA
               </h1>
             </div>
             
             {/* Bouton Commander à droite */}
             <div>
-              <Link href="/commander" className={`${isMobile ? 'text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-sm' : ''}`}>
-                {isMobile ? (
-                  'Commander'
-                ) : (
-                  <Button size="sm" className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-6 py-2 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
-                    Commander
-                  </Button>
-                )}
+              <Link 
+                href="/commander"
+                className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-sm md:text-base"
+              >
+                Commander
               </Link>
             </div>
           </div>
+
+          {/* Menu déroulant mobile */}
+          {mobileMenuOpen && (
+            <div className="md:hidden mt-4 pb-4 border-t border-[#806947]/20 pt-4">
+              <nav className="flex flex-col space-y-3">
+                <button 
+                  onClick={() => {
+                    document.getElementById('principe')?.scrollIntoView({ behavior: 'smooth' })
+                    setMobileMenuOpen(false)
+                  }}
+                  className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-left"
+                >
+                  Concept
+                </button>
+                <Link 
+                  href="/tuto"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors"
+                >
+                  Guide
+                </Link>
+                <Link 
+                  href="/mariage"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors"
+                >
+                  Mariage
+                </Link>
+              </nav>
+            </div>
+          )}
         </div>
       </header>
 
-      {/* Bandeau supérieur avec vidéo d'intro en arrière-plan */}
+      {/* Bandeau supérieur avec image de fond */}
       <section 
         className="relative bg-white flex items-center justify-center"
-        style={{ height: isMobile ? 'auto' : 'calc(100vh - 88px)' }}
+        style={{ height: '100vh' }}
       >
-        {/* Vidéo responsive sans encadré */}
-        <video
-          ref={videoRef}
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="object-contain"
-          style={{
-            width: isMobile ? '100vw' : 'auto',
-            height: isMobile ? 'auto' : '100%',
-            maxWidth: '100%',
-            maxHeight: '100%'
-          }}
-        >
-          <source 
-            src={isMobile ? "/Video-header-site-V2-mobile.mp4" : "/Video-header-site-V2.mp4"} 
-            type="video/mp4" 
-          />
-          {/* Fallback pour les navigateurs qui ne supportent pas la vidéo */}
-          <img
-            src="/Aesthetic Download Our App With Phone Mockup Instagram Post.png"
-            alt="Vidéo d'intro REVILA"
-            className="object-contain"
-            style={{
-              width: isMobile ? '100vw' : 'auto',
-              height: isMobile ? 'auto' : '100%',
-              maxWidth: '100%',
-              maxHeight: '100%'
-            }}
-          />
-        </video>
+        {/* Image de fond responsive */}
+        <img
+          src="/frontend-pictures/Simple Lined Watercolor Art Mockup Facebook Post.png"
+          alt="REVILA - Photos magiques"
+          className={isMobile ? "object-cover w-full h-full" : "object-cover w-screen h-screen"}
+        />
       </section>
 
       {/* Section explicative Revila */}
@@ -254,7 +233,7 @@ export default function Home() {
       {/* Section Comment ça marche */}
       <section id="comment-ca-marche" className="py-20 px-4 bg-gradient-to-b from-orange-50 to-white">
         <div className="container mx-auto max-w-6xl">
-          <h3 className="text-4xl md:text-6xl font-bold text-center text-gray-900 mb-16">
+          <h3 className="text-2xl md:text-6xl font-bold text-center text-gray-900 mb-8 md:mb-16">
             Comment ça marche ?
           </h3>
           <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
@@ -291,13 +270,8 @@ export default function Home() {
               <p className="text-lg text-gray-600">Nous imprimons tes photos magiques et on les envoie où tu le souhaites ! Les photos dans une enveloppe design, ou un paquet cadeau personnalisé.</p>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Étapes 3 et 4 déplacées */}
-      <section id="principe" className="py-20 px-4 bg-gradient-to-b from-white to-gray-50">
-        <div className="container mx-auto max-w-6xl">
-          {/* Étape 3 */}
+          
+          {/* Étape 3 - dans la même section */}
           <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
             <div className="order-2 md:order-1">
               <div className="flex items-center gap-4 mb-4">
@@ -332,8 +306,8 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Étape 4 */}
-          <div className="grid md:grid-cols-2 gap-12 items-center">
+          {/* Étape 4 - dans la même section */}
+          <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
             <div className="hidden md:block">
               <video
                 autoPlay
@@ -358,7 +332,7 @@ export default function Home() {
                   4
                 </div>
                 <h4 className="text-3xl md:text-4xl font-bold text-orange-500" style={{ fontFamily: 'var(--font-fredoka)' }}>
-                  Ça y est ! Ton moment revie !
+                  Ça y est ! Ton moment revit !
                 </h4>
               </div>
               <p className="text-lg text-gray-600">
@@ -366,6 +340,19 @@ export default function Home() {
               </p>
             </div>
           </div>
+        </div>
+      </section>
+      
+      {/* Section Principe */}
+      <section id="principe" className="py-20 px-4 bg-gradient-to-b from-white to-gray-50">
+        <div className="container mx-auto max-w-6xl text-center">
+          <h3 className="text-3xl md:text-4xl font-bold text-gray-900 mb-8">
+            Le principe magique
+          </h3>
+          <p className="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
+            Grâce à la technologie NFC intégrée dans nos photos, vos souvenirs prennent vie instantanément. 
+            Posez simplement votre téléphone sur la photo et laissez la magie opérer.
+          </p>
         </div>
       </section>
 
@@ -424,12 +411,34 @@ export default function Home() {
       {/* Section FAQ */}
       <section id="faq" className="py-20 px-4 bg-gradient-to-b from-gray-50 to-white">
         <div className="container mx-auto max-w-4xl">
-
-                      <h3 className="text-3xl md:text-4xl font-bold text-center text-gray-900 mb-12">
+          
+          {/* Sur mobile: titre cliquable, sur desktop: titre normal */}
+          {isMobile ? (
+            <button
+              onClick={() => setFaqSectionOpen(!faqSectionOpen)}
+              className="w-full mb-8"
+            >
+              <div className="flex justify-between items-center bg-white rounded-2xl shadow-md px-6 py-4 hover:bg-gray-50 transition-colors">
+                <h3 className="text-2xl font-bold text-gray-900">
+                  Les réponses à vos questions
+                </h3>
+                <div className={`transition-transform duration-300 ${faqSectionOpen ? 'rotate-180' : ''}`}>
+                  <ChevronDown className="w-6 h-6 text-gray-600" />
+                </div>
+              </div>
+            </button>
+          ) : (
+            <h3 className="text-3xl md:text-4xl font-bold text-center text-gray-900 mb-12">
               Les réponses à vos questions les plus fréquentes
             </h3>
+          )}
           
-          <div className="space-y-4">
+          {/* Questions FAQ - avec animation sur mobile */}
+          <div 
+            className={`space-y-4 transition-all duration-500 ease-in-out ${
+              isMobile ? (faqSectionOpen ? 'opacity-100 max-h-[2000px]' : 'opacity-0 max-h-0 overflow-hidden') : ''
+            }`}
+          >
             {faqItems.map((item, index) => (
               <div key={index} className="bg-white rounded-2xl shadow-md overflow-hidden">
                 <button
@@ -437,17 +446,23 @@ export default function Home() {
                   className="w-full px-6 py-4 text-left flex justify-between items-center hover:bg-gray-50 transition-colors"
                 >
                   <span className="text-lg font-semibold text-gray-900">{item.question}</span>
-                  {openFaq === index ? (
-                    <Minus className="w-5 h-5 text-gray-600" />
-                  ) : (
-                    <Plus className="w-5 h-5 text-gray-600" />
-                  )}
+                  <div className={`transition-transform duration-300 ${openFaq === index ? 'rotate-180' : ''}`}>
+                    {openFaq === index ? (
+                      <Minus className="w-5 h-5 text-gray-600" />
+                    ) : (
+                      <Plus className="w-5 h-5 text-gray-600" />
+                    )}
+                  </div>
                 </button>
-                {openFaq === index && (
-                  <div className="px-6 pb-4">
+                <div 
+                  className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                    openFaq === index ? 'max-h-96' : 'max-h-0'
+                  }`}
+                >
+                  <div className="px-6 pb-4 pt-2">
                     <p className="text-gray-600">{item.answer}</p>
                   </div>
-                )}
+                </div>
               </div>
             ))}
           </div>

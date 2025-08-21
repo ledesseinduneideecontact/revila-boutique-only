@@ -1,5 +1,15 @@
 # CLAUDE.md
 
+## ⚠️ RÈGLE CRITIQUE - NE JAMAIS MODIFIER SANS PERMISSION
+
+**INTERDICTION ABSOLUE** : Ne JAMAIS faire de changements majeurs ou revenir à des versions antérieures sans autorisation explicite de l'utilisateur. Toujours demander confirmation avant de :
+- Changer de branche Git
+- Réinitialiser des fichiers
+- Modifier massivement le code existant
+- Revenir à une version précédente
+
+Cette règle est PRIORITAIRE sur toute autre instruction.
+
 ## 🎯 REVIVE - Photos Magiques NFC
 
 **Principe** : Photos imprimées avec puce NFC → Smartphone posé dessus → Vidéo s'ouvre automatiquement
@@ -184,6 +194,89 @@ const file = new File(['test'], 'test.jpg', { type: 'image/jpeg' })
 // Type MIME menteur, sera rejeté par Supabase
 ```
 
+## 💰 CONVERSION DES PRIX EN CENTIMES (21/08/2025)
+
+### 🎯 Problème identifié
+- Les prix étaient stockés en euros dans Supabase (9.50, 28.30, etc.)
+- Stripe requiert les montants en centimes (950, 2830, etc.)
+- Le code multipliait par 100 à chaque fois → risque d'erreurs d'arrondi
+
+### ✅ Solution implémentée
+**Création de nouvelles colonnes `_cents` dans Supabase :**
+
+#### Tables modifiées
+- **orders** : `total_cents`, `subtotal_cents`, `shipping_cents`, `discount_cents`
+- **order_items** : `unit_price_cents`, `line_total_cents`
+
+#### Script SQL exécuté
+```sql
+-- Supprimer le trigger problématique
+DROP TRIGGER IF EXISTS recalculate_order_totals_trigger ON order_items;
+DROP FUNCTION IF EXISTS recalculate_order_totals() CASCADE;
+
+-- Ajouter les colonnes _cents
+ALTER TABLE orders 
+ADD COLUMN IF NOT EXISTS subtotal_cents INTEGER,
+ADD COLUMN IF NOT EXISTS total_cents INTEGER,
+ADD COLUMN IF NOT EXISTS shipping_cents INTEGER,
+ADD COLUMN IF NOT EXISTS discount_cents INTEGER;
+
+ALTER TABLE order_items
+ADD COLUMN IF NOT EXISTS unit_price_cents INTEGER,
+ADD COLUMN IF NOT EXISTS line_total_cents INTEGER;
+
+-- Remplir avec les valeurs converties
+UPDATE orders 
+SET 
+    subtotal_cents = ROUND(subtotal_amount * 100)::INTEGER,
+    total_cents = ROUND(total_amount * 100)::INTEGER,
+    shipping_cents = ROUND(shipping_cost * 100)::INTEGER,
+    discount_cents = ROUND(discount_amount * 100)::INTEGER;
+
+UPDATE order_items 
+SET 
+    unit_price_cents = ROUND(unit_price * 100)::INTEGER,
+    line_total_cents = ROUND(unit_price * 100)::INTEGER;
+```
+
+### 📦 Modifications du code TypeScript
+
+#### `/api/orders/create-with-payment/route.ts`
+- Ajout des colonnes `_cents` lors de la création de commande
+- Récupération de `total_cents` depuis la DB pour Stripe
+- Plus de calculs `* 100` à répétition
+
+```typescript
+// Création de la commande avec colonnes _cents
+const { data: order } = await supabaseAdmin
+  .from('orders')
+  .insert({
+    // colonnes existantes...
+    subtotal_cents: Math.round(subtotalAmount * 100),
+    total_cents: Math.round(total * 100),
+    shipping_cents: Math.round(shippingCost * 100),
+    discount_cents: Math.round(discountAmount * 100),
+  })
+
+// Utilisation pour Stripe
+const { data: orderWithCents } = await supabaseAdmin
+  .from('orders')
+  .select('total_cents')
+  .eq('id', order.id)
+  .single()
+
+paymentIntent = await stripe.paymentIntents.create({
+  amount: orderWithCents?.total_cents || Math.round(total * 100),
+  // ...
+})
+```
+
+### 🎉 Résultats
+- ✅ Conversion réussie : 8 commandes converties
+- ✅ Cohérence DB/Stripe garantie
+- ✅ Anciennes colonnes intactes (rétrocompatibilité)
+- ✅ Moyenne des commandes : 24.00€ (2400 centimes)
+
 ## 🔧 Système de Déduplication des Webhooks
 
 ### 📁 **Fichiers Clés**
@@ -226,3 +319,58 @@ Body: {"orderId": "uuid"}
 - `⚠️ Webhook [type] déjà traité` = Déduplication effective
 - `✅ === SUCCÈS N8N ===` = N8N déclenché avec succès
 - `❌ === ÉCHEC N8N ===` = Problème N8N à investiguer
+
+## 📦 Sauvegarde du Panier dans Supabase
+
+### IMPORTANT : Chaque élément du panier DOIT être sauvegardé individuellement dans `order_items`
+
+#### Structure de sauvegarde par catégorie :
+
+1. **Photos avec impression** (categorie: null ou "photo")
+   - `item_number` : Position dans la commande (001, 002, etc.)
+   - `photo_gcs_url` : URL de la photo uploadée
+   - `video_gcs_url` : URL de la vidéo associée (si présente)
+   - `unit_price` : Prix de la photo
+   - `quantity` : Quantité commandée
+   - `message_text` : Message personnalisé
+   - `message_signature` : Signature du message
+   - `format` : Format de la photo (10x15, 20x30, etc.)
+   - `with_frame` : Si la photo a un cadre intégré
+   - `cadeau` : Si c'est un cadeau
+   - `nom`, `adresse`, `code_postal`, `ville` : Adresse de livraison si cadeau
+
+2. **Cadres vendus séparément** (categorie: "cadre-XXxXX")
+   - `item_number` : Position dans la commande
+   - `categorie` : "cadre-10x15", "cadre-20x30", ou "cadre-30x45"
+   - `quantity` : Nombre de cadres
+   - `unit_price` : Prix unitaire du cadre (12.90€, 16.90€, ou 19.90€)
+   - `unit_price_cents` : Prix en centimes
+   - `gcs_upload_status` : "not_applicable" (pas de fichiers)
+   - Champs photo/video : NULL
+
+3. **Futures catégories possibles** :
+   - `categorie` : "accessoire-xxx" pour des accessoires
+   - `categorie` : "service-xxx" pour des services additionnels
+
+### Règles de sauvegarde :
+- **Un item = une ligne** dans order_items
+- **Jamais regrouper** les éléments différents
+- **Toujours spécifier** la catégorie pour les non-photos
+- **Conserver tous les détails** même s'ils semblent redondants
+- **Prix en euros ET centimes** pour éviter les erreurs d'arrondi
+
+### Exemple de commande complète :
+```
+order_items:
+├── 001: Photo 10x15 avec cadre intégré (qty: 1)
+├── 002: Photo 20x30 sans cadre (qty: 2)
+├── 003: Photo 10x15 cadeau (qty: 1) avec adresse spécifique
+├── 004: cadre-10x15 (qty: 3) - Cadres vendus séparément
+└── 005: cadre-20x30 (qty: 1) - Cadre vendu séparément
+```
+
+Cette structure permet :
+- Traçabilité complète de chaque élément
+- Calcul précis des prix et réductions
+- Gestion facile des retours/échanges partiels
+- Analytics détaillées par type de produit

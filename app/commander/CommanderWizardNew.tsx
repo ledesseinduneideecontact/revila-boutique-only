@@ -14,7 +14,7 @@ import StepCustomerInfo from './steps-new/StepCustomerInfo'
 import StepPayment from './steps-new/StepPayment'
 import type { FrameSelection } from './steps-new/StepOptions'
 import { toast } from 'sonner'
-import { calculateOrderPricing, CartItemPricing, PhotoFormat, calculateShippingCost } from '@/lib/pricing'
+import { calculateOrderPricing, CartItemPricing, PhotoFormat, calculateShippingCost, getPhotoPrice } from '@/lib/pricing'
 
 export interface PhotoItem {
   id: string
@@ -43,18 +43,8 @@ export interface CartFormat {
   photos: PhotoItem[]
 }
 
-const PRICES = {
-  'carre': { withoutFrame: 7.50, withFrame: 7.50 }, // Pas de cadre pour le carré
-  '10x15': { withoutFrame: 9.50, withFrame: 22.40 },  // 9.50 + 12.90
-  '20x30': { withoutFrame: 18.50, withFrame: 35.40 }, // 18.50 + 16.90
-  '30x45': { withoutFrame: 24.50, withFrame: 44.40 }  // 24.50 + 19.90
-}
-
-const SHIPPING_PRICES = {
-  withoutFrame: 2.99,
-  withFrame: 6.50,
-  perGift: 2.00
-}
+// Les prix sont maintenant centralisés dans lib/pricing.ts
+// pour éviter les incohérences et les erreurs de calcul
 
 const STEPS = [
   { id: 1, title: 'Format', icon: Package, description: 'Choisissez la taille' },
@@ -90,6 +80,13 @@ export default function CommanderWizardNew() {
     postalCode: '',
     city: ''
   })
+  const [promoCode, setPromoCode] = useState('')
+  const [promoDiscount, setPromoDiscount] = useState(0)
+
+  // Scroll en haut de la page à chaque changement d'onglet
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [currentStep])
 
   // Charger depuis sessionStorage ou localStorage
   useEffect(() => {
@@ -310,18 +307,16 @@ export default function CommanderWizardNew() {
     
     cart.forEach(format => {
       format.photos.forEach(photo => {
-        const basePrice = PRICES[format.format][format.withFrame ? 'withFrame' : 'withoutFrame']
-        const framePrice = format.withFrame && format.format !== 'carre' 
-          ? basePrice - PRICES[format.format]['withoutFrame']
-          : 0
+        // IMPORTANT: Utiliser photo.withFrame, pas format.withFrame !
+        const priceInfo = getPhotoPrice(format.format as PhotoFormat, photo.withFrame)
         
         items.push({
           format: format.format as PhotoFormat,
-          withFrame: format.withFrame,
+          withFrame: photo.withFrame,  // Utiliser le withFrame de la photo individuelle
           quantity: photo.quantity,
-          basePrice: format.withFrame ? basePrice - framePrice : basePrice,
-          discountedPrice: format.withFrame ? basePrice - framePrice : basePrice,
-          framePrice: format.withFrame ? framePrice : undefined,
+          basePrice: priceInfo.photoPrice,  // Prix de la photo seule
+          discountedPrice: priceInfo.photoPrice,
+          framePrice: priceInfo.framePrice,  // Prix du cadre si applicable
           isGift: photo.isGift
         })
       })
@@ -357,8 +352,13 @@ export default function CommanderWizardNew() {
     // Recalculer la livraison avec le bon nombre de cadres
     const correctShipping = calculateShippingCost(totalFrameCount, hasLargePhoto)
     
-    // Retourner le total avec la bonne livraison
-    return (pricingData.total - pricingData.shipping) + correctShipping + framesTotal
+    // Retourner le total avec la bonne livraison et la réduction promo
+    return (pricingData.total - pricingData.shipping) + correctShipping + framesTotal - promoDiscount
+  }
+
+  const handlePromoCodeChange = (code: string, discount: number) => {
+    setPromoCode(code)
+    setPromoDiscount(discount)
   }
 
   const getStepTitle = () => {
@@ -403,19 +403,19 @@ export default function CommanderWizardNew() {
             <p className="text-gray-600 mb-6">
               Si vous quittez maintenant, votre commande en cours sera perdue et vous devrez recommencer.
             </p>
-            <div className="flex gap-3">
+            <div className="flex flex-col sm:flex-row gap-3">
               <Button
                 onClick={() => setShowExitConfirm(false)}
                 variant="outline"
-                className="flex-1"
+                className="w-full sm:flex-1"
               >
-                Continuer ma commande
+                <span className="truncate">Continuer ma commande</span>
               </Button>
               <Button
                 onClick={confirmExit}
-                className="flex-1 bg-red-500 hover:bg-red-600 text-white"
+                className="w-full sm:flex-1 bg-red-500 hover:bg-red-600 text-white"
               >
-                Quitter quand même
+                <span className="truncate">Quitter quand même</span>
               </Button>
             </div>
           </div>
@@ -426,35 +426,44 @@ export default function CommanderWizardNew() {
       <div className="bg-white shadow-sm border-b sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              {/* Logo Revila */}
+            <div className="flex items-center gap-2 md:gap-4 flex-1 min-w-0">
+              {/* Icône Home sur mobile */}
               <button
                 onClick={handleHomeClick}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors group"
+                className="md:hidden flex items-center justify-center p-2 rounded-lg hover:bg-gray-100 transition-colors group"
+                aria-label="Retour à l'accueil"
               >
-                <div className="relative">
-                  <span className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                    REVILA
-                  </span>
-                  <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-purple-600 to-pink-600 transform scale-x-0 group-hover:scale-x-100 transition-transform" />
-                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-house w-5 h-5 text-gray-600 group-hover:text-purple-600 transition-colors">
+                  <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path>
+                  <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                </svg>
+              </button>
+              
+              {/* Logo Revila - caché sur mobile */}
+              <button
+                onClick={handleHomeClick}
+                className="hidden md:flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors group"
+              >
+                <h1 className="text-4xl font-black text-accent-primary tracking-tight">
+                  REVILA
+                </h1>
                 <Home className="w-4 h-4 text-gray-600 group-hover:text-purple-600 transition-colors" />
               </button>
               
-              <div className="h-8 w-px bg-gray-300" />
-              <div className="flex items-center gap-2">
+              <div className="hidden md:block h-8 w-px bg-gray-300" />
+              <div className="flex items-center gap-2 min-w-0 flex-1">
                 {canGoBack && (
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => setCurrentStep(currentStep - 1)}
-                    className="flex items-center gap-2"
+                    className="flex items-center gap-1 md:gap-2 flex-shrink-0"
                   >
                     <ChevronLeft className="w-4 h-4" />
-                    Retour
+                    <span className="hidden sm:inline">Retour</span>
                   </Button>
                 )}
-                <h1 className="text-xl font-semibold text-gray-900">
+                <h1 className="text-base sm:text-lg md:text-xl font-semibold text-gray-900 truncate">
                   {getStepTitle()}
                 </h1>
               </div>
@@ -528,7 +537,7 @@ export default function CommanderWizardNew() {
       </div>
 
       {/* Contenu principal */}
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <div className="max-w-6xl mx-auto px-2 sm:px-4 py-4 sm:py-8 commander-mobile-container">
         {currentStep === 1 && (
           <StepFormat onSelect={handleFormatSelect} />
         )}
@@ -583,6 +592,9 @@ export default function CommanderWizardNew() {
             onEditFormat={handleEditFormat}
             onEditFrames={() => setCurrentStep(5)}
             onUpdateFrameQuantity={handleUpdateFrameQuantity}
+            promoCode={promoCode}
+            promoDiscount={promoDiscount}
+            onPromoCodeChange={handlePromoCodeChange}
           />
         )}
         
@@ -590,6 +602,7 @@ export default function CommanderWizardNew() {
           <StepCustomerInfo
             customerInfo={customerInfo}
             onComplete={handleCustomerInfoComplete}
+            onBack={() => setCurrentStep(6)} // Retour au panier
           />
         )}
         
@@ -599,6 +612,9 @@ export default function CommanderWizardNew() {
             frameSelection={frameSelection}
             customerInfo={customerInfo}
             total={calculateTotal()}
+            promoCode={promoCode}
+            promoDiscount={promoDiscount}
+            onBack={() => setCurrentStep(7)} // Retour aux infos
           />
         )}
       </div>

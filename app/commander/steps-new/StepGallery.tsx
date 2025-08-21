@@ -244,12 +244,19 @@ function EditModal({ photo, isOpen, onClose, onSave }: EditModalProps) {
             {photoPreview ? (
               <div className="space-y-2">
                 <div className="relative group">
-                  <img
-                    src={photoPreview}
-                    alt="Aperçu"
-                    className="w-full h-48 object-contain bg-gray-100 rounded-lg cursor-pointer"
+                  <div 
+                    className="w-full bg-gray-100 rounded-lg overflow-hidden cursor-pointer"
+                    style={{ 
+                      aspectRatio: format === 'carre' ? '1 / 1' : (cropConfig?.orientation === 'landscape' ? '1.5 / 1' : '1 / 1.5')
+                    }}
                     onClick={() => photoInputRef.current?.click()}
-                  />
+                  >
+                    <img
+                      src={photoPreview}
+                      alt="Aperçu"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
                   {/* Overlay au survol pour recadrer */}
                   <div 
                     onClick={(e) => {

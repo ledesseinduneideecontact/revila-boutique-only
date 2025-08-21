@@ -32,19 +32,20 @@ export default function ConfirmationModal({
           <h3 className="text-lg font-semibold mb-3">{title}</h3>
           <p className="text-gray-600 mb-6">{message}</p>
           
-          <div className="flex justify-end gap-3">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
             <Button 
               variant="outline" 
               onClick={onCancel}
+              className="w-full sm:w-auto"
             >
-              {cancelText}
+              <span className="truncate">{cancelText}</span>
             </Button>
             <Button 
               variant={confirmVariant}
               onClick={onConfirm}
-              className={confirmVariant === 'destructive' ? 'bg-red-500 hover:bg-red-600' : ''}
+              className={`w-full sm:w-auto ${confirmVariant === 'destructive' ? 'bg-red-500 hover:bg-red-600' : ''}`}
             >
-              {confirmText}
+              <span className="truncate">{confirmText}</span>
             </Button>
           </div>
         </div>

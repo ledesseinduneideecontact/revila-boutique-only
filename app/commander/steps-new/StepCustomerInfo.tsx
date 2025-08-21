@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { User, Mail, Phone, MapPin } from 'lucide-react'
+import { User, Mail, Phone, MapPin, ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 interface CustomerInfo {
@@ -17,9 +17,10 @@ interface CustomerInfo {
 interface StepCustomerInfoProps {
   customerInfo: CustomerInfo
   onComplete: (info: CustomerInfo) => void
+  onBack?: () => void
 }
 
-export default function StepCustomerInfo({ customerInfo, onComplete }: StepCustomerInfoProps) {
+export default function StepCustomerInfo({ customerInfo, onComplete, onBack }: StepCustomerInfoProps) {
   const [formData, setFormData] = useState<CustomerInfo>(customerInfo)
   const [errors, setErrors] = useState<Partial<CustomerInfo>>({})
 
@@ -57,7 +58,20 @@ export default function StepCustomerInfo({ customerInfo, onComplete }: StepCusto
   }
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-2xl mx-auto space-y-4">
+      {/* Bouton Retour */}
+      {onBack && (
+        <Button
+          type="button"
+          onClick={onBack}
+          variant="outline"
+          className="flex items-center gap-2"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Retour au panier
+        </Button>
+      )}
+
       <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-lg p-6 space-y-6">
         <div className="flex items-center gap-3 mb-6">
           <User className="w-6 h-6 text-orange-500" />
