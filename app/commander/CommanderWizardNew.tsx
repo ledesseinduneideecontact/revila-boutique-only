@@ -14,7 +14,7 @@ import StepCustomerInfo from './steps-new/StepCustomerInfo'
 import StepPayment from './steps-new/StepPayment'
 import type { FrameSelection } from './steps-new/StepOptions'
 import { toast } from 'sonner'
-import { calculateOrderPricing, CartItemPricing, PhotoFormat, calculateShippingCost } from '@/lib/pricing'
+import { calculateOrderPricing, CartItemPricing, PhotoFormat, calculateShippingCost, getPhotoPrice } from '@/lib/pricing'
 
 export interface PhotoItem {
   id: string
@@ -43,18 +43,8 @@ export interface CartFormat {
   photos: PhotoItem[]
 }
 
-const PRICES = {
-  'carre': { withoutFrame: 7.50, withFrame: 7.50 }, // Pas de cadre pour le carré
-  '10x15': { withoutFrame: 9.50, withFrame: 22.40 },  // 9.50 + 12.90
-  '20x30': { withoutFrame: 18.50, withFrame: 35.40 }, // 18.50 + 16.90
-  '30x45': { withoutFrame: 24.50, withFrame: 44.40 }  // 24.50 + 19.90
-}
-
-const SHIPPING_PRICES = {
-  withoutFrame: 2.99,
-  withFrame: 6.50,
-  perGift: 2.00
-}
+// Les prix sont maintenant centralisés dans lib/pricing.ts
+// pour éviter les incohérences et les erreurs de calcul
 
 const STEPS = [
   { id: 1, title: 'Format', icon: Package, description: 'Choisissez la taille' },
@@ -90,6 +80,8 @@ export default function CommanderWizardNew() {
     postalCode: '',
     city: ''
   })
+  const [promoCode, setPromoCode] = useState('')
+  const [promoDiscount, setPromoDiscount] = useState(0)
 
   // Charger depuis sessionStorage ou localStorage
   useEffect(() => {
@@ -310,18 +302,16 @@ export default function CommanderWizardNew() {
     
     cart.forEach(format => {
       format.photos.forEach(photo => {
-        const basePrice = PRICES[format.format][format.withFrame ? 'withFrame' : 'withoutFrame']
-        const framePrice = format.withFrame && format.format !== 'carre' 
-          ? basePrice - PRICES[format.format]['withoutFrame']
-          : 0
+        // IMPORTANT: Utiliser photo.withFrame, pas format.withFrame !
+        const priceInfo = getPhotoPrice(format.format as PhotoFormat, photo.withFrame)
         
         items.push({
           format: format.format as PhotoFormat,
-          withFrame: format.withFrame,
+          withFrame: photo.withFrame,  // Utiliser le withFrame de la photo individuelle
           quantity: photo.quantity,
-          basePrice: format.withFrame ? basePrice - framePrice : basePrice,
-          discountedPrice: format.withFrame ? basePrice - framePrice : basePrice,
-          framePrice: format.withFrame ? framePrice : undefined,
+          basePrice: priceInfo.photoPrice,  // Prix de la photo seule
+          discountedPrice: priceInfo.photoPrice,
+          framePrice: priceInfo.framePrice,  // Prix du cadre si applicable
           isGift: photo.isGift
         })
       })
@@ -357,8 +347,13 @@ export default function CommanderWizardNew() {
     // Recalculer la livraison avec le bon nombre de cadres
     const correctShipping = calculateShippingCost(totalFrameCount, hasLargePhoto)
     
-    // Retourner le total avec la bonne livraison
-    return (pricingData.total - pricingData.shipping) + correctShipping + framesTotal
+    // Retourner le total avec la bonne livraison et la réduction promo
+    return (pricingData.total - pricingData.shipping) + correctShipping + framesTotal - promoDiscount
+  }
+
+  const handlePromoCodeChange = (code: string, discount: number) => {
+    setPromoCode(code)
+    setPromoDiscount(discount)
   }
 
   const getStepTitle = () => {
@@ -580,6 +575,9 @@ export default function CommanderWizardNew() {
             onEditFormat={handleEditFormat}
             onEditFrames={() => setCurrentStep(5)}
             onUpdateFrameQuantity={handleUpdateFrameQuantity}
+            promoCode={promoCode}
+            promoDiscount={promoDiscount}
+            onPromoCodeChange={handlePromoCodeChange}
           />
         )}
         
@@ -587,6 +585,7 @@ export default function CommanderWizardNew() {
           <StepCustomerInfo
             customerInfo={customerInfo}
             onComplete={handleCustomerInfoComplete}
+            onBack={() => setCurrentStep(6)} // Retour au panier
           />
         )}
         
@@ -596,6 +595,9 @@ export default function CommanderWizardNew() {
             frameSelection={frameSelection}
             customerInfo={customerInfo}
             total={calculateTotal()}
+            promoCode={promoCode}
+            promoDiscount={promoDiscount}
+            onBack={() => setCurrentStep(7)} // Retour aux infos
           />
         )}
       </div>

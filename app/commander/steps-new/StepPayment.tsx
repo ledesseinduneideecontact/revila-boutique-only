@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { CreditCard, Lock, CheckCircle, Shield, Truck, ArrowLeft, Tag, Check } from 'lucide-react'
+import { CreditCard, Lock, CheckCircle, Shield, Truck, ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { loadStripe } from '@stripe/stripe-js'
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js'
@@ -24,16 +24,15 @@ interface StepPaymentProps {
   }
   total: number
   onBack?: () => void
+  promoCode?: string
+  promoDiscount?: number
 }
 
-function PaymentForm({ cart, frameSelection, customerInfo, total, onBack }: StepPaymentProps) {
+function PaymentForm({ cart, frameSelection, customerInfo, total, onBack, promoCode = '', promoDiscount = 0 }: StepPaymentProps) {
   const stripe = useStripe()
   const elements = useElements()
   const [isProcessing, setIsProcessing] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [promoCode, setPromoCode] = useState('')
-  const [isPromoValid, setIsPromoValid] = useState<boolean | null>(null)
-  const [promoDiscount, setPromoDiscount] = useState(0)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -50,9 +49,9 @@ function PaymentForm({ cart, frameSelection, customerInfo, total, onBack }: Step
       // Ajouter les informations client
       formData.append('customerInfo', JSON.stringify(customerInfo))
       
-      // Ajouter le montant total calculé avec réduction
-      formData.append('total', (total - promoDiscount).toString())
-      if (promoCode && isPromoValid) {
+      // Ajouter le montant total (déjà calculé avec réduction dans le parent)
+      formData.append('total', total.toString())
+      if (promoCode && promoDiscount > 0) {
         formData.append('promoCode', promoCode)
         formData.append('promoDiscount', promoDiscount.toString())
       }
@@ -203,67 +202,6 @@ function PaymentForm({ cart, frameSelection, customerInfo, total, onBack }: Step
             </div>
           </div>
 
-          {/* Section Code Promo */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Code promo ou parrainage (optionnel)
-            </label>
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <Tag className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input
-                  type="text"
-                  value={promoCode}
-                  onChange={(e) => {
-                    setPromoCode(e.target.value.toUpperCase())
-                    setIsPromoValid(null)
-                    setPromoDiscount(0)
-                  }}
-                  placeholder="CODE2025"
-                  className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-                />
-              </div>
-              <Button
-                type="button"
-                onClick={() => {
-                  // Simulation de validation du code promo
-                  if (promoCode) {
-                    // Codes de test
-                    if (promoCode === 'REVIVE10') {
-                      setIsPromoValid(true)
-                      setPromoDiscount(total * 0.10) // 10% de réduction
-                    } else if (promoCode === 'PARRAIN20') {
-                      setIsPromoValid(true)
-                      setPromoDiscount(total * 0.20) // 20% de réduction
-                    } else if (promoCode === 'NOEL2025') {
-                      setIsPromoValid(true)
-                      setPromoDiscount(5) // 5€ de réduction
-                    } else {
-                      setIsPromoValid(false)
-                      setPromoDiscount(0)
-                    }
-                  }
-                }}
-                variant="outline"
-                className="px-4"
-                disabled={!promoCode || isProcessing}
-              >
-                Appliquer
-              </Button>
-            </div>
-            {isPromoValid === true && (
-              <p className="text-sm text-green-600 mt-1 flex items-center gap-1">
-                <Check className="w-3 h-3" />
-                Code promo appliqué ! Vous économisez {promoDiscount.toFixed(2)}€
-              </p>
-            )}
-            {isPromoValid === false && (
-              <p className="text-sm text-red-600 mt-1">
-                Code promo invalide ou expiré
-              </p>
-            )}
-          </div>
-
           {error && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-3">
               <p className="text-sm text-red-600">{error}</p>
@@ -271,32 +209,17 @@ function PaymentForm({ cart, frameSelection, customerInfo, total, onBack }: Step
           )}
 
           <div className="bg-gray-50 rounded-lg p-4">
-            {promoDiscount > 0 && (
-              <div className="space-y-2 mb-3 pb-3 border-b border-gray-200">
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-gray-600">Sous-total</span>
-                  <span className="text-gray-800">{total.toFixed(2)}€</span>
-                </div>
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-green-600 flex items-center gap-1">
-                    <Tag className="w-3 h-3" />
-                    Réduction ({promoCode})
-                  </span>
-                  <span className="text-green-600">-{promoDiscount.toFixed(2)}€</span>
-                </div>
-              </div>
-            )}
             <div className="flex justify-between items-center mb-2">
               <span className="text-lg font-semibold">Total à payer</span>
-              <div className="text-right">
-                {promoDiscount > 0 && (
-                  <span className="text-sm text-gray-400 line-through block">{total.toFixed(2)}€</span>
-                )}
-                <span className="text-2xl font-bold text-orange-600">{(total - promoDiscount).toFixed(2)}€</span>
-              </div>
+              <span className="text-2xl font-bold text-orange-600">{total.toFixed(2)}€</span>
             </div>
             <p className="text-xs text-gray-600">
               Inclut la TVA et les frais de livraison
+              {promoCode && promoDiscount > 0 && (
+                <span className="block text-green-600 mt-1">
+                  Code promo {promoCode} appliqué (-{promoDiscount.toFixed(2)}€)
+                </span>
+              )}
             </p>
           </div>
 
@@ -305,7 +228,7 @@ function PaymentForm({ cart, frameSelection, customerInfo, total, onBack }: Step
             disabled={!stripe || isProcessing}
             className="w-full bg-orange-500 hover:bg-orange-600 text-white py-6 text-lg"
           >
-            {isProcessing ? 'Traitement en cours...' : `Payer ${(total - promoDiscount).toFixed(2)}€`}
+            {isProcessing ? 'Traitement en cours...' : `Payer ${total.toFixed(2)}€`}
           </Button>
 
           <div className="flex items-center justify-center gap-2 text-sm text-gray-600">

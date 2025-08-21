@@ -70,6 +70,13 @@ export default function StepUpload({ format, onComplete, editingPhoto }: StepUpl
   }
 
   const handleFile = (file: File) => {
+    const MAX_SIZE = 200 * 1024 * 1024 // 200MB
+    
+    if (file.size > MAX_SIZE) {
+      alert(`Le fichier est trop volumineux. Taille maximum : 200MB`)
+      return
+    }
+    
     if (file.type.startsWith('image/')) {
       setOriginalFile(file) // Garde le fichier original
       const url = URL.createObjectURL(file)
@@ -201,17 +208,24 @@ export default function StepUpload({ format, onComplete, editingPhoto }: StepUpl
               onChange={handlePhotoChange}
             />
             <p className="text-xs text-gray-500 mt-4">
-              Formats acceptés : JPEG, PNG, WebP (max 10 MB)
+              Formats acceptés : JPEG, PNG, WebP (max 200 MB)
             </p>
           </div>
         ) : (
           <div className="space-y-4">
             <div className="relative">
-              <img
-                src={croppedPreview}
-                alt="Aperçu recadré"
-                className="w-full h-64 object-contain rounded-lg bg-gray-100"
-              />
+              <div 
+                className="w-full rounded-lg bg-gray-100 overflow-hidden"
+                style={{ 
+                  aspectRatio: format === 'carre' ? '1 / 1' : (orientation === 'portrait' ? '1 / 1.5' : '1.5 / 1')
+                }}
+              >
+                <img
+                  src={croppedPreview}
+                  alt="Aperçu recadré"
+                  className="w-full h-full object-cover"
+                />
+              </div>
               <div className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg shadow-sm">
                 <span className="text-xs font-medium text-gray-700">
                   {orientation === 'portrait' ? 'Portrait' : 'Paysage'}
@@ -270,7 +284,7 @@ export default function StepUpload({ format, onComplete, editingPhoto }: StepUpl
               onChange={handleVideoChange}
             />
             <p className="text-xs text-gray-500 mt-2">
-              MP4, WebM, MOV (max 50 MB)
+              MP4, WebM, MOV (max 200 MB)
             </p>
           </div>
         ) : (

@@ -153,7 +153,7 @@ export default function CartItemBlock({
           {isPreviewReady && (
           <div className={`space-y-4 transition-all duration-300 ${isPreviewReady ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4 pointer-events-none'}`}>
             <div className="w-full max-w-[360px] mx-auto border border-gray-200 overflow-hidden bg-[#F3F3F3]">
-                <div className="w-full relative" style={{ aspectRatio: item.orientation === 'landscape' ? '3 / 2' : '2 / 3' }}>
+                <div className="w-full relative" style={{ aspectRatio: item.orientation === 'landscape' ? '1.5 / 1' : '1 / 1.5' }}>
                   {!isPreviewPlaying && !!item.videoPreview && (
                     <div className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center">
                       <div className="bg-black/60 text-white rounded-full px-3 py-1 flex items-center gap-2 shadow">

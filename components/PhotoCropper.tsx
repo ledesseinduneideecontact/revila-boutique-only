@@ -42,8 +42,8 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initi
 
   // Ratio selon le format choisi
   const [orientation, setOrientation] = useState<'portrait' | 'landscape'>(initialConfig?.orientation || initialOrientation)
-  // Format carré = ratio 1:1, autres formats = ratio 2:3
-  const PHOTO_ASPECT_RATIO = format === 'carre' ? 1 : (orientation === 'portrait' ? 2 / 3 : 3 / 2)
+  // Format carré = ratio 1:1, autres formats = ratio 1:1.5 (10x15, 20x30, 30x45)
+  const PHOTO_ASPECT_RATIO = format === 'carre' ? 1 : (orientation === 'portrait' ? 1 / 1.5 : 1.5 / 1)
 
   const onCropCompleteCallback = useCallback(
     (croppedArea: Area, croppedAreaPixels: Area) => {
@@ -90,9 +90,16 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initi
           targetWidth = 1200
           targetHeight = 1200
         } else {
-          // Formats rectangulaires
-          targetWidth = orientation === 'portrait' ? Math.round(longSide * (2/3)) : longSide
-          targetHeight = orientation === 'portrait' ? longSide : Math.round(longSide * (2/3))
+          // Formats rectangulaires avec rapport exact 1:1.5
+          if (orientation === 'portrait') {
+            // Portrait : largeur = longSide / 1.5
+            targetWidth = 1200  // 1800 / 1.5 = 1200
+            targetHeight = 1800 // côté long
+          } else {
+            // Paysage : hauteur = longSide / 1.5
+            targetWidth = 1800  // côté long
+            targetHeight = 1200 // 1800 / 1.5 = 1200
+          }
         }
         
         canvas.width = targetWidth
