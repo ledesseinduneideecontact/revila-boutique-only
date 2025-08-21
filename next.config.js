@@ -5,6 +5,12 @@ const nextConfig = {
   generateBuildId: async () => {
     return 'build-' + Date.now()
   },
+  // Configuration pour accepter des fichiers jusqu'à 200MB
+  experimental: {
+    serverActions: {
+      bodySizeLimit: '200mb',
+    },
+  },
 }
 
 module.exports = nextConfig

@@ -185,6 +185,64 @@ function CheckoutForm({
           </span>
         )}
       </Button>
+
+      {/* Garanties de sécurité */}
+      <div className="mt-8 space-y-4">
+        <div className="flex items-center justify-center gap-8 text-sm text-gray-600">
+          <div className="flex items-center gap-2">
+            <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>Paiement 100% sécurisé</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            <span>SSL/TLS 256 bits</span>
+          </div>
+        </div>
+
+        <div className="bg-gray-50 rounded-xl p-6 border border-gray-200">
+          <h3 className="font-semibold text-center mb-4">Vos garanties</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div className="flex items-start gap-2">
+              <svg className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+              <div>
+                <p className="font-medium">Livraison garantie</p>
+                <p className="text-gray-600 text-xs">Sous 7-10 jours ouvrés</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2">
+              <svg className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+              <div>
+                <p className="font-medium">Satisfait ou remboursé</p>
+                <p className="text-gray-600 text-xs">Garantie 30 jours</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2">
+              <svg className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+              <div>
+                <p className="font-medium">Service client</p>
+                <p className="text-gray-600 text-xs">7j/7 par email</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="text-center">
+          <p className="text-xs text-gray-500">
+            En validant cette commande, vous acceptez nos{' '}
+            <a href="#" className="underline hover:text-gray-700">conditions générales de vente</a>
+          </p>
+        </div>
+      </div>
     </form>
   )
 }

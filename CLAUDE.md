@@ -309,3 +309,58 @@ Body: {"orderId": "uuid"}
 - `⚠️ Webhook [type] déjà traité` = Déduplication effective
 - `✅ === SUCCÈS N8N ===` = N8N déclenché avec succès
 - `❌ === ÉCHEC N8N ===` = Problème N8N à investiguer
+
+## 📦 Sauvegarde du Panier dans Supabase
+
+### IMPORTANT : Chaque élément du panier DOIT être sauvegardé individuellement dans `order_items`
+
+#### Structure de sauvegarde par catégorie :
+
+1. **Photos avec impression** (categorie: null ou "photo")
+   - `item_number` : Position dans la commande (001, 002, etc.)
+   - `photo_gcs_url` : URL de la photo uploadée
+   - `video_gcs_url` : URL de la vidéo associée (si présente)
+   - `unit_price` : Prix de la photo
+   - `quantity` : Quantité commandée
+   - `message_text` : Message personnalisé
+   - `message_signature` : Signature du message
+   - `format` : Format de la photo (10x15, 20x30, etc.)
+   - `with_frame` : Si la photo a un cadre intégré
+   - `cadeau` : Si c'est un cadeau
+   - `nom`, `adresse`, `code_postal`, `ville` : Adresse de livraison si cadeau
+
+2. **Cadres vendus séparément** (categorie: "cadre-XXxXX")
+   - `item_number` : Position dans la commande
+   - `categorie` : "cadre-10x15", "cadre-20x30", ou "cadre-30x45"
+   - `quantity` : Nombre de cadres
+   - `unit_price` : Prix unitaire du cadre (12.90€, 16.90€, ou 19.90€)
+   - `unit_price_cents` : Prix en centimes
+   - `gcs_upload_status` : "not_applicable" (pas de fichiers)
+   - Champs photo/video : NULL
+
+3. **Futures catégories possibles** :
+   - `categorie` : "accessoire-xxx" pour des accessoires
+   - `categorie` : "service-xxx" pour des services additionnels
+
+### Règles de sauvegarde :
+- **Un item = une ligne** dans order_items
+- **Jamais regrouper** les éléments différents
+- **Toujours spécifier** la catégorie pour les non-photos
+- **Conserver tous les détails** même s'ils semblent redondants
+- **Prix en euros ET centimes** pour éviter les erreurs d'arrondi
+
+### Exemple de commande complète :
+```
+order_items:
+├── 001: Photo 10x15 avec cadre intégré (qty: 1)
+├── 002: Photo 20x30 sans cadre (qty: 2)
+├── 003: Photo 10x15 cadeau (qty: 1) avec adresse spécifique
+├── 004: cadre-10x15 (qty: 3) - Cadres vendus séparément
+└── 005: cadre-20x30 (qty: 1) - Cadre vendu séparément
+```
+
+Cette structure permet :
+- Traçabilité complète de chaque élément
+- Calcul précis des prix et réductions
+- Gestion facile des retours/échanges partiels
+- Analytics détaillées par type de produit

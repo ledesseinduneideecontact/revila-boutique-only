@@ -91,12 +91,14 @@ export async function POST(request: NextRequest) {
     const totalStr = formData.get('total') as string
     const promoCode = formData.get('promoCode') as string | null
     const promoDiscountStr = formData.get('promoDiscount') as string
+    const frameSelectionStr = formData.get('frameSelection') as string | null
     
     console.log('📊 Form data parsed:', {
       hasCustomerInfo: !!customerInfoStr,
       total: totalStr,
       hasPromoCode: !!promoCode,
-      promoDiscount: promoDiscountStr
+      promoDiscount: promoDiscountStr,
+      hasFrameSelection: !!frameSelectionStr
     })
     
     if (!customerInfoStr || !totalStr) {
@@ -110,6 +112,7 @@ export async function POST(request: NextRequest) {
     const customerInfo = JSON.parse(customerInfoStr)
     const total = parseFloat(totalStr)
     const promoDiscount = promoDiscountStr ? parseFloat(promoDiscountStr) : 0
+    const frameSelection = frameSelectionStr ? JSON.parse(frameSelectionStr) : null
 
     // Validation du code promo côté serveur
     const promoValidation = validatePromoCode(promoCode)
@@ -424,6 +427,56 @@ export async function POST(request: NextRequest) {
       }
       
       itemIndex++
+    }
+
+    // Ajouter les cadres séparés comme order_items
+    if (frameSelection) {
+      console.log('🖼️ Processing frame selection:', frameSelection)
+      
+      const framePrices = {
+        '10x15': 12.90,
+        '20x30': 16.90,
+        '30x45': 19.90
+      }
+      
+      for (const [format, quantity] of Object.entries(frameSelection)) {
+        if (quantity > 0) {
+          const framePrice = framePrices[format as keyof typeof framePrices]
+          
+          // Créer une ligne par cadre (car pas de colonne quantity)
+          for (let i = 0; i < quantity; i++) {
+            const position = (itemIndex + 1).toString().padStart(3, '0')
+            
+            console.log(`📦 Creating frame order item ${i + 1}/${quantity}: cadre-${format}`)
+            
+            const { error: frameError } = await supabaseAdmin
+              .from('order_items')
+              .insert({
+                order_id: order.id,
+                item_number: position,
+                categorie: `cadre-${format}`, // Par exemple: cadre-10x15
+                // Pas de colonne quantity, chaque cadre = une ligne
+                unit_price: framePrice,
+                unit_price_cents: Math.round(framePrice * 100),
+                // Pas de photos/vidéos pour les cadres
+                photo_gcs_url: null,
+                video_gcs_url: null,
+                photo_filename: null,
+                video_filename: null,
+                gcs_upload_status: 'not_applicable'
+                // Note: pas de colonnes format ni with_frame dans order_items
+              })
+            
+            if (frameError) {
+              console.error(`❌ Frame order item creation error:`, frameError)
+              throw new Error(`Frame order item insert failed: ${frameError.message}`)
+            }
+            
+            console.log(`✅ Frame order item ${position} created: cadre-${format}`)
+            itemIndex++
+          }
+        }
+      }
     }
 
     // Créer le PaymentIntent Stripe avec gestion d'erreur améliorée
