@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
-import { Gift, Users, Heart, Calendar, Briefcase, PartyPopper, Camera, Smartphone, ChevronDown, Plus, Minus, CheckCircle, AlertCircle, Info, MoreVertical, X } from 'lucide-react'
+import { Gift, Users, Heart, Calendar, Briefcase, PartyPopper, Camera, Smartphone, ChevronDown, Plus, Minus, CheckCircle, AlertCircle, Info, MoreVertical, X, Menu } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export default function Home() {
@@ -60,7 +60,7 @@ export default function Home() {
                 {mobileMenuOpen ? (
                   <X className="w-6 h-6" />
                 ) : (
-                  <MoreVertical className="w-6 h-6" />
+                  <Menu className="w-6 h-6" />
                 )}
               </button>
             </div>
@@ -89,8 +89,8 @@ export default function Home() {
             
             {/* Logo REVILA au centre */}
             <div className="absolute left-1/2 transform -translate-x-1/2">
-              <h1 className="text-3xl md:text-4xl font-black text-[#806947] tracking-tight">
-                REVILA
+              <h1 className="text-3xl md:text-4xl font-black text-[#806947] tracking-tight" style={{fontFamily: 'Boston Angel, serif'}}>
+                Revila
               </h1>
             </div>
             
@@ -105,32 +105,51 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Menu déroulant mobile */}
+          {/* Menu déroulant mobile plein écran */}
           {mobileMenuOpen && (
-            <div className="md:hidden mt-4 pb-4 border-t border-[#806947]/20 pt-4">
-              <nav className="flex flex-col space-y-3">
+            <div className="md:hidden fixed inset-0 bg-white z-[60] flex flex-col">
+              {/* Header du menu mobile avec croix */}
+              <div className="flex justify-between items-center p-4 border-b">
+                <h2 className="text-2xl font-bold text-[#806947]">Menu</h2>
+                <button
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="p-2 text-[#806947] hover:text-[#6a5638] transition-colors"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+              
+              {/* Navigation mobile */}
+              <nav className="flex-1 flex flex-col justify-center px-8 space-y-8">
                 <button 
                   onClick={() => {
                     document.getElementById('principe')?.scrollIntoView({ behavior: 'smooth' })
                     setMobileMenuOpen(false)
                   }}
-                  className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-left"
+                  className="text-2xl text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-center py-4"
                 >
                   Concept
                 </button>
                 <Link 
                   href="/tuto"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors"
+                  className="text-2xl text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-center py-4"
                 >
                   Guide
                 </Link>
                 <Link 
                   href="/mariage"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors"
+                  className="text-2xl text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-center py-4"
                 >
                   Mariage
+                </Link>
+                <Link 
+                  href="/commander"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-2xl text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-center py-4 border-t pt-8"
+                >
+                  Commander
                 </Link>
               </nav>
             </div>
@@ -155,7 +174,7 @@ export default function Home() {
       <section className="py-16 px-4 bg-gradient-to-b from-white to-gray-50">
         <div className="container mx-auto max-w-4xl text-center">
           <img 
-            src="/frontend-pictures/Simple Lined Watercolor Art Mockup Facebook Post (3).png"
+            src={isMobile ? "/frontend-pictures/Simple Lined Watercolor Art Mockup Facebook Post (5).png" : "/frontend-pictures/Simple Lined Watercolor Art Mockup Facebook Post (3).png"}
             alt="Qu'est-ce que Revila ?"
             className="w-full h-auto rounded-lg shadow-lg"
           />
@@ -229,7 +248,7 @@ export default function Home() {
       </div>
 
       {/* Section Comment ça marche */}
-      <section id="comment-ca-marche" className="py-20 px-4 bg-gradient-to-b from-orange-50 to-white">
+      <section id="comment-ca-marche" className="hidden md:block py-20 px-4 bg-gradient-to-b from-orange-50 to-white">
         <div className="container mx-auto max-w-6xl">
           <h3 className="text-2xl md:text-6xl font-bold text-center text-gray-900 mb-8 md:mb-16">
             Comment ça marche ?
@@ -342,7 +361,7 @@ export default function Home() {
       </section>
       
       {/* Section Principe */}
-      <section id="principe" className="py-20 px-4 bg-gradient-to-b from-white to-gray-50">
+      <section id="principe" className="hidden md:block py-20 px-4 bg-gradient-to-b from-white to-gray-50">
         <div className="container mx-auto max-w-6xl text-center">
           <h3 className="text-3xl md:text-4xl font-bold text-gray-900 mb-8">
             Le principe magique
@@ -376,7 +395,7 @@ export default function Home() {
       </section>
 
       {/* Section Call-to-Action avec image de fond */}
-      <section className="relative py-16 md:py-20 bg-gradient-to-br from-orange-500 via-red-500 to-pink-500">
+      <section className="relative py-16 md:py-20" style={{backgroundColor: '#c4b4a2'}}>
         
         {/* Contenu centré */}
         <div className="relative z-10 container mx-auto px-4 text-center">
@@ -390,13 +409,13 @@ export default function Home() {
             
             {/* Boutons stylés */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <Button asChild size="lg" className="bg-white hover:bg-gray-100 text-gray-800 px-6 md:px-10 py-4 md:py-6 text-lg md:text-2xl rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 font-bold">
+              <Button asChild size="lg" className="bg-white hover:bg-gray-100 text-gray-800 rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 font-bold px-4 md:px-10 py-4 md:py-6 text-base md:text-2xl mx-4">
                 <Link href="/commander">
-                  Je commande mes photos magiques
+                  Je commande
                 </Link>
               </Button>
               
-              <Button asChild size="lg" className="bg-transparent hover:bg-white/20 text-white px-8 py-4 text-lg rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 font-medium border-2 border-white">
+              <Button asChild size="lg" className="bg-white hover:bg-gray-100 text-gray-800 px-4 md:px-8 py-4 text-base md:text-lg rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 font-medium mx-4">
                 <Link href="/mariage">
                   💍 Découvrir la formule mariage
                 </Link>
@@ -407,7 +426,7 @@ export default function Home() {
       </section>
 
       {/* Section FAQ */}
-      <section id="faq" className="py-20 px-4 bg-gradient-to-b from-gray-50 to-white">
+      <section id="faq" className="py-8 md:py-20 px-4 bg-gradient-to-b from-gray-50 to-white">
         <div className="container mx-auto max-w-4xl">
           
           {/* Sur mobile: titre cliquable, sur desktop: titre normal */}

@@ -254,7 +254,7 @@ function EditModal({ photo, isOpen, onClose, onSave }: EditModalProps) {
                     <img
                       src={photoPreview}
                       alt="Aperçu"
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                     />
                   </div>
                   {/* Overlay au survol pour recadrer */}
@@ -781,16 +781,21 @@ export default function StepGallery({ photos, format, onUpdate, onNext, onAddPho
                       <img 
                         src={photo.photoPreview} 
                         alt="Photo"
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-contain"
                       />
                     </div>
                   ) : (
-                    // Style normal pour les autres formats
-                    <img 
-                      src={photo.photoPreview} 
-                      alt="Photo"
-                      className="w-full h-full object-cover"
-                    />
+                    // Style normal pour les autres formats - respecter le ratio
+                    <div className="aspect-square bg-gray-100 flex items-center justify-center">
+                      <img 
+                        src={photo.photoPreview} 
+                        alt="Photo"
+                        className="max-w-full max-h-full object-contain"
+                        style={{
+                          aspectRatio: photo.cropConfig?.orientation === 'landscape' ? '1.5 / 1' : '1 / 1.5'
+                        }}
+                      />
+                    </div>
                   )}
                   
                   {/* Eye icon for preview only */}

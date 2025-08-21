@@ -444,8 +444,8 @@ export default function CommanderWizardNew() {
                 onClick={handleHomeClick}
                 className="hidden md:flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors group"
               >
-                <h1 className="text-4xl font-black text-accent-primary tracking-tight">
-                  REVILA
+                <h1 className="text-4xl font-black text-black tracking-tight" style={{fontFamily: 'Boston Angel, serif'}}>
+                  Revila
                 </h1>
                 <Home className="w-4 h-4 text-gray-600 group-hover:text-purple-600 transition-colors" />
               </button>
