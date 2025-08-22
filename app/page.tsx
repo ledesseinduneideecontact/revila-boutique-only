@@ -101,11 +101,11 @@ export default function Home() {
               </h1>
             </div>
             
-            {/* Bouton Commander à droite */}
+            {/* Bouton Commander à droite - responsive */}
             <div>
               <Link 
                 href="/commander"
-                className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-white hover:bg-gray-100 text-gray-800 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 font-bold px-4 py-2 text-sm md:text-base"
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-white hover:bg-gray-100 text-gray-800 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 font-bold px-2 xs:px-3 sm:px-4 py-1 xs:py-1.5 sm:py-2 text-[10px] xs:text-xs sm:text-sm md:text-base"
               >
                 Je commande
               </Link>
@@ -171,7 +171,7 @@ export default function Home() {
       >
         {/* Image de fond responsive - clickable sur mobile */}
         <img
-          src="/frontend-pictures/openart-a8532219d9da42fd8ce13437a13dec1a_raw.jpg"
+          src={isMobile ? "/frontend-pictures/hero-mobile-new.jpg" : "/frontend-pictures/openart-a8532219d9da42fd8ce13437a13dec1a_raw.jpg"}
           alt="REVILA - Photos magiques"
           className={isMobile ? "object-cover w-full h-full cursor-pointer" : "object-cover w-[100vw] h-screen"}
           onClick={isMobile ? () => {
@@ -182,7 +182,7 @@ export default function Home() {
       </section>
 
       {/* Section explicative Revila */}
-      <section id="principe" className="py-16 px-4 bg-gradient-to-b from-white to-gray-50">
+      <section id="principe" className="py-8 md:py-16 px-4 bg-gradient-to-b from-white to-gray-50">
         <div className="container mx-auto max-w-4xl text-center">
           <img 
             src={isMobile ? "/frontend-pictures/decouvrir-revila-mobile.png" : "/frontend-pictures/Simple Lined Watercolor Art Mockup Facebook Post (3).png"}
@@ -191,8 +191,8 @@ export default function Home() {
           />
           {/* Vidéo déplacée ici sur mobile uniquement */}
           {isMobile && (
-            <div className="mt-8">
-              <h3 className="text-2xl font-bold text-gray-900 mb-4 text-center" style={{fontFamily: 'Boston Angel, serif'}}>
+            <div className="mt-12">
+              <h3 className="text-2xl font-bold text-gray-900 mb-8 text-center pt-8" style={{fontFamily: 'Boston Angel, serif'}}>
                 Découvrez le concept en vidéo
               </h3>
               <video
@@ -211,7 +211,7 @@ export default function Home() {
       </section>
 
       {/* Section Cadeau parfait - Remplacée par image */}
-      <section className="relative p-8 bg-gray-50">
+      <section className="relative p-4 md:p-8 bg-gray-50">
         <img 
           src={isMobile ? "/frontend-pictures/cadeau-section-mobile.png" : "/frontend-pictures/cadeau-section-desktop.png"}
           alt="Le cadeau parfait pour toutes les occasions"

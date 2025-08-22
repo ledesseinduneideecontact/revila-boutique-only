@@ -44,7 +44,8 @@
       "Bash(move \"Capture d''écran 2025-08-20 à 18.10.51.png\" \"iphone-posez-glissez.png\")",
       "Bash(move \"Capture d''écran 2025-08-20 à 18.11.27.png\" \"iphone-revivez.png\")",
       "Bash(move \"Capture d''écran 2025-08-20 à 18.19.21.png\" \"android-capteur-nfc.png\")",
-      "Bash(move \"Capture d''écran 2025-08-20 à 18.22.02.png\" \"android-posez-glissez.png\")"
+      "Bash(move \"Capture d''écran 2025-08-20 à 18.22.02.png\" \"android-posez-glissez.png\")",
+      "Bash(npm run lint)"
     ],
     "deny": []
   }

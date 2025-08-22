@@ -80,7 +80,10 @@ export async function POST(request: NextRequest) {
       .select(`
         item_number,
         categorie,
+        quantity,
         unit_price,
+        unit_price_cents,
+        line_total_cents,
         photo_filename,
         video_filename,
         message_text,

@@ -28,7 +28,10 @@ interface OrderDetails {
   items: Array<{
     item_number: string
     categorie?: string
+    quantity?: number
     unit_price: number
+    unit_price_cents?: number
+    line_total_cents?: number
     photo_filename?: string
     video_filename?: string
     message_text?: string
@@ -115,6 +118,10 @@ export default function MaCommandePage() {
     if (item.categorie?.startsWith('cadre-')) {
       const format = item.categorie.replace('cadre-', '')
       return `Cadre ${format.replace('x', '×')} cm`
+    }
+    if (item.categorie?.startsWith('photo-')) {
+      const format = item.categorie.replace('photo-', '')
+      return `Photo ${format.replace('x', '×')} cm`
     }
     return item.photo_filename ? 'Photo personnalisée' : 'Article'
   }
@@ -405,7 +412,12 @@ export default function MaCommandePage() {
                 {orderDetails.items.map((item, index) => (
                   <div key={index} className="flex justify-between items-start py-3 border-b last:border-0">
                     <div className="flex-1">
-                      <p className="font-medium">{getItemDescription(item)}</p>
+                      <p className="font-medium">
+                        {getItemDescription(item)}
+                        {item.quantity && item.quantity > 1 && (
+                          <span className="text-sm text-gray-600 ml-2">× {item.quantity}</span>
+                        )}
+                      </p>
                       {item.message_text && (
                         <p className="text-sm text-gray-600 mt-1">Message : {item.message_text}</p>
                       )}
@@ -415,7 +427,16 @@ export default function MaCommandePage() {
                         </p>
                       )}
                     </div>
-                    <p className="font-medium">{item.unit_price.toFixed(2)}€</p>
+                    <div className="text-right">
+                      <p className="font-medium">
+                        {item.line_total_cents 
+                          ? (item.line_total_cents / 100).toFixed(2) 
+                          : (item.unit_price * (item.quantity || 1)).toFixed(2)}€
+                      </p>
+                      {item.quantity && item.quantity > 1 && (
+                        <p className="text-xs text-gray-500">{item.unit_price.toFixed(2)}€ /unité</p>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react'
 
-import { Trash2, Plus, Minus, ShoppingBag, MessageSquare, Save, Edit, Tag, SquarePen, Frame, Check, X } from 'lucide-react'
+import { Trash2, Plus, Minus, ShoppingBag, MessageSquare, Save, Edit, Tag, SquarePen, Frame, Check, X, Truck, Calendar } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import ConfirmationModal from './ConfirmationModal'
 import SaveCartModal from './SaveCartModal'
@@ -211,6 +211,54 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
   }
 
   const totalPhotos = calculateTotalPhotos()
+
+  // Calculer la date de livraison estimée (5 à 7 jours ouvrés)
+  const calculateDeliveryDate = () => {
+    const today = new Date()
+    let businessDays = 0
+    let currentDate = new Date(today)
+    
+    // Ajouter 5 à 7 jours ouvrés
+    const minDays = 5
+    const maxDays = 7
+    
+    // Calculer la date minimum
+    const minDate = new Date(today)
+    let daysAdded = 0
+    while (daysAdded < minDays) {
+      minDate.setDate(minDate.getDate() + 1)
+      // Si ce n'est pas un weekend (0 = dimanche, 6 = samedi)
+      if (minDate.getDay() !== 0 && minDate.getDay() !== 6) {
+        daysAdded++
+      }
+    }
+    
+    // Calculer la date maximum
+    const maxDate = new Date(today)
+    daysAdded = 0
+    while (daysAdded < maxDays) {
+      maxDate.setDate(maxDate.getDate() + 1)
+      if (maxDate.getDay() !== 0 && maxDate.getDay() !== 6) {
+        daysAdded++
+      }
+    }
+    
+    // Formater les dates
+    const formatDate = (date: Date) => {
+      return date.toLocaleDateString('fr-FR', { 
+        weekday: 'short', 
+        day: 'numeric', 
+        month: 'short' 
+      })
+    }
+    
+    return {
+      min: formatDate(minDate),
+      max: formatDate(maxDate)
+    }
+  }
+
+  const deliveryDates = calculateDeliveryDate()
 
   // Grouper les photos par destination
   const groupPhotosByDestination = (format: CartFormat) => {
@@ -617,6 +665,29 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
             </div>
           )
         })}
+      </div>
+
+      {/* Délais de livraison */}
+      <div className="bg-white rounded-xl shadow-lg p-6 mb-4">
+        <h3 className="font-semibold text-lg mb-4 flex items-center gap-2">
+          <Truck className="w-5 h-5 text-orange-500" />
+          Délais de livraison estimés
+        </h3>
+        <div className="flex items-center justify-between bg-orange-50 rounded-lg p-4">
+          <div className="flex items-center gap-3">
+            <Calendar className="w-5 h-5 text-orange-600" />
+            <div>
+              <p className="font-medium text-gray-900">Livraison prévue</p>
+              <p className="text-sm text-gray-600">
+                Entre le <span className="font-semibold">{deliveryDates.min}</span> et le <span className="font-semibold">{deliveryDates.max}</span>
+              </p>
+            </div>
+          </div>
+          <div className="text-right">
+            <p className="text-sm font-medium text-orange-600">5 à 7 jours ouvrés</p>
+            <p className="text-xs text-gray-500">Après validation</p>
+          </div>
+        </div>
       </div>
 
       {/* Récapitulatif des prix */}

@@ -16,11 +16,19 @@ function validatePromoCode(code: string | null): { isValid: boolean; discount: n
   
   const upperCode = code.trim().toUpperCase()
   
-  if (upperCode === 'NOEL') {
-    return { isValid: true, discount: 0.15, message: 'Code promo NOEL valide - 15% de réduction' }
+  switch(upperCode) {
+    case 'PETITEFLEUR':
+      return { isValid: true, discount: 0.10, message: 'Code promo PETITEFLEUR valide - 10% de réduction' }
+    case 'REVIVE10':
+      return { isValid: true, discount: 0.10, message: 'Code promo REVIVE10 valide - 10% de réduction' }
+    case 'PARRAIN20':
+      return { isValid: true, discount: 0.20, message: 'Code parrainage valide - 20% de réduction' }
+    case 'NOEL':
+    case 'NOEL2025':
+      return { isValid: true, discount: 0.15, message: 'Code promo NOEL valide - 15% de réduction' }
+    default:
+      return { isValid: false, discount: 0, message: 'Code promo invalide' }
   }
-  
-  return { isValid: false, discount: 0, message: 'Code promo invalide' }
 }
 
 export async function POST(request: NextRequest) {
