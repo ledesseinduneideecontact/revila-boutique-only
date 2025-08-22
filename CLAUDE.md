@@ -322,29 +322,32 @@ Body: {"orderId": "uuid"}
 
 ## 📦 Sauvegarde du Panier dans Supabase
 
-### IMPORTANT : Chaque élément du panier DOIT être sauvegardé individuellement dans `order_items`
+### IMPORTANT : Système optimisé avec colonne `quantity` (22/08/2025)
 
 #### Structure de sauvegarde par catégorie :
 
-1. **Photos avec impression** (categorie: null ou "photo")
+1. **Photos avec impression** (categorie: "photo-FORMAT")
    - `item_number` : Position dans la commande (001, 002, etc.)
+   - `categorie` : "photo-10x10", "photo-10x15", "photo-20x30", ou "photo-30x45"
+   - `quantity` : Nombre de copies identiques (défini par boutons +/- dans galerie)
    - `photo_gcs_url` : URL de la photo uploadée
    - `video_gcs_url` : URL de la vidéo associée (si présente)
-   - `unit_price` : Prix de la photo
-   - `quantity` : Quantité commandée
+   - `unit_price` : Prix pour 1 photo
+   - `unit_price_cents` : Prix unitaire en centimes
+   - `line_total_cents` : Prix total (unit_price_cents × quantity)
    - `message_text` : Message personnalisé
    - `message_signature` : Signature du message
-   - `format` : Format de la photo (10x15, 20x30, etc.)
-   - `with_frame` : Si la photo a un cadre intégré
    - `cadeau` : Si c'est un cadeau
-   - `nom`, `adresse`, `code_postal`, `ville` : Adresse de livraison si cadeau
+   - `nom`, `adresse`, `code_postal`, `ville` : Adresse spécifique si cadeau
+   - `pays` : 'France' par défaut
 
-2. **Cadres vendus séparément** (categorie: "cadre-XXxXX")
+2. **Cadres vendus séparément** (categorie: "cadre-FORMAT")
    - `item_number` : Position dans la commande
    - `categorie` : "cadre-10x15", "cadre-20x30", ou "cadre-30x45"
-   - `quantity` : Nombre de cadres
+   - `quantity` : Nombre de cadres (une seule ligne par format)
    - `unit_price` : Prix unitaire du cadre (12.90€, 16.90€, ou 19.90€)
    - `unit_price_cents` : Prix en centimes
+   - `line_total_cents` : Prix total (unit_price_cents × quantity)
    - `gcs_upload_status` : "not_applicable" (pas de fichiers)
    - Champs photo/video : NULL
 
@@ -352,22 +355,29 @@ Body: {"orderId": "uuid"}
    - `categorie` : "accessoire-xxx" pour des accessoires
    - `categorie` : "service-xxx" pour des services additionnels
 
-### Règles de sauvegarde :
-- **Un item = une ligne** dans order_items
-- **Jamais regrouper** les éléments différents
-- **Toujours spécifier** la catégorie pour les non-photos
-- **Conserver tous les détails** même s'ils semblent redondants
-- **Prix en euros ET centimes** pour éviter les erreurs d'arrondi
+### Règles de sauvegarde optimisées :
+- **Photos identiques** : Une seule ligne avec `quantity` > 1
+- **Cadres par format** : Une seule ligne par format avec `quantity`
+- **Adresses de livraison** : 
+  - Articles normaux → adresse du client (formulaire Informations)
+  - Articles cadeau → adresse spécifique du cadeau (champs gift*)
+- **Prix** : Toujours calculer `line_total_cents = unit_price_cents × quantity`
 
-### Exemple de commande complète :
+### Exemple de commande optimisée :
 ```
 order_items:
-├── 001: Photo 10x15 avec cadre intégré (qty: 1)
-├── 002: Photo 20x30 sans cadre (qty: 2)
-├── 003: Photo 10x15 cadeau (qty: 1) avec adresse spécifique
-├── 004: cadre-10x15 (qty: 3) - Cadres vendus séparément
-└── 005: cadre-20x30 (qty: 1) - Cadre vendu séparément
+├── 001: photo-10x15 (qty: 4) - 4 copies de la même photo
+├── 002: photo-20x30 (qty: 1) - 1 photo grand format
+├── 003: photo-10x15 (qty: 2) cadeau avec adresse spécifique
+├── 004: cadre-10x15 (qty: 3) - 3 cadres 10x15
+└── 005: cadre-20x30 (qty: 1) - 1 cadre 20x30
 ```
+
+### Apprentissages clés (22/08/2025) :
+- La colonne `quantity` doit exister dans la table `order_items`
+- Le frontend envoie déjà la quantité via les boutons +/-
+- Les adresses cadeau utilisent `giftAddress` (pas `adresse`)
+- Optimisation : 1 ligne par produit identique au lieu de lignes multiples
 
 Cette structure permet :
 - Traçabilité complète de chaque élément

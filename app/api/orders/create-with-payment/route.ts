@@ -225,13 +225,14 @@ export async function POST(request: NextRequest) {
       let videoFile = formData.get(`items[${itemIndex}_0][video]`) as any
       let message = formData.get(`items[${itemIndex}_0][message]`) as string
       let signature = formData.get(`items[${itemIndex}_0][signature]`) as string
-      let giftAddress = formData.get(`items[${itemIndex}_0][adresse]`) as string
+      let giftAddress = formData.get(`items[${itemIndex}_0][giftAddress]`) as string
       let giftFirstName = formData.get(`items[${itemIndex}_0][giftFirstName]`) as string
       let giftLastName = formData.get(`items[${itemIndex}_0][giftLastName]`) as string
       let giftPostalCode = formData.get(`items[${itemIndex}_0][giftPostalCode]`) as string
       let giftCity = formData.get(`items[${itemIndex}_0][giftCity]`) as string
       let photoSize = formData.get(`items[${itemIndex}_0][format]`) as string || formData.get(`items[${itemIndex}_0][photoSize]`) as string || '10x15'
       let withFrame = formData.get(`items[${itemIndex}_0][withFrame]`) === 'true'
+      let photoQuantity = Number(formData.get(`items[${itemIndex}_0][quantity]`) as string) || 1
       
       // Si pas trouvé, essayer le format items[0] (ancien format)
       if (!photoFile || !videoFile) {
@@ -239,13 +240,14 @@ export async function POST(request: NextRequest) {
         videoFile = formData.get(`items[${itemIndex}][video]`) as any
         message = formData.get(`items[${itemIndex}][message]`) as string
         signature = formData.get(`items[${itemIndex}][signature]`) as string
-        giftAddress = formData.get(`items[${itemIndex}][adresse]`) as string
+        giftAddress = formData.get(`items[${itemIndex}][giftAddress]`) as string
         giftFirstName = formData.get(`items[${itemIndex}][giftFirstName]`) as string
         giftLastName = formData.get(`items[${itemIndex}][giftLastName]`) as string
         giftPostalCode = formData.get(`items[${itemIndex}][giftPostalCode]`) as string
         giftCity = formData.get(`items[${itemIndex}][giftCity]`) as string
         photoSize = formData.get(`items[${itemIndex}][format]`) as string || formData.get(`items[${itemIndex}][photoSize]`) as string || '10x15'
         withFrame = formData.get(`items[${itemIndex}][withFrame]`) === 'true'
+        photoQuantity = Number(formData.get(`items[${itemIndex}][quantity]`) as string) || 1
       }
       
       console.log(`📋 Item ${itemIndex} data:`, {
@@ -360,7 +362,7 @@ export async function POST(request: NextRequest) {
           console.log(`   ✅ Video uploaded to GCS: ${videoUrl}`)
         }
 
-        console.log(`📸 Creating order item ${position}...`)
+        console.log(`📸 Creating order item ${position} with quantity ${photoQuantity}...`)
         // Déterminer si c'est un cadeau et les informations d'adresse
         const isGift = Boolean(giftFirstName || giftLastName || giftAddress || giftPostalCode || giftCity)
         const recipientName = isGift 
@@ -375,6 +377,8 @@ export async function POST(request: NextRequest) {
           .insert({
             order_id: order.id,
             item_number: position,
+            categorie: `photo-${photoSize}`, // Ajouter la catégorie selon le format
+            quantity: photoQuantity, // Utiliser la quantité envoyée par le frontend
             photo_gcs_url: photoUrl,
             video_gcs_url: videoUrl,
             photo_filename: photoFileName,
@@ -383,8 +387,9 @@ export async function POST(request: NextRequest) {
             video_size_bytes: hasValidVideo ? videoFile.size : null,
             photo_mime_type: hasValidPhoto ? photoFile.type : null,
             video_mime_type: hasValidVideo ? videoFile.type : null,
-            unit_price: subtotalAmount / (itemIndex + 1),
-            unit_price_cents: Math.round((subtotalAmount / (itemIndex + 1)) * 100),
+            unit_price: subtotalAmount / (itemIndex + 1) / photoQuantity, // Prix unitaire
+            unit_price_cents: Math.round((subtotalAmount / (itemIndex + 1) / photoQuantity) * 100),
+            line_total_cents: Math.round((subtotalAmount / (itemIndex + 1)) * 100), // Prix total pour toutes les copies
             gcs_upload_status: 'uploaded',
             // Ajouter les champs manquants
             message_text: message || null,
@@ -442,39 +447,35 @@ export async function POST(request: NextRequest) {
       for (const [format, quantity] of Object.entries(frameSelection)) {
         if (Number(quantity) > 0) {
           const framePrice = framePrices[format as keyof typeof framePrices]
+          const position = (itemIndex + 1).toString().padStart(3, '0')
           
-          // Créer une ligne par cadre (car pas de colonne quantity)
-          for (let i = 0; i < Number(quantity); i++) {
-            const position = (itemIndex + 1).toString().padStart(3, '0')
-            
-            console.log(`📦 Creating frame order item ${i + 1}/${quantity}: cadre-${format}`)
-            
-            const { error: frameError } = await supabaseAdmin
-              .from('order_items')
-              .insert({
-                order_id: order.id,
-                item_number: position,
-                categorie: `cadre-${format}`, // Par exemple: cadre-10x15
-                // Pas de colonne quantity, chaque cadre = une ligne
-                unit_price: framePrice,
-                unit_price_cents: Math.round(framePrice * 100),
-                // Pas de photos/vidéos pour les cadres
-                photo_gcs_url: null,
-                video_gcs_url: null,
-                photo_filename: null,
-                video_filename: null,
-                gcs_upload_status: 'not_applicable'
-                // Note: pas de colonnes format ni with_frame dans order_items
-              })
-            
-            if (frameError) {
-              console.error(`❌ Frame order item creation error:`, frameError)
-              throw new Error(`Frame order item insert failed: ${frameError.message}`)
-            }
-            
-            console.log(`✅ Frame order item ${position} created: cadre-${format}`)
-            itemIndex++
+          console.log(`📦 Creating frame order item: ${quantity} x cadre-${format}`)
+          
+          const { error: frameError } = await supabaseAdmin
+            .from('order_items')
+            .insert({
+              order_id: order.id,
+              item_number: position,
+              categorie: `cadre-${format}`, // Par exemple: cadre-10x15
+              quantity: Number(quantity), // Utiliser la colonne quantity
+              unit_price: framePrice,
+              unit_price_cents: Math.round(framePrice * 100),
+              line_total_cents: Math.round(framePrice * Number(quantity) * 100), // Prix total = unit_price × quantity
+              // Pas de photos/vidéos pour les cadres
+              photo_gcs_url: null,
+              video_gcs_url: null,
+              photo_filename: null,
+              video_filename: null,
+              gcs_upload_status: 'not_applicable'
+            })
+          
+          if (frameError) {
+            console.error(`❌ Frame order item creation error:`, frameError)
+            throw new Error(`Frame order item insert failed: ${frameError.message}`)
           }
+          
+          console.log(`✅ Frame order item ${position} created: ${quantity} x cadre-${format}`)
+          itemIndex++
         }
       }
     }

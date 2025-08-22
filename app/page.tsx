@@ -9,6 +9,7 @@ export default function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [faqSectionOpen, setFaqSectionOpen] = useState(false)
   const videoRef = useRef<HTMLVideoElement | null>(null)
+  const uploadVideoRef = useRef<HTMLVideoElement | null>(null)
   const [isMobile, setIsMobile] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
@@ -22,6 +23,12 @@ export default function Home() {
     
     return () => {
       window.removeEventListener('resize', checkDevice)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (uploadVideoRef.current) {
+      uploadVideoRef.current.playbackRate = 2.0
     }
   }, [])
 
@@ -175,7 +182,7 @@ export default function Home() {
       </section>
 
       {/* Section explicative Revila */}
-      <section className="py-16 px-4 bg-gradient-to-b from-white to-gray-50">
+      <section id="principe" className="py-16 px-4 bg-gradient-to-b from-white to-gray-50">
         <div className="container mx-auto max-w-4xl text-center">
           <img 
             src={isMobile ? "/frontend-pictures/decouvrir-revila-mobile.png" : "/frontend-pictures/Simple Lined Watercolor Art Mockup Facebook Post (3).png"}
@@ -185,7 +192,7 @@ export default function Home() {
           {/* Vidéo déplacée ici sur mobile uniquement */}
           {isMobile && (
             <div className="mt-8">
-              <h3 className="text-2xl font-bold text-gray-900 mb-4 text-center">
+              <h3 className="text-2xl font-bold text-gray-900 mb-4 text-center" style={{fontFamily: 'Boston Angel, serif'}}>
                 Découvrez le concept en vidéo
               </h3>
               <video
@@ -203,90 +210,33 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Section Cadeau parfait */}
-      <div className="relative py-20 px-4 bg-gradient-to-b from-gray-50 to-orange-50">
-        <div className="container mx-auto max-w-6xl">
-          <div className="grid md:grid-cols-2 gap-12 items-center mb-16">
-            <div className="text-center md:text-left">
-              <div className="flex items-center justify-center md:justify-start gap-4 mb-6">
-                <Gift className="w-16 h-16 text-orange-500" />
-              </div>
-              <h3 className="text-4xl md:text-5xl font-bold text-gray-900 leading-tight">
-                Le cadeau parfait<br/>
-                pour toutes les<br/>
-                occasions
-              </h3>
-            </div>
-            <div className="flex justify-center md:justify-end">
-              <div className="relative">
-                <img src="/Section cadeau - Smileys.png" alt="Personnages souriants" className="w-96 h-80 object-contain"/>
-              </div>
-            </div>
-          </div>
-          <div className="flex justify-center mt-12 mb-8">
-            <Button asChild className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-8 py-4 text-xl rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 hover:-translate-y-1">
-              <Link href="/commander">Commander une REVILA</Link>
-            </Button>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mt-12">
-            <div className="group text-center p-8 bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer">
-              <div className="w-16 h-16 mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 flex items-center justify-center">
-                <span className="text-6xl">🎉</span>
-              </div>
-              <span className="text-lg font-semibold text-gray-800">Soirées</span>
-            </div>
-            <div className="group text-center p-8 bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer">
-              <div className="w-16 h-16 mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 flex items-center justify-center">
-                <span className="text-6xl">🍹</span>
-              </div>
-              <span className="text-lg font-semibold text-gray-800">Vacances</span>
-            </div>
-            <div className="group text-center p-8 bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer">
-              <div className="w-16 h-16 mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 flex items-center justify-center">
-                <span className="text-6xl">🖥️</span>
-              </div>
-              <span className="text-lg font-semibold text-gray-800">Entreprises</span>
-            </div>
-            <div className="group text-center p-8 bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer">
-              <div className="w-16 h-16 mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 flex items-center justify-center">
-                <span className="text-6xl">💕</span>
-              </div>
-              <span className="text-lg font-semibold text-gray-800">Anniversaire</span>
-            </div>
-            <div className="group text-center p-8 bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer">
-              <div className="w-16 h-16 mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 flex items-center justify-center">
-                <span className="text-6xl">👨‍👩‍👧</span>
-              </div>
-              <span className="text-lg font-semibold text-gray-800">Famille</span>
-            </div>
-            <div className="group text-center p-8 bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer">
-              <div className="w-16 h-16 mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 flex items-center justify-center">
-                <span className="text-6xl">💍</span>
-              </div>
-              <span className="text-lg font-semibold text-gray-800">Mariage</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* Section Cadeau parfait - Remplacée par image */}
+      <section className="relative p-8 bg-gray-50">
+        <img 
+          src={isMobile ? "/frontend-pictures/cadeau-section-mobile.png" : "/frontend-pictures/cadeau-section-desktop.png"}
+          alt="Le cadeau parfait pour toutes les occasions"
+          className="w-full h-auto"
+        />
+      </section>
 
       {/* Section Comment ça marche */}
       <section id="comment-ca-marche" className="hidden md:block py-20 px-4 bg-gradient-to-b from-orange-50 to-white">
         <div className="container mx-auto max-w-6xl">
-          <h3 className="text-2xl md:text-6xl font-bold text-center text-gray-900 mb-8 md:mb-16">
+          <h3 className="text-2xl md:text-6xl font-bold text-center mb-8 md:mb-16" style={{fontFamily: 'Boston Angel, serif', color: '#806947'}}>
             Comment ça marche ?
           </h3>
           <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
             <div className="order-2 md:order-1">
               <div className="flex items-center gap-4 mb-4">
-                <div className="w-12 h-12 bg-orange-500 text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-lg">1</div>
-                <h4 className="text-3xl md:text-4xl font-bold text-orange-500" style={{fontFamily:'var(--font-fredoka)'}}>Ajoute tes photos et vidéos</h4>
+                <div className="w-12 h-12 text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-lg" style={{backgroundColor: '#806947'}}>1</div>
+                <h4 className="text-3xl md:text-4xl font-bold" style={{fontFamily:'Boston Angel, serif', color: '#806947'}}>Ajoute tes photos et vidéos</h4>
               </div>
-              <p className="text-lg text-gray-600">Upload facilement tes photos préférées et associe-leur des vidéos mémorables sur notre plateforme.</p>
+              <p className="text-lg" style={{color: '#806947'}}>Upload facilement tes photos préférées et associe-leur des vidéos mémorables sur notre plateforme.</p>
             </div>
             <div className="order-1 md:order-2 hidden md:block">
               <div className="w-full md:w-[30vw] mx-auto rounded-2xl shadow-lg bg-white overflow-hidden" style={{maxWidth:'400px',aspectRatio:'1/1'}}>
-                <video autoPlay loop muted playsInline className="w-full h-full object-contain bg-white">
-                  <source src="/upload-video-photo-square.mp4" type="video/mp4"/>
+                <video ref={uploadVideoRef} autoPlay loop muted playsInline className="w-full h-full object-contain bg-white">
+                  <source src="/frontend-pictures/upload-square.mp4" type="video/mp4"/>
                   <img src="/Etape 1 - Image.png" alt="Interface d'ajout de photos et vidéos" className="w-full h-full object-cover"/>
                 </video>
               </div>
@@ -295,18 +245,15 @@ export default function Home() {
           <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
             <div className="hidden md:block">
               <div className="w-full md:w-[25vw] mx-auto rounded-2xl shadow-lg bg-white overflow-hidden">
-                <video autoPlay loop muted playsInline className="w-full h-full object-contain bg-white">
-                  <source src="/envoi-postal.mp4" type="video/mp4"/>
-                  <img src="/20250728-155409111-3.jpg" alt="Photos reçues chez soi" className="w-full h-full object-cover"/>
-                </video>
+                <img src="/frontend-pictures/enveloppe-pour-envoi.png" alt="Photos reçues chez soi" className="w-full h-full object-contain bg-white"/>
               </div>
             </div>
             <div>
               <div className="flex items-center gap-4 mb-4">
-                <div className="w-12 h-12 bg-orange-500 text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-lg">2</div>
-                <h4 className="text-3xl md:text-4xl font-bold text-orange-500" style={{fontFamily:'var(--font-fredoka)'}}>Envoie les photos où tu veux !</h4>
+                <div className="w-12 h-12 text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-lg" style={{backgroundColor: '#806947'}}>2</div>
+                <h4 className="text-3xl md:text-4xl font-bold" style={{fontFamily:'Boston Angel, serif', color: '#806947'}}>Envoie les photos où tu veux !</h4>
               </div>
-              <p className="text-lg text-gray-600">Nous imprimons tes photos magiques et on les envoie où tu le souhaites ! Les photos dans une enveloppe design, ou un paquet cadeau personnalisé.</p>
+              <p className="text-lg" style={{color: '#806947'}}>Nous imprimons tes photos magiques et on les envoie où tu le souhaites ! Les photos dans une enveloppe design, ou un paquet cadeau personnalisé.</p>
             </div>
           </div>
           
@@ -314,14 +261,14 @@ export default function Home() {
           <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
             <div className="order-2 md:order-1">
               <div className="flex items-center gap-4 mb-4">
-                <div className="w-12 h-12 bg-orange-500 text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-lg">
+                <div className="w-12 h-12 text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-lg" style={{backgroundColor: '#806947'}}>
                   3
                 </div>
-                <h4 className="text-3xl md:text-4xl font-bold text-orange-500" style={{ fontFamily: 'var(--font-fredoka)' }}>
+                <h4 className="text-3xl md:text-4xl font-bold" style={{ fontFamily: 'Boston Angel, serif', color: '#806947' }}>
                   Pose ton téléphone sur la photo magique
                 </h4>
               </div>
-              <p className="text-lg text-gray-600">
+              <p className="text-lg" style={{color: '#806947'}}>
                 La photo est associée à une vidéo souvenir.
               </p>
             </div>
@@ -367,14 +314,14 @@ export default function Home() {
             </div>
             <div>
               <div className="flex items-center gap-4 mb-4">
-                <div className="w-12 h-12 bg-orange-500 text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-lg">
+                <div className="w-12 h-12 text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-lg" style={{backgroundColor: '#806947'}}>
                   4
                 </div>
-                <h4 className="text-3xl md:text-4xl font-bold text-orange-500" style={{ fontFamily: 'var(--font-fredoka)' }}>
+                <h4 className="text-3xl md:text-4xl font-bold" style={{ fontFamily: 'Boston Angel, serif', color: '#806947' }}>
                   Ça y est ! Ton moment revit !
                 </h4>
               </div>
-              <p className="text-lg text-gray-600">
+              <p className="text-lg" style={{color: '#806947'}}>
                 La vidéo se lance automatiquement et ton souvenir reprend vie comme par magie !
               </p>
             </div>
@@ -387,7 +334,7 @@ export default function Home() {
       {!isMobile && (
         <section className="py-20 px-4 bg-gradient-to-b from-gray-50 to-white">
           <div className="container mx-auto max-w-4xl text-center">
-            <h3 className="text-3xl md:text-4xl font-bold text-gray-900 mb-8">
+            <h3 className="text-3xl md:text-4xl font-bold text-gray-900 mb-8" style={{fontFamily: 'Boston Angel, serif'}}>
               Découvrez REVILA en vidéo
             </h3>
             <div className="max-w-md mx-auto rounded-2xl overflow-hidden shadow-2xl bg-black">
@@ -412,7 +359,7 @@ export default function Home() {
         {/* Contenu centré */}
         <div className="relative z-10 container mx-auto px-4 text-center">
           <div className="max-w-2xl mx-auto">
-            <h3 className="text-3xl md:text-4xl font-bold text-white mb-6 drop-shadow-lg">
+            <h3 className="text-3xl md:text-4xl font-bold text-white mb-6 drop-shadow-lg" style={{fontFamily: 'Boston Angel, serif'}}>
               Prêt à créer vos photos magiques ?
             </h3>
             <p className="text-lg md:text-xl text-white/90 mb-8 drop-shadow">
@@ -448,7 +395,7 @@ export default function Home() {
               className="w-full mb-8"
             >
               <div className="flex justify-between items-center bg-white rounded-2xl shadow-md px-6 py-4 hover:bg-gray-50 transition-colors">
-                <h3 className="text-2xl font-bold text-gray-900">
+                <h3 className="text-2xl font-bold text-gray-900" style={{fontFamily: 'Boston Angel, serif'}}>
                   Les réponses à vos questions
                 </h3>
                 <div className={`transition-transform duration-300 ${faqSectionOpen ? 'rotate-180' : ''}`}>
@@ -457,7 +404,7 @@ export default function Home() {
               </div>
             </button>
           ) : (
-            <h3 className="text-3xl md:text-4xl font-bold text-center text-gray-900 mb-12">
+            <h3 className="text-3xl md:text-4xl font-bold text-center text-gray-900 mb-12" style={{fontFamily: 'Boston Angel, serif'}}>
               Les réponses à vos questions les plus fréquentes
             </h3>
           )}
@@ -511,7 +458,7 @@ export default function Home() {
             
             {/* Contenu central - prend toute la largeur sur mobile */}
             <div className="text-center py-8 md:py-12 flex-1">
-              <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-2">REVILA</h2>
+              <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-2" style={{fontFamily: 'Boston Angel, serif'}}>REVILA</h2>
               <p className="text-sm md:text-base text-gray-600 mb-4">Photos magiques qui prennent vie</p>
               <Link href="/mentions-legales" className="text-xs md:text-sm text-gray-500 hover:text-gray-700 underline">
                 Mentions légales

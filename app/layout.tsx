@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Inter, Fredoka } from 'next/font/google'
+import { Inter, Fredoka, Cormorant_Garamond } from 'next/font/google'
 import './globals.css'
 import { Toaster } from '@/components/ui/toaster'
 
@@ -8,6 +8,11 @@ const fredoka = Fredoka({
   weight: ['400', '500', '600', '700'],
   subsets: ['latin'],
   variable: '--font-fredoka'
+})
+const cormorantGaramond = Cormorant_Garamond({
+  weight: ['300', '400', '500', '600', '700'],
+  subsets: ['latin'],
+  variable: '--font-cormorant'
 })
 
 export const metadata: Metadata = {
@@ -22,7 +27,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr">
-      <body className={`${inter.className} ${fredoka.variable}`}>
+      <body className={`${inter.className} ${fredoka.variable} ${cormorantGaramond.variable}`}>
         {children}
         <Toaster />
       </body>
