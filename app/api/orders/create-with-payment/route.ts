@@ -214,6 +214,7 @@ export async function POST(request: NextRequest) {
     let itemIndex = 0
     let photoCounter = 1
     let videoCounter = 1
+    let totalOrderItems = 0 // Compteur pour vérifier qu'on a bien créé des items
     
     // Créer le chemin de base avec l'année-mois et l'ID de commande
     const now = new Date()
@@ -221,6 +222,8 @@ export async function POST(request: NextRequest) {
     const basePath = `${yearMonth}/${order.id}`
     
     console.log(`🔍 Début du traitement des items de commande...`)
+    console.log(`📊 Total des clés FormData reçues: ${allKeys.length}`)
+    console.log(`📊 Clés liées aux items:`, allKeys.filter(k => k.includes('items[')))
     
     // Chercher les items avec les deux formats possibles : items[0] et items[0_0]
     let actualItemIndex = 0
@@ -412,11 +415,14 @@ export async function POST(request: NextRequest) {
 
         if (itemError) {
           console.error(`❌ Order item ${position} creation error:`, itemError)
+          // Supprimer la commande si un item échoue
+          await supabaseAdmin.from('orders').delete().eq('id', order.id)
           const message = (itemError as any)?.message || 'Insert order_items error'
           const details = (itemError as any)?.details || ''
           throw new Error(`Order item insert failed: ${message} ${details}`)
         }
-        console.log(`✅ Order item ${position} created`)
+        console.log(`✅ Order item ${position} created with quantity ${photoQuantity}`)
+        totalOrderItems++ // Incrémenter le compteur
           
         cartItems.push({
           photo: photoFileName,
@@ -479,15 +485,66 @@ export async function POST(request: NextRequest) {
           
           if (frameError) {
             console.error(`❌ Frame order item creation error:`, frameError)
+            // Supprimer la commande si un cadre échoue
+            await supabaseAdmin.from('orders').delete().eq('id', order.id)
             throw new Error(`Frame order item insert failed: ${frameError.message}`)
           }
           
           console.log(`✅ Frame order item ${position} created: ${quantity} x cadre-${format}`)
+          totalOrderItems++ // Incrémenter le compteur pour les cadres aussi
           itemIndex++
         }
       }
     }
 
+    // VÉRIFICATION CRITIQUE : S'assurer qu'au moins un order_item a été créé
+    console.log(`📊 Total order_items créés: ${totalOrderItems}`)
+    
+    if (totalOrderItems === 0) {
+      console.error('❌ ERREUR CRITIQUE: Aucun order_item créé!')
+      console.error('   - FormData keys:', allKeys)
+      console.error('   - Items keys:', allKeys.filter(k => k.includes('items[')))
+      
+      // Supprimer la commande orpheline
+      await supabaseAdmin.from('orders').delete().eq('id', order.id)
+      
+      return NextResponse.json({
+        error: 'Aucun article n\'a pu être traité',
+        details: 'Les fichiers n\'ont pas pu être traités correctement. Vérifiez le format des données envoyées.',
+        debug: {
+          totalKeys: allKeys.length,
+          itemKeys: allKeys.filter(k => k.includes('items[')).length,
+          orderId: order.id
+        }
+      }, { status: 400 })
+    }
+    
+    // Vérifier dans la base de données que les items ont bien été créés
+    const { data: createdItems, error: checkError } = await supabaseAdmin
+      .from('order_items')
+      .select('id, item_number, categorie, quantity')
+      .eq('order_id', order.id)
+    
+    if (checkError || !createdItems || createdItems.length === 0) {
+      console.error('❌ ERREUR: Items non trouvés dans la DB après insertion!')
+      console.error('   - Check error:', checkError)
+      console.error('   - Items found:', createdItems?.length || 0)
+      
+      // Supprimer la commande orpheline
+      await supabaseAdmin.from('orders').delete().eq('id', order.id)
+      
+      return NextResponse.json({
+        error: 'Erreur de vérification des articles',
+        details: 'Les articles n\'ont pas pu être confirmés dans la base de données.',
+        orderId: order.id
+      }, { status: 500 })
+    }
+    
+    console.log(`✅ Vérification réussie: ${createdItems.length} items confirmés dans la DB`)
+    createdItems.forEach(item => {
+      console.log(`   - Item ${item.item_number}: ${item.categorie} (qty: ${item.quantity})`)
+    })
+    
     // Créer le PaymentIntent Stripe avec gestion d'erreur améliorée
     let paymentIntent
     try {

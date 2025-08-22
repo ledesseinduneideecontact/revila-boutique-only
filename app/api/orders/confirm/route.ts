@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { processWebhookEvent, markWebhookCompleted } from '@/lib/webhook-deduplication'
 import { triggerN8NWebhook } from '@/lib/n8n-webhook'
+import { supabaseAdmin } from '@/lib/supabase'
 
 /**
  * Route de confirmation alternative (backup du webhook Stripe)
@@ -16,6 +17,49 @@ export async function POST(request: NextRequest) {
     }
 
     console.log(`🔄 Traitement route de confirmation pour commande ${orderId}`)
+
+    // 🔍 VÉRIFICATION CRITIQUE: S'assurer que la commande a des order_items
+    console.log('🔍 Vérification de l\'intégrité avant confirmation...')
+    
+    const { data: orderItems, error: itemsError } = await supabaseAdmin
+      .from('order_items')
+      .select('id, item_number, categorie, quantity')
+      .eq('order_id', orderId)
+    
+    if (itemsError) {
+      console.error('❌ Erreur lors de la vérification des order_items:', itemsError)
+      return NextResponse.json({ 
+        error: 'Impossible de vérifier les articles',
+        details: itemsError.message
+      }, { status: 500 })
+    }
+    
+    if (!orderItems || orderItems.length === 0) {
+      console.error('❌❌❌ ALERTE: Tentative de confirmation sans order_items!')
+      console.error('   - Order ID:', orderId)
+      
+      // Marquer la commande comme problématique
+      await supabaseAdmin
+        .from('orders')
+        .update({
+          order_status: 'error',
+          notes: 'ERREUR: Tentative de confirmation sans articles. Vérification requise.',
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', orderId)
+      
+      return NextResponse.json({ 
+        error: 'Commande incomplète',
+        message: 'La commande ne contient aucun article. Veuillez contacter le support.',
+        orderId,
+        itemCount: 0
+      }, { status: 400 })
+    }
+    
+    console.log(`✅ Intégrité confirmée: ${orderItems.length} articles trouvés`)
+    orderItems.forEach(item => {
+      console.log(`   - Item ${item.item_number}: ${item.categorie} (qty: ${item.quantity})`)
+    })
 
     // 🔒 Vérification de déduplication
     const { shouldProcess, isFirstTime, eventId } = await processWebhookEvent({

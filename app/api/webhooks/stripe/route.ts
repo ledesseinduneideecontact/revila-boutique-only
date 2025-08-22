@@ -68,6 +68,61 @@ async function handlePaymentSuccess(paymentIntent: any, stripeEventId: string) {
       return
     }
 
+    // 🔍 VÉRIFICATION CRITIQUE: S'assurer que la commande a des order_items
+    console.log('🔍 Vérification de l\'intégrité de la commande:', orderId)
+    
+    const { data: orderItems, error: itemsError } = await supabaseAdmin
+      .from('order_items')
+      .select('id, item_number, categorie, quantity')
+      .eq('order_id', orderId)
+    
+    if (itemsError) {
+      console.error('❌ Erreur lors de la vérification des order_items:', itemsError)
+      throw new Error('Impossible de vérifier les articles de la commande')
+    }
+    
+    if (!orderItems || orderItems.length === 0) {
+      console.error('❌❌❌ ALERTE CRITIQUE: Paiement reçu mais AUCUN order_item trouvé!')
+      console.error('   - Order ID:', orderId)
+      console.error('   - Payment Intent:', paymentIntent.id)
+      console.error('   - Amount:', paymentIntent.amount / 100, '€')
+      
+      // Marquer la commande comme ayant un problème
+      await supabaseAdmin
+        .from('orders')
+        .update({
+          order_status: 'error',
+          payment_status: 'paid_but_incomplete',
+          notes: 'ERREUR: Paiement reçu mais aucun article trouvé. Intervention manuelle requise.',
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', orderId)
+      
+      // Créer une alerte dans une table d'erreurs si elle existe
+      await supabaseAdmin
+        .from('system_alerts')
+        .insert({
+          type: 'critical',
+          message: `Commande ${orderId} payée mais sans articles`,
+          order_id: orderId,
+          payment_intent_id: paymentIntent.id,
+          amount_cents: paymentIntent.amount,
+          created_at: new Date().toISOString()
+        })
+        .select()
+        .single()
+        .catch(err => console.log('Table system_alerts non disponible'))
+      
+      // NE PAS déclencher N8N pour une commande incomplète
+      console.error('🚫 N8N NON déclenché - commande incomplète')
+      return
+    }
+    
+    console.log(`✅ Intégrité confirmée: ${orderItems.length} articles trouvés`)
+    orderItems.forEach(item => {
+      console.log(`   - Item ${item.item_number}: ${item.categorie} (qty: ${item.quantity})`)
+    })
+
     // 🔒 Vérification de déduplication
     const { shouldProcess, isFirstTime, eventId: webhookEventId } = await processWebhookEvent({
       orderId,
@@ -91,6 +146,8 @@ async function handlePaymentSuccess(paymentIntent: any, stripeEventId: string) {
         order_status: 'in_production',
         payment_status: 'paid',
         payment_intent_id: paymentIntent.id,
+        stripe_payment_intent_id: paymentIntent.id, // Doublon pour compatibilité
+        items_count: orderItems.length, // Stocker le nombre d'items pour vérification
         updated_at: new Date().toISOString()
       })
       .eq('id', orderId)
