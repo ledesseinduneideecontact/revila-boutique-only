@@ -98,56 +98,56 @@ export default function Home() {
             <div>
               <Link 
                 href="/commander"
-                className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-sm md:text-base"
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-white hover:bg-gray-100 text-gray-800 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 font-bold px-4 py-2 text-sm md:text-base"
               >
-                Commander
+                Je commande
               </Link>
             </div>
           </div>
 
           {/* Menu déroulant mobile plein écran */}
           {mobileMenuOpen && (
-            <div className="md:hidden fixed inset-0 bg-white z-[60] flex flex-col">
+            <div className="md:hidden fixed inset-0 bg-[#c4b4a2] z-[60] flex flex-col">
               {/* Header du menu mobile avec croix */}
-              <div className="flex justify-between items-center p-4 border-b">
-                <h2 className="text-2xl font-bold text-[#806947]">Menu</h2>
+              <div className="flex justify-between items-center p-4 border-b border-white/20">
+                <h2 className="text-2xl font-bold text-white">Menu</h2>
                 <button
                   onClick={() => setMobileMenuOpen(false)}
-                  className="p-2 text-[#806947] hover:text-[#6a5638] transition-colors"
+                  className="p-2 text-white hover:text-gray-200 transition-colors"
                 >
                   <X className="w-6 h-6" />
                 </button>
               </div>
               
               {/* Navigation mobile */}
-              <nav className="flex-1 flex flex-col justify-center px-8 space-y-8">
+              <nav className="flex-1 flex flex-col justify-center px-8 space-y-8 bg-[#c4b4a2]">
                 <button 
                   onClick={() => {
                     document.getElementById('principe')?.scrollIntoView({ behavior: 'smooth' })
                     setMobileMenuOpen(false)
                   }}
-                  className="text-2xl text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-center py-4"
+                  className="text-2xl text-white hover:text-gray-200 font-medium transition-colors text-center py-4"
                 >
                   Concept
                 </button>
                 <Link 
                   href="/tuto"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-2xl text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-center py-4"
+                  className="text-2xl text-white hover:text-gray-200 font-medium transition-colors text-center py-4"
                 >
                   Guide
                 </Link>
                 <Link 
                   href="/mariage"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-2xl text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-center py-4"
+                  className="text-2xl text-white hover:text-gray-200 font-medium transition-colors text-center py-4"
                 >
                   Mariage
                 </Link>
                 <Link 
                   href="/commander"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-2xl text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-center py-4 border-t pt-8"
+                  className="text-2xl text-white hover:text-gray-200 font-medium transition-colors text-center py-4 border-t border-white/20 pt-8"
                 >
                   Commander
                 </Link>
@@ -162,11 +162,15 @@ export default function Home() {
         className="relative bg-white flex items-center justify-center"
         style={{ height: '100vh' }}
       >
-        {/* Image de fond responsive */}
+        {/* Image de fond responsive - clickable sur mobile */}
         <img
-          src="/frontend-pictures/2738fc72c91347fd8cdd48ce8b41bd95_raw.jpg"
+          src="/frontend-pictures/openart-a8532219d9da42fd8ce13437a13dec1a_raw.jpg"
           alt="REVILA - Photos magiques"
-          className={isMobile ? "object-cover w-full h-full" : "object-cover w-[100vw] h-screen"}
+          className={isMobile ? "object-cover w-full h-full cursor-pointer" : "object-cover w-[100vw] h-screen"}
+          onClick={isMobile ? () => {
+            const section = document.querySelector('section.py-16.px-4.bg-gradient-to-b');
+            section?.scrollIntoView({ behavior: 'smooth' });
+          } : undefined}
         />
       </section>
 
@@ -174,10 +178,28 @@ export default function Home() {
       <section className="py-16 px-4 bg-gradient-to-b from-white to-gray-50">
         <div className="container mx-auto max-w-4xl text-center">
           <img 
-            src={isMobile ? "/frontend-pictures/Simple Lined Watercolor Art Mockup Facebook Post (5).png" : "/frontend-pictures/Simple Lined Watercolor Art Mockup Facebook Post (3).png"}
+            src={isMobile ? "/frontend-pictures/decouvrir-revila-mobile.png" : "/frontend-pictures/Simple Lined Watercolor Art Mockup Facebook Post (3).png"}
             alt="Qu'est-ce que Revila ?"
             className="w-full h-auto rounded-lg shadow-lg"
           />
+          {/* Vidéo déplacée ici sur mobile uniquement */}
+          {isMobile && (
+            <div className="mt-8">
+              <h3 className="text-2xl font-bold text-gray-900 mb-4 text-center">
+                Découvrez le concept en vidéo
+              </h3>
+              <video
+                controls
+                preload="metadata"
+                className="w-full h-full object-cover rounded-2xl shadow-lg"
+                poster="/henri-sourit-video-pub.jpg"
+                playsInline
+              >
+                <source src="/PUB-REVILA-1.1.mp4" type="video/mp4" />
+                Votre navigateur ne supporte pas la lecture de vidéos.
+              </video>
+            </div>
+          )}
         </div>
       </section>
 
@@ -203,7 +225,7 @@ export default function Home() {
           </div>
           <div className="flex justify-center mt-12 mb-8">
             <Button asChild className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-8 py-4 text-xl rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 hover:-translate-y-1">
-              <Link href="/commander">Commander des photos</Link>
+              <Link href="/commander">Commander une REVILA</Link>
             </Button>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mt-12">
@@ -360,39 +382,29 @@ export default function Home() {
         </div>
       </section>
       
-      {/* Section Principe */}
-      <section id="principe" className="hidden md:block py-20 px-4 bg-gradient-to-b from-white to-gray-50">
-        <div className="container mx-auto max-w-6xl text-center">
-          <h3 className="text-3xl md:text-4xl font-bold text-gray-900 mb-8">
-            Le principe magique
-          </h3>
-          <p className="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
-            Grâce à la technologie NFC intégrée dans nos photos, vos souvenirs prennent vie instantanément. 
-            Posez simplement votre téléphone sur la photo et laissez la magie opérer.
-          </p>
-        </div>
-      </section>
 
-      {/* Section Vidéo découverte */}
-      <section className="py-20 px-4 bg-gradient-to-b from-gray-50 to-white">
-        <div className="container mx-auto max-w-4xl text-center">
-          <h3 className="text-3xl md:text-4xl font-bold text-gray-900 mb-8">
-            Découvrez REVILA en vidéo
-          </h3>
-          <div className="max-w-md mx-auto rounded-2xl overflow-hidden shadow-2xl bg-black">
-            <video
-              controls
-              preload="metadata"
-              className="w-full h-full object-cover"
-              poster="/henri-sourit-video-pub.jpg"
-              playsInline
-            >
-              <source src="/PUB-REVILA-1.1.mp4" type="video/mp4" />
-              Votre navigateur ne supporte pas la lecture de vidéos.
-            </video>
+      {/* Section Vidéo découverte - seulement sur desktop */}
+      {!isMobile && (
+        <section className="py-20 px-4 bg-gradient-to-b from-gray-50 to-white">
+          <div className="container mx-auto max-w-4xl text-center">
+            <h3 className="text-3xl md:text-4xl font-bold text-gray-900 mb-8">
+              Découvrez REVILA en vidéo
+            </h3>
+            <div className="max-w-md mx-auto rounded-2xl overflow-hidden shadow-2xl bg-black">
+              <video
+                controls
+                preload="metadata"
+                className="w-full h-full object-cover"
+                poster="/henri-sourit-video-pub.jpg"
+                playsInline
+              >
+                <source src="/PUB-REVILA-1.1.mp4" type="video/mp4" />
+                Votre navigateur ne supporte pas la lecture de vidéos.
+              </video>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Section Call-to-Action avec image de fond */}
       <section className="relative py-16 md:py-20" style={{backgroundColor: '#c4b4a2'}}>

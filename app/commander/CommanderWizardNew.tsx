@@ -375,7 +375,11 @@ export default function CommanderWizardNew() {
     }
   }
 
-  const canGoBack = currentStep > 1 && currentStep !== 6 && currentStep !== 7 && currentStep !== 8
+  // Empêcher le retour depuis Ma Galerie (3) vers Upload (2)
+  // Empêcher le retour depuis Continuer (4) vers Ma Galerie (3)
+  // Empêcher le retour depuis Options (5) vers Continuer (4)
+  // Garder l'interdiction existante pour Panier (6), Infos (7) et Paiement (8)
+  const canGoBack = currentStep > 1 && currentStep !== 3 && currentStep !== 4 && currentStep !== 5 && currentStep !== 6 && currentStep !== 7 && currentStep !== 8
 
   // Vérifier si l'utilisateur a déjà uploadé des photos
   const hasUploadedPhotos = cart.length > 0 || currentPhotos.length > 0

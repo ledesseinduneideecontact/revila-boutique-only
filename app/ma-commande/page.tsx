@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Search, Package, User, MapPin, CreditCard, Calendar, CheckCircle, Clock, Truck, AlertCircle } from 'lucide-react'
+import { Search, Package, User, MapPin, CreditCard, Calendar, CheckCircle, Clock, Truck, AlertCircle, Menu, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 interface OrderDetails {
@@ -46,6 +46,7 @@ export default function MaCommandePage() {
   const [orderDetails, setOrderDetails] = useState<OrderDetails | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -119,13 +120,127 @@ export default function MaCommandePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12">
-      <div className="max-w-4xl mx-auto px-4">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Suivre ma commande</h1>
-          <p className="text-gray-600">Entrez votre numéro de commande pour voir les détails</p>
+    <div className="min-h-screen bg-gray-50">
+      {/* Header transparent avec navigation */}
+      <header className="absolute top-0 left-0 right-0 z-50 py-4 md:py-6">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between">
+            {/* Menu mobile (trois points) */}
+            <div className="md:hidden">
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="p-2 text-[#806947] hover:text-[#6a5638] transition-colors"
+                aria-label="Menu"
+              >
+                {mobileMenuOpen ? (
+                  <X className="w-6 h-6" />
+                ) : (
+                  <Menu className="w-6 h-6" />
+                )}
+              </button>
+            </div>
+
+            {/* Navigation desktop */}
+            <nav className="hidden md:flex items-center space-x-4 md:space-x-6">
+              <button 
+                onClick={() => {
+                  window.location.href = '/#principe'
+                }}
+                className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-sm md:text-base"
+              >
+                Concept
+              </button>
+              <a 
+                href="/tuto"
+                className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-sm md:text-base"
+              >
+                Guide
+              </a>
+              <a 
+                href="/mariage"
+                className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-sm md:text-base"
+              >
+                Mariage
+              </a>
+            </nav>
+            
+            {/* Logo REVILA au centre */}
+            <div className="absolute left-1/2 transform -translate-x-1/2">
+              <h1 className="text-3xl md:text-4xl font-black text-[#806947] tracking-tight" style={{fontFamily: 'Boston Angel, serif'}}>
+                Revila
+              </h1>
+            </div>
+            
+            {/* Bouton Commander à droite */}
+            <div>
+              <a 
+                href="/commander"
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-white hover:bg-gray-100 text-gray-800 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 font-bold px-4 py-2 text-sm md:text-base"
+              >
+                Je commande
+              </a>
+            </div>
+          </div>
+
+          {/* Menu déroulant mobile plein écran */}
+          {mobileMenuOpen && (
+            <div className="md:hidden fixed inset-0 bg-[#c4b4a2] z-[60] flex flex-col">
+              {/* Header du menu mobile avec croix */}
+              <div className="flex justify-between items-center p-4 border-b border-white/20">
+                <h2 className="text-2xl font-bold text-white">Menu</h2>
+                <button
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="p-2 text-white hover:text-gray-200 transition-colors"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+              
+              {/* Navigation mobile */}
+              <nav className="flex-1 flex flex-col justify-center px-8 space-y-8 bg-[#c4b4a2]">
+                <button 
+                  onClick={() => {
+                    setMobileMenuOpen(false)
+                    window.location.href = '/#principe'
+                  }}
+                  className="text-white text-2xl font-semibold text-center hover:text-gray-200 transition-colors"
+                >
+                  Concept
+                </button>
+                <a 
+                  href="/tuto"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-white text-2xl font-semibold text-center hover:text-gray-200 transition-colors"
+                >
+                  Guide
+                </a>
+                <a 
+                  href="/mariage"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-white text-2xl font-semibold text-center hover:text-gray-200 transition-colors"
+                >
+                  Mariage
+                </a>
+                <a 
+                  href="/commander"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="bg-white text-[#806947] rounded-full px-8 py-4 text-xl font-bold text-center hover:bg-gray-100 transition-colors"
+                >
+                  Je commande
+                </a>
+              </nav>
+            </div>
+          )}
         </div>
+      </header>
+
+      <div className="pt-32 pb-12">
+        <div className="max-w-4xl mx-auto px-4">
+          {/* Header */}
+          <div className="text-center mb-8">
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">Suivre ma commande</h1>
+            <p className="text-gray-600">Entrez votre numéro de commande pour voir les détails</p>
+          </div>
 
         {/* Formulaire de recherche */}
         <form onSubmit={handleSearch} className="bg-white rounded-xl shadow-lg p-6 mb-8">
@@ -335,6 +450,7 @@ export default function MaCommandePage() {
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   )

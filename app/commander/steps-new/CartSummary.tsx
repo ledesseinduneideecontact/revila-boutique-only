@@ -152,8 +152,8 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
     if (!code) return 0
     
     switch(code) {
-      case 'AMIS':
-        return total * 0.40
+      case 'PETITEFLEUR':
+        return total * 0.10
       case 'REVIVE10':
         return total * 0.10
       case 'PARRAIN20':

@@ -90,6 +90,9 @@ export default function StepOptions({ cart, onUpdateFrames, onNext }: StepOption
                   alt="Cadre 10×15 cm"
                   className="w-full h-full object-cover"
                 />
+                <div className="absolute bottom-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
+                  Image exemple
+                </div>
                 <div className="absolute top-3 left-3 bg-white/90 px-2 py-1 rounded">
                   <span className="text-sm font-semibold">10×15 cm</span>
                 </div>
@@ -98,7 +101,6 @@ export default function StepOptions({ cart, onUpdateFrames, onNext }: StepOption
               <div className="p-4 space-y-3">
                 <div className="text-center">
                   <div className="text-2xl font-bold text-orange-600">12.90€</div>
-                  <div className="text-sm text-gray-600">par cadre</div>
                 </div>
                 
                 <ul className="text-xs text-gray-600 space-y-1">
@@ -143,6 +145,9 @@ export default function StepOptions({ cart, onUpdateFrames, onNext }: StepOption
                   alt="Cadre 20×30 cm"
                   className="w-full h-full object-cover"
                 />
+                <div className="absolute bottom-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
+                  Image exemple
+                </div>
                 <div className="absolute top-3 left-3 bg-white/90 px-2 py-1 rounded">
                   <span className="text-sm font-semibold">20×30 cm</span>
                 </div>
@@ -151,7 +156,6 @@ export default function StepOptions({ cart, onUpdateFrames, onNext }: StepOption
               <div className="p-4 space-y-3">
                 <div className="text-center">
                   <div className="text-2xl font-bold text-orange-600">16.90€</div>
-                  <div className="text-sm text-gray-600">par cadre</div>
                 </div>
                 
                 <ul className="text-xs text-gray-600 space-y-1">
@@ -196,6 +200,9 @@ export default function StepOptions({ cart, onUpdateFrames, onNext }: StepOption
                   alt="Cadre 30×45 cm"
                   className="w-full h-full object-cover"
                 />
+                <div className="absolute bottom-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
+                  Image exemple
+                </div>
                 <div className="absolute top-3 left-3 bg-white/90 px-2 py-1 rounded">
                   <span className="text-sm font-semibold">30×45 cm</span>
                 </div>
@@ -204,7 +211,6 @@ export default function StepOptions({ cart, onUpdateFrames, onNext }: StepOption
               <div className="p-4 space-y-3">
                 <div className="text-center">
                   <div className="text-2xl font-bold text-orange-600">19.90€</div>
-                  <div className="text-sm text-gray-600">par cadre</div>
                 </div>
                 
                 <ul className="text-xs text-gray-600 space-y-1">

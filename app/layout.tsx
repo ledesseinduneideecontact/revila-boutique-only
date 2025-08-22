@@ -11,7 +11,7 @@ const fredoka = Fredoka({
 })
 
 export const metadata: Metadata = {
-  title: 'REVIVE - Transformez vos photos en œuvres d\'art magiques',
+  title: 'REVILA - Transformez vos photos en œuvres d\'art magiques',
   description: 'Donnez vie à vos photos avec la technologie NFC. Posez votre téléphone sur une photo et découvrez la vidéo associée.',
 }
 

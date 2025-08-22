@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { Upload, Image as ImageIcon, Video, MessageSquare, Sparkles, Crop, RotateCw, ChevronDown, ChevronUp } from 'lucide-react'
+import { Upload, Image as ImageIcon, Video, MessageSquare, Sparkles, Crop, RotateCw, ChevronDown, ChevronUp, Eye, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import PhotoCropper from '@/components/PhotoCropper'
 import type { PhotoItem } from '../CommanderWizardNew'
@@ -35,6 +35,7 @@ export default function StepUpload({ format, onComplete, editingPhoto }: StepUpl
   const [orientation, setOrientation] = useState<'portrait' | 'paysage'>('portrait')
   const [cropConfig, setCropConfig] = useState<CropConfig | null>((editingPhoto as any)?.cropConfig || null) // Sauvegarde la config de crop
   const [showMessage, setShowMessage] = useState(!!editingPhoto?.message) // État pour le toggle du message
+  const [showPreview, setShowPreview] = useState(false) // État pour afficher l'aperçu de l'étiquette
 
   // Si on édite et qu'on a une photo, ouvrir directement le cropper avec la config sauvegardée
   useEffect(() => {
@@ -333,9 +334,19 @@ export default function StepUpload({ format, onComplete, editingPhoto }: StepUpl
         {showMessage && (
           <div className="px-6 pb-6 space-y-4 border-t">
             <div className="pt-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Message
-              </label>
+              <div className="flex items-center justify-between mb-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Message
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowPreview(true)}
+                  className="flex items-center gap-1 text-sm text-orange-600 hover:text-orange-700 transition-colors"
+                >
+                  <Eye className="w-4 h-4" />
+                  <span>Aperçu étiquette</span>
+                </button>
+              </div>
               <textarea
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
@@ -385,6 +396,39 @@ export default function StepUpload({ format, onComplete, editingPhoto }: StepUpl
           initialConfig={cropConfig}
           format={format}
         />
+      )}
+
+      {/* Modal aperçu étiquette */}
+      {showPreview && (
+        <div 
+          className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4"
+          onClick={() => setShowPreview(false)}
+        >
+          <div 
+            className="relative max-w-lg w-full bg-white rounded-xl overflow-hidden max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setShowPreview(false)}
+              className="absolute top-4 right-4 z-10 bg-white/90 rounded-full p-2 hover:bg-white transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="p-4 md:p-6">
+              <h3 className="text-lg font-semibold mb-4 text-center">Aperçu de l'étiquette</h3>
+              <div className="max-w-md mx-auto">
+                <img 
+                  src="/frontend-pictures/etiquette-exemple.png"
+                  alt="Exemple d'étiquette personnalisée"
+                  className="w-full h-auto rounded-lg shadow-lg"
+                />
+              </div>
+              <p className="text-sm text-gray-600 text-center mt-4">
+                Voici un exemple d'étiquette qui sera ajoutée à votre photo avec votre message personnalisé
+              </p>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )

@@ -191,14 +191,14 @@ export default function PhotoCropper({ imageSrc, onCropComplete, onCancel, initi
                 <button
                   type="button"
                   onClick={() => setOrientation('portrait')}
-                  className={`px-2 md:px-3 py-1 rounded border text-xs md:text-sm ${orientation==='portrait' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}`}
+                  className={`px-3 md:px-4 py-2 md:py-1 rounded border text-sm md:text-sm ${orientation==='portrait' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}`}
                 >
                   Portrait
                 </button>
                 <button
                   type="button"
                   onClick={() => setOrientation('landscape')}
-                  className={`px-2 md:px-3 py-1 rounded border text-xs md:text-sm ${orientation==='landscape' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}`}
+                  className={`px-3 md:px-4 py-2 md:py-1 rounded border text-sm md:text-sm ${orientation==='landscape' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}`}
                 >
                   Paysage
                 </button>

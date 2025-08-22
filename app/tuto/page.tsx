@@ -2,12 +2,13 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Gift, Users, Heart, Calendar, Briefcase, PartyPopper, Camera, Smartphone, ChevronDown, Plus, Minus, CheckCircle, AlertCircle, Info } from 'lucide-react'
+import { Gift, Users, Heart, Calendar, Briefcase, PartyPopper, Camera, Smartphone, ChevronDown, Plus, Minus, CheckCircle, AlertCircle, Info, Menu, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export default function TutoPage() {
   const [phoneType, setPhoneType] = useState<string | null>(null)
   const [showIphoneList, setShowIphoneList] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const applePhones = [
     { name: 'iPhone 7 / 7 Plus', year: '2016', background: false, app: true, notes: 'Lecteur NFC via Centre de contrôle' },
@@ -42,63 +43,121 @@ export default function TutoPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header moderne avec navigation */}
-      <header className="bg-white py-6 shadow-xl border-b border-border-light">
+      {/* Header transparent avec navigation */}
+      <header className="absolute top-0 left-0 right-0 z-50 py-4 md:py-6">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between">
-            {/* Logo REVILA à gauche */}
-            <div className="flex-shrink-0">
-              <Link href="/">
-                <h1 className="text-4xl font-black text-accent-primary tracking-tight">
-                  REVILA
-                </h1>
-              </Link>
+            {/* Menu mobile (trois points) */}
+            <div className="md:hidden">
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="p-2 text-[#806947] hover:text-[#6a5638] transition-colors"
+                aria-label="Menu"
+              >
+                {mobileMenuOpen ? (
+                  <X className="w-6 h-6" />
+                ) : (
+                  <Menu className="w-6 h-6" />
+                )}
+              </button>
             </div>
-            
-            {/* Navigation centrée */}
-            <nav className="hidden md:flex items-center space-x-8">
-              <Link 
-                href="/#principe"
-                className="text-gray-700 hover:text-orange-500 font-medium transition-colors"
+
+            {/* Navigation desktop */}
+            <nav className="hidden md:flex items-center space-x-4 md:space-x-6">
+              <button 
+                onClick={() => document.getElementById('principe')?.scrollIntoView({ behavior: 'smooth' })}
+                className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-sm md:text-base"
               >
-                Principe
-              </Link>
-              <Link 
-                href="/#comment-ca-marche"
-                className="text-gray-700 hover:text-orange-500 font-medium transition-colors"
-              >
-                Comment ça marche
-              </Link>
+                Concept
+              </button>
               <Link 
                 href="/tuto"
-                className="text-orange-500 font-medium transition-colors"
+                className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-sm md:text-base"
               >
-                Tuto
+                Guide
               </Link>
               <Link 
-                href="/#faq"
-                className="text-gray-700 hover:text-orange-500 font-medium transition-colors"
+                href="/mariage"
+                className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-sm md:text-base"
               >
-                FAQ
+                Mariage
               </Link>
             </nav>
             
+            {/* Logo REVILA au centre */}
+            <div className="absolute left-1/2 transform -translate-x-1/2">
+              <h1 className="text-3xl md:text-4xl font-black text-[#806947] tracking-tight" style={{fontFamily: 'Boston Angel, serif'}}>
+                Revila
+              </h1>
+            </div>
+            
             {/* Bouton Commander à droite */}
-            <div className="flex-shrink-0">
-              <Button asChild className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-6 py-2 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
-                <Link href="/commander">
-                  Commander
-                </Link>
-              </Button>
+            <div>
+              <Link 
+                href="/commander"
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-white hover:bg-gray-100 text-gray-800 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 font-bold px-4 py-2 text-sm md:text-base"
+              >
+                Je commande
+              </Link>
             </div>
           </div>
+
+          {/* Menu déroulant mobile plein écran */}
+          {mobileMenuOpen && (
+            <div className="md:hidden fixed inset-0 bg-[#c4b4a2] z-[60] flex flex-col">
+              {/* Header du menu mobile avec croix */}
+              <div className="flex justify-between items-center p-4 border-b border-white/20">
+                <h2 className="text-2xl font-bold text-white">Menu</h2>
+                <button
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="p-2 text-white hover:text-gray-200 transition-colors"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+              
+              {/* Navigation mobile */}
+              <nav className="flex-1 flex flex-col justify-center px-8 space-y-8 bg-[#c4b4a2]">
+                <button 
+                  onClick={() => {
+                    setMobileMenuOpen(false)
+                    document.getElementById('principe')?.scrollIntoView({ behavior: 'smooth' })
+                  }}
+                  className="text-white text-2xl font-semibold text-center hover:text-gray-200 transition-colors"
+                >
+                  Concept
+                </button>
+                <Link 
+                  href="/tuto"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-white text-2xl font-semibold text-center hover:text-gray-200 transition-colors"
+                >
+                  Guide
+                </Link>
+                <Link 
+                  href="/mariage"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-white text-2xl font-semibold text-center hover:text-gray-200 transition-colors"
+                >
+                  Mariage
+                </Link>
+                <Link 
+                  href="/commander"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="bg-white text-[#806947] rounded-full px-8 py-4 text-xl font-bold text-center hover:bg-gray-100 transition-colors"
+                >
+                  Je commande
+                </Link>
+              </nav>
+            </div>
+          )}
         </div>
       </header>
 
       
 
       {/* Section Compatibilité téléphones */}
-      <section className="py-20 px-4 bg-gray-50">
+      <section className="pt-32 pb-20 px-4 bg-gray-50">
         <div className="container mx-auto max-w-4xl">
           {/* Titre + boutons centrés verticalement */}
           <div className="min-h-[60vh] flex flex-col items-center justify-center text-center">
@@ -161,16 +220,19 @@ export default function TutoPage() {
                 </p>
 
                 <h4 className="text-xl font-semibold">Repérage des capteurs / puces NFC</h4>
-                <p>Le capteur NFC de votre iPhone se situe sur la partie supérieure de l’appareil.</p>
+                <img src="/frontend-pictures/tuto/iphone-capteur-nfc.png" alt="Repérage capteurs NFC iPhone" className="w-full max-w-md mx-auto my-4 rounded-lg shadow-md" />
+                <p>Le capteur NFC de votre iPhone se situe sur la partie supérieure de l'appareil.</p>
                 <p>La puce NFC intégrée à la photo se situe au centre de celle-ci.</p>
 
                 <h4 className="text-xl font-semibold">Posez et glissez</h4>
+                <img src="/frontend-pictures/tuto/iphone-posez-glissez.png" alt="Posez et glissez iPhone" className="w-full max-w-md mx-auto my-4 rounded-lg shadow-md" />
                 <p>
-                  Placez votre téléphone à plat sur la photo, puis faites-le glisser vers le bas jusqu’à ce que
+                  Placez votre téléphone à plat sur la photo, puis faites-le glisser vers le bas jusqu'à ce que
                   votre capteur se superpose avec la puce. Une notification apparaîtra alors.
                 </p>
 
                 <h4 className="text-xl font-semibold">Revivez votre moment</h4>
+                <img src="/frontend-pictures/tuto/iphone-revivez.png" alt="Revivez votre moment iPhone" className="w-full max-w-md mx-auto my-4 rounded-lg shadow-md" />
                 <p>
                   Cliquez sur la notification, et votre souvenir vidéo se déclenche immédiatement.
                 </p>
@@ -236,6 +298,7 @@ export default function TutoPage() {
                 <p>Consultez la liste des modèles compatibles.</p>
 
                 <h4 className="text-xl font-semibold">Repérage des capteurs / puces NFC</h4>
+                <img src="/frontend-pictures/tuto/android-capteur-nfc.png" alt="Repérage capteurs NFC Android" className="w-full max-w-md mx-auto my-4 rounded-lg shadow-md" />
                 <p>
                   Le capteur NFC des téléphones Android se situe généralement au centre ou sur la partie supérieure
                   du téléphone.
@@ -243,8 +306,9 @@ export default function TutoPage() {
                 <p>La puce NFC intégrée à la photo se trouve au centre de celle-ci.</p>
 
                 <h4 className="text-xl font-semibold">Posez et glissez</h4>
+                <img src="/frontend-pictures/tuto/android-posez-glissez.png" alt="Posez et glissez Android" className="w-full max-w-md mx-auto my-4 rounded-lg shadow-md" />
                 <p>
-                  Placez votre téléphone à plat sur la photo, puis faites-le glisser vers le bas jusqu’à ce que votre
+                  Placez votre téléphone à plat sur la photo, puis faites-le glisser vers le bas jusqu'à ce que votre
                   capteur se superpose avec la puce. Une notification apparaîtra alors.
                 </p>
 
@@ -282,6 +346,17 @@ export default function TutoPage() {
               </div>
             </div>
           )}
+
+          {/* Section contact SAV */}
+          <div className="mt-12 p-6 bg-orange-50 rounded-xl text-center">
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Besoin d'aide ?</h3>
+            <p className="text-gray-700">
+              Contactez notre service après-vente : 
+              <a href="mailto:contact@revila.fr" className="ml-2 text-orange-600 hover:text-orange-700 font-medium underline">
+                contact@revila.fr
+              </a>
+            </p>
+          </div>
 
         </div>
       </section>
