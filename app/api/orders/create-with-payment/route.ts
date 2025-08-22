@@ -223,7 +223,7 @@ export async function POST(request: NextRequest) {
     
     console.log(`🔍 Début du traitement des items de commande...`)
     console.log(`📊 Total des clés FormData reçues: ${allKeys.length}`)
-    console.log(`📊 Clés liées aux items:`, allKeys.filter(k => k.includes('items[')))
+    console.log(`📊 Clés liées aux items:`, allKeys.filter(k => typeof k === 'string' && k.includes('items[')))
     
     // Chercher les items avec les deux formats possibles : items[0] et items[0_0]
     let actualItemIndex = 0
@@ -503,7 +503,7 @@ export async function POST(request: NextRequest) {
     if (totalOrderItems === 0) {
       console.error('❌ ERREUR CRITIQUE: Aucun order_item créé!')
       console.error('   - FormData keys:', allKeys)
-      console.error('   - Items keys:', allKeys.filter(k => k.includes('items[')))
+      console.error('   - Items keys:', allKeys.filter(k => typeof k === 'string' && k.includes('items[')))
       
       // Supprimer la commande orpheline
       await supabaseAdmin.from('orders').delete().eq('id', order.id)
@@ -513,7 +513,7 @@ export async function POST(request: NextRequest) {
         details: 'Les fichiers n\'ont pas pu être traités correctement. Vérifiez le format des données envoyées.',
         debug: {
           totalKeys: allKeys.length,
-          itemKeys: allKeys.filter(k => k.includes('items[')).length,
+          itemKeys: allKeys.filter(k => typeof k === 'string' && k.includes('items[')).length,
           orderId: order.id
         }
       }, { status: 400 })

@@ -99,19 +99,20 @@ async function handlePaymentSuccess(paymentIntent: any, stripeEventId: string) {
         .eq('id', orderId)
       
       // Créer une alerte dans une table d'erreurs si elle existe
-      await supabaseAdmin
-        .from('system_alerts')
-        .insert({
-          type: 'critical',
-          message: `Commande ${orderId} payée mais sans articles`,
-          order_id: orderId,
-          payment_intent_id: paymentIntent.id,
-          amount_cents: paymentIntent.amount,
-          created_at: new Date().toISOString()
-        })
-        .select()
-        .single()
-        .catch(err => console.log('Table system_alerts non disponible'))
+      try {
+        await supabaseAdmin
+          .from('system_alerts')
+          .insert({
+            type: 'critical',
+            message: `Commande ${orderId} payée mais sans articles`,
+            order_id: orderId,
+            payment_intent_id: paymentIntent.id,
+            amount_cents: paymentIntent.amount,
+            created_at: new Date().toISOString()
+          })
+      } catch (err) {
+        console.log('Table system_alerts non disponible')
+      }
       
       // NE PAS déclencher N8N pour une commande incomplète
       console.error('🚫 N8N NON déclenché - commande incomplète')
