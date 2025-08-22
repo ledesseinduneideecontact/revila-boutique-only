@@ -558,6 +558,8 @@ export default function CommanderWizardNew() {
           <StepGallery
             photos={currentPhotos}
             format={currentFormat || '10x15'}
+            cart={cart}
+            editingFormatIndex={editingFormatIndex}
             onUpdate={handleGalleryUpdate}
             onNext={() => setCurrentStep(4)}
             onAddPhoto={() => setCurrentStep(2)}

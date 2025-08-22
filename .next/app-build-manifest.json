@@ -16,35 +16,10 @@
       "static/chunks/main-app.js",
       "static/chunks/app/commander/page.js"
     ],
-    "/ma-commande/page": [
+    "/tuto/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/ma-commande/page.js"
-    ],
-    "/api/orders/track/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/orders/track/route.js"
-    ],
-    "/api/orders/create-with-payment/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/orders/create-with-payment/route.js"
-    ],
-    "/confirmation/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/confirmation/page.js"
-    ],
-    "/api/get-order/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/get-order/route.js"
-    ],
-    "/api/orders/confirm/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/orders/confirm/route.js"
+      "static/chunks/app/tuto/page.js"
     ]
   }
 }

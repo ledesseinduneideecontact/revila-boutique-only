@@ -148,6 +148,21 @@ function PaymentForm({ cart, frameSelection, customerInfo, total, onBack, promoC
         throw new Error(stripeError.message)
       }
 
+      // Vider le panier et la configuration avant de rediriger
+      sessionStorage.removeItem('commanderConfig')
+      sessionStorage.removeItem('cart')
+      sessionStorage.removeItem('cartItems')
+      sessionStorage.removeItem('currentFormat')
+      sessionStorage.removeItem('currentPhotos')
+      sessionStorage.removeItem('customerInfo')
+      
+      // Nettoyer aussi le localStorage pour cet email
+      if (customerInfo.email) {
+        localStorage.removeItem(`cart_${customerInfo.email}`)
+      }
+      
+      sessionStorage.clear() // Nettoyer tout le sessionStorage pour être sûr
+      
       // Rediriger vers la page de confirmation
       window.location.href = `/confirmation?orderId=${data.orderId}`
 

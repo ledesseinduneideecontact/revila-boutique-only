@@ -189,7 +189,16 @@ function ConfirmationContent() {
 
 export default function Confirmation() {
   useEffect(() => {
-    sessionStorage.removeItem('commanderConfig');
+    // Nettoyer complètement le sessionStorage et localStorage après confirmation
+    sessionStorage.clear();
+    
+    // Nettoyer aussi les données du localStorage (au cas où)
+    const keys = Object.keys(localStorage);
+    keys.forEach(key => {
+      if (key.startsWith('cart_')) {
+        localStorage.removeItem(key);
+      }
+    });
   }, []);
   return (
     <div className="min-h-screen bg-gradient-to-b from-green-50 via-white to-emerald-50">

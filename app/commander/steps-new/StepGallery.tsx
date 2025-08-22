@@ -11,6 +11,8 @@ import { calculateOrderPricing, getPhotoPrice, CartItemPricing, PhotoFormat, DIS
 interface StepGalleryProps {
   photos: PhotoItem[]
   format: 'carre' | '10x15' | '20x30' | '30x45'
+  cart?: Array<{ format: string; photos: PhotoItem[] }>
+  editingFormatIndex?: number | null
   onUpdate: (photos: PhotoItem[]) => void
   onNext: () => void
   onAddPhoto: () => void
@@ -540,7 +542,7 @@ function PreviewModal({ photo, isOpen, onClose, onEdit }: PreviewModalProps) {
   )
 }
 
-export default function StepGallery({ photos, format, onUpdate, onNext, onAddPhoto, onEditPhoto }: StepGalleryProps) {
+export default function StepGallery({ photos, format, cart = [], editingFormatIndex = null, onUpdate, onNext, onAddPhoto, onEditPhoto }: StepGalleryProps) {
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null)
   const [showGiftModal, setShowGiftModal] = useState(false)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
@@ -703,7 +705,22 @@ export default function StepGallery({ photos, format, onUpdate, onNext, onAddPho
     onAddPhoto()
   }
 
-  const countForMe = photos.reduce((acc, p) => acc + p.quantity, 0)
+  // Calculer le total des photos dans le panier, en excluant le format en cours d'édition
+  const cartTotalPhotos = cart.reduce((total, formatGroup, index) => {
+    // Si on est en train d'éditer ce format, on ne le compte pas (il sera remplacé par currentFormatPhotos)
+    if (editingFormatIndex !== null && index === editingFormatIndex) {
+      return total
+    }
+    return total + formatGroup.photos.reduce((sum, photo) => sum + photo.quantity, 0)
+  }, 0)
+  
+  // Photos dans la galerie actuelle
+  const currentFormatPhotos = photos.reduce((acc, p) => acc + p.quantity, 0)
+  
+  // Total pour le calcul des paliers (panier sans le format édité + galerie actuelle)
+  const totalPhotosForTiers = cartTotalPhotos + currentFormatPhotos
+  
+  const countForMe = currentFormatPhotos
   const countGift = 0 // Plus de cadeaux
   
   // Calculer le prix total temporaire et les réductions
@@ -729,11 +746,11 @@ export default function StepGallery({ photos, format, onUpdate, onNext, onAddPho
   const pricingData = calculateOrderPricing(prepareCartItems())
   const totalPhotos = countForMe + countGift
   
-  // Déterminer le prochain palier
+  // Déterminer le prochain palier basé sur le total du panier complet
   const getNextTier = () => {
     const tiers = [2, 5, 10, 50, 100]
     for (const tier of tiers) {
-      if (totalPhotos < tier) {
+      if (totalPhotosForTiers < tier) {
         return tier
       }
     }
@@ -741,7 +758,7 @@ export default function StepGallery({ photos, format, onUpdate, onNext, onAddPho
   }
   
   const nextTier = getNextTier()
-  const photosToNextTier = nextTier ? nextTier - totalPhotos : 0
+  const photosToNextTier = nextTier ? nextTier - totalPhotosForTiers : 0
   
   // Obtenir le pourcentage de réduction du prochain palier
   const getNextTierDiscount = () => {
@@ -927,7 +944,22 @@ export default function StepGallery({ photos, format, onUpdate, onNext, onAddPho
             <div className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-yellow-600" />
               <span className="font-semibold">
-                Total : {totalPhotos} photo{totalPhotos !== 1 ? 's' : ''}
+                {editingFormatIndex !== null ? (
+                  // En mode édition
+                  <>
+                    Format en cours : {totalPhotos} photo{totalPhotos !== 1 ? 's' : ''} • 
+                    Total panier : {totalPhotosForTiers} photo{totalPhotosForTiers !== 1 ? 's' : ''}
+                  </>
+                ) : cartTotalPhotos > 0 ? (
+                  // Ajout d'un nouveau format avec déjà des items dans le panier
+                  <>
+                    Nouveau format : {totalPhotos} photo{totalPhotos !== 1 ? 's' : ''} • 
+                    Total panier : {totalPhotosForTiers} photo{totalPhotosForTiers !== 1 ? 's' : ''}
+                  </>
+                ) : (
+                  // Premier format ajouté
+                  <>Total : {totalPhotos} photo{totalPhotos !== 1 ? 's' : ''}</>
+                )}
               </span>
             </div>
           </div>
@@ -948,7 +980,7 @@ export default function StepGallery({ photos, format, onUpdate, onNext, onAddPho
                   <div className="mt-2 bg-purple-100 rounded-full h-2 overflow-hidden">
                     <div 
                       className="bg-gradient-to-r from-purple-500 to-pink-500 h-full transition-all duration-500"
-                      style={{ width: `${(totalPhotos / nextTier) * 100}%` }}
+                      style={{ width: `${(totalPhotosForTiers / nextTier) * 100}%` }}
                     />
                   </div>
                 </div>
