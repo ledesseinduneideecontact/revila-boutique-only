@@ -3,13 +3,76 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
-import { Camera, Video, Users, Calendar, Code2, TrendingUp, Heart, Star, Gift, X, Menu } from 'lucide-react'
+import { Camera, Video, Users, Calendar, Code2, TrendingUp, Heart, Star, Gift, X, Menu, ChevronDown, ChevronUp } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 
 export default function PartenariatMariagePage() {
   const [isMobile, setIsMobile] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [showCalculator, setShowCalculator] = useState(false)
+  const [calculatorFormat, setCalculatorFormat] = useState('10x15')
+  const [calculatorQuantity, setCalculatorQuantity] = useState(100)
+  
+  // Calculer les prix pour le partenaire
+  const calculatePartnerPrices = () => {
+    // Prix de base selon le format
+    const basePrices = {
+      '10x10': 7.50,
+      '10x15': 9.50,
+      '10x15-cadre': 22.40,
+      '20x30': 28.30,
+      '20x30-cadre': 45.20,
+      '30x45': 51.90,
+      '30x45-cadre': 71.80
+    }
+    
+    const basePrice = basePrices[calculatorFormat] || 9.50
+    let subtotal = 0
+    
+    // Application de la promo DUO sur la 2ème photo si format sans cadre
+    const isPhotoOnly = !calculatorFormat.includes('cadre')
+    
+    if (isPhotoOnly && calculatorQuantity >= 2) {
+      // Première photo au prix normal
+      subtotal = basePrice
+      // Deuxième photo à -50%
+      subtotal += basePrice * 0.5
+      // Photos suivantes au prix normal
+      for (let i = 3; i <= calculatorQuantity; i++) {
+        subtotal += basePrice
+      }
+    } else {
+      // Pas de promo DUO pour les cadres ou quantité = 1
+      subtotal = basePrice * calculatorQuantity
+    }
+    
+    // Application des réductions par paliers
+    let discountRate = 0
+    if (calculatorQuantity >= 100) {
+      discountRate = 0.45
+    } else if (calculatorQuantity >= 50) {
+      discountRate = 0.35
+    } else if (calculatorQuantity >= 20) {
+      discountRate = 0.25
+    } else if (calculatorQuantity >= 10) {
+      discountRate = 0.15
+    } else if (calculatorQuantity >= 5) {
+      discountRate = 0.10
+    } else if (calculatorQuantity >= 3) {
+      discountRate = 0.05
+    }
+    
+    const finalPrice = subtotal * (1 - discountRate)
+    const commission = finalPrice * 0.20
+    
+    return {
+      finalPrice,
+      commission
+    }
+  }
+  
+  const partnerPrices = calculatePartnerPrices()
 
   useEffect(() => {
     const checkDevice = () => {
@@ -154,7 +217,7 @@ export default function PartenariatMariagePage() {
         <div 
           className="absolute inset-0"
           style={{ 
-            backgroundImage: 'url(/frontend-pictures/mariage/openart-9d72b5d4-33e7-4215-86fe-25107bf7030e.png)',
+            backgroundImage: 'url(/frontend-pictures/mariage/devenir-affilie-revila.png)',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',
@@ -162,8 +225,6 @@ export default function PartenariatMariagePage() {
             width: '100vw'
           }}
         />
-        {/* Overlay pour améliorer la lisibilité du texte */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/30" />
 
         {/* Content */}
         <motion.div 
@@ -172,34 +233,6 @@ export default function PartenariatMariagePage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
         >
-          <motion.h1 
-            className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 drop-shadow-2xl"
-            style={{ 
-              fontFamily: 'Boston Angel, serif',
-              textShadow: '2px 2px 8px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 0, 0, 0.5)'
-            }}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            Générez de nouveaux revenus<br/>
-            en offrant une expérience inoubliable<br/>
-            à vos mariés
-          </motion.h1>
-          
-          <motion.p 
-            className="text-xl md:text-2xl mb-10 max-w-3xl mx-auto drop-shadow-xl"
-            style={{ 
-              fontFamily: 'Cormorant Garamond, serif',
-              textShadow: '1px 1px 6px rgba(0, 0, 0, 0.7), 0 0 20px rgba(0, 0, 0, 0.4)'
-            }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-          >
-            Avec Revila, transformez chaque photo en un souvenir vivant 
-            et touchez une commission sur chaque commande réalisée grâce à vous.
-          </motion.p>
 
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
@@ -553,6 +586,81 @@ export default function PartenariatMariagePage() {
                       <p className="text-2xl font-bold text-[#e0865f]">20%</p>
                     </div>
                   </div>
+                </div>
+                
+                {/* Calculateur de gains */}
+                <div className="mt-6 border-t pt-6">
+                  <button
+                    onClick={() => setShowCalculator(!showCalculator)}
+                    className="flex items-center justify-between w-full text-left hover:opacity-80 transition-opacity"
+                  >
+                    <span className="text-lg font-semibold text-[#806947]" style={{ fontFamily: 'Boston Angel, serif' }}>
+                      Estimer ses gains
+                    </span>
+                    {showCalculator ? (
+                      <ChevronUp className="h-5 w-5 text-[#806947]" />
+                    ) : (
+                      <ChevronDown className="h-5 w-5 text-[#806947]" />
+                    )}
+                  </button>
+                  
+                  {showCalculator && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="mt-4 space-y-4"
+                    >
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Format
+                        </label>
+                        <select
+                          value={calculatorFormat}
+                          onChange={(e) => setCalculatorFormat(e.target.value)}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#806947]"
+                        >
+                          <option value="10x10">10x10 cm</option>
+                          <option value="10x15">10x15 cm</option>
+                          <option value="10x15-cadre">10x15 cm avec cadre</option>
+                          <option value="20x30">20x30 cm</option>
+                          <option value="20x30-cadre">20x30 cm avec cadre</option>
+                          <option value="30x45">30x45 cm</option>
+                          <option value="30x45-cadre">30x45 cm avec cadre</option>
+                        </select>
+                      </div>
+                      
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Nombre de commandes
+                        </label>
+                        <input
+                          type="number"
+                          min="1"
+                          value={calculatorQuantity}
+                          onChange={(e) => setCalculatorQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#806947]"
+                        />
+                      </div>
+                      
+                      <div className="bg-gray-50 rounded-lg p-4 space-y-2">
+                        <div className="flex justify-between">
+                          <span className="text-gray-700">Ce que votre client paye:</span>
+                          <span className="font-semibold text-[#806947]">{partnerPrices.finalPrice.toFixed(2)}€</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-700">Ce que vous empochez:</span>
+                          <span className="font-bold text-[#e0865f] text-lg">{partnerPrices.commission.toFixed(2)}€</span>
+                        </div>
+                      </div>
+                      
+                      <p className="text-xs text-gray-500 italic mt-3">
+                        * Ces chiffres sont des estimations et peuvent varier en fonction des contrats, des prix et des stocks. 
+                        Nous vous conseillons de nous contacter directement lors du premier échange pour avoir une idée réelle 
+                        basée sur vos volumes de vente mensuels habituels.
+                      </p>
+                    </motion.div>
+                  )}
                 </div>
               </div>
             </motion.div>
