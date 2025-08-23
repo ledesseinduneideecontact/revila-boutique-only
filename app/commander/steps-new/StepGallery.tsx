@@ -746,6 +746,9 @@ export default function StepGallery({ photos, format, cart = [], editingFormatIn
   const pricingData = calculateOrderPricing(prepareCartItems())
   const totalPhotos = countForMe + countGift
   
+  // Calculer le nombre total de photos dans tout le panier + galerie actuelle
+  const totalPhotosInOrder = cartTotalPhotos + currentFormatPhotos
+  
   // Déterminer le prochain palier basé sur le total du panier complet
   const getNextTier = () => {
     const tiers = [2, 5, 10, 50, 100]
@@ -908,17 +911,16 @@ export default function StepGallery({ photos, format, cart = [], editingFormatIn
         <button
           onClick={addNewPhoto}
           className={`bg-white rounded-xl shadow-lg overflow-hidden border-2 border-dashed transition-all min-h-[300px] flex flex-col items-center justify-center gap-3 ${
-            totalPhotos === 1 
+            totalPhotosInOrder === 1 
               ? 'border-orange-400 bg-gradient-to-br from-orange-50 to-yellow-50 hover:from-orange-100 hover:to-yellow-100' 
               : 'border-gray-300 hover:border-orange-400 hover:bg-orange-50'
           }`}
         >
-          {totalPhotos === 1 ? (
+          {totalPhotosInOrder === 1 ? (
             <>
               <Tag className="w-10 h-10 text-orange-600" />
               <div className="text-center px-4">
                 <p className="font-bold text-orange-900 text-lg">-50% sur la 2ème photo !</p>
-                <p className="text-sm text-orange-700 mt-1">Ajoutez une photo du même format pour bénéficier de l'offre Duo</p>
               </div>
               <div className="flex items-center gap-2 mt-2">
                 <Plus className="w-5 h-5 text-orange-600" />

@@ -78,6 +78,23 @@ export async function POST(request: NextRequest) {
 
     console.log(`✅ Traitement autorisé pour commande ${orderId} (première fois: ${isFirstTime})`)
 
+    // Mettre à jour le statut de paiement (backup si webhook Stripe n'a pas fonctionné)
+    const { error: updateError } = await supabaseAdmin
+      .from('orders')
+      .update({ 
+        order_status: 'in_production',
+        payment_status: 'paid',
+        items_count: orderItems.length,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', orderId)
+    
+    if (updateError) {
+      console.error('❌ Erreur mise à jour statut commande:', updateError)
+    } else {
+      console.log('✅ Statut commande mis à jour: payment_status = paid')
+    }
+
     // Déclencher N8N
     console.log('🚀 Déclenchement N8N depuis route de confirmation')
     const n8nSuccess = await triggerN8NWebhook(orderId)

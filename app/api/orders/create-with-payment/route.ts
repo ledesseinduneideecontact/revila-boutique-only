@@ -225,6 +225,30 @@ export async function POST(request: NextRequest) {
     console.log(`📊 Total des clés FormData reçues: ${allKeys.length}`)
     console.log(`📊 Clés liées aux items:`, allKeys.filter(k => typeof k === 'string' && k.includes('items[')))
     
+    // Structure pour stocker toutes les données avant upload parallèle
+    interface ItemToProcess {
+      index: number
+      position: number
+      photoFile?: any
+      videoFile?: any
+      photoPath?: string
+      videoPath?: string
+      photoFileName?: string
+      videoFileName?: string
+      message?: string
+      signature?: string
+      photoSize: string
+      photoQuantity: number
+      isGift: boolean
+      recipientName: string
+      recipientAddress?: string
+      recipientPostalCode?: string
+      recipientCity?: string
+    }
+    
+    const itemsToProcess: ItemToProcess[] = []
+    const uploadTasks: Promise<{ photoUrl?: string; videoUrl?: string; itemIndex: number }>[] = []
+    
     // Chercher les items avec les deux formats possibles : items[0] et items[0_0]
     let actualItemIndex = 0
     
@@ -352,100 +376,152 @@ export async function POST(request: NextRequest) {
             customerInfo.country || null
           ].filter(Boolean).join('\n') || null
 
-      try {
-        // Upload vers Google Cloud Storage (GCS)
-        console.log(`☁️ Uploading to Google Cloud Storage...`)
+      // Déterminer si c'est un cadeau et les informations d'adresse
+      const isGift = Boolean(giftFirstName || giftLastName || giftAddress || giftPostalCode || giftCity)
+      const recipientName = isGift 
+        ? `${giftFirstName || ''} ${giftLastName || ''}`.trim()
+        : `${customerInfo.firstName} ${customerInfo.lastName}`.trim()
+      const recipientAddress = isGift ? giftAddress : customerInfo.address
+      const recipientPostalCode = isGift ? giftPostalCode : customerInfo.postalCode
+      const recipientCity = isGift ? giftCity : customerInfo.city
 
-        let photoUrl: string | null = null
-        let videoUrl: string | null = null
+      // Stocker les données pour traitement parallèle
+      itemsToProcess.push({
+        index: itemIndex,
+        position,
+        photoFile: hasValidPhoto ? photoFile : undefined,
+        videoFile: hasValidVideo ? videoFile : undefined,
+        photoPath,
+        videoPath,
+        photoFileName,
+        videoFileName,
+        message,
+        signature,
+        photoSize,
+        photoQuantity,
+        isGift,
+        recipientName,
+        recipientAddress,
+        recipientPostalCode,
+        recipientCity
+      })
 
-        if (hasValidPhoto) {
-          console.log(`   - Photo path: ${photoPath} (${(photoFile.size/1024/1024).toFixed(1)} Mo, ${photoFile.type})`)
-          const photoBuffer = Buffer.from(await photoFile.arrayBuffer())
-          photoUrl = await uploadToGCS(photoBuffer, photoPath!, photoFile.type)
-          console.log(`   ✅ Photo uploaded to GCS: ${photoUrl}`)
-        }
-
-        if (hasValidVideo) {
-          console.log(`   - Video path: ${videoPath} (${(videoFile.size/1024/1024).toFixed(1)} Mo, ${videoFile.type})`)
-          const videoBuffer = Buffer.from(await videoFile.arrayBuffer())
-          videoUrl = await uploadToGCS(videoBuffer, videoPath!, videoFile.type)
-          console.log(`   ✅ Video uploaded to GCS: ${videoUrl}`)
-        }
-
-        console.log(`📸 Creating order item ${position} with quantity ${photoQuantity}...`)
-        // Déterminer si c'est un cadeau et les informations d'adresse
-        const isGift = Boolean(giftFirstName || giftLastName || giftAddress || giftPostalCode || giftCity)
-        const recipientName = isGift 
-          ? `${giftFirstName || ''} ${giftLastName || ''}`.trim()
-          : `${customerInfo.firstName} ${customerInfo.lastName}`.trim()
-        const recipientAddress = isGift ? giftAddress : customerInfo.address
-        const recipientPostalCode = isGift ? giftPostalCode : customerInfo.postalCode
-        const recipientCity = isGift ? giftCity : customerInfo.city
-
-        const { error: itemError } = await supabaseAdmin
-          .from('order_items')
-          .insert({
-            order_id: order.id,
-            item_number: position,
-            categorie: `photo-${photoSize}`, // Ajouter la catégorie selon le format
-            quantity: photoQuantity, // Utiliser la quantité envoyée par le frontend
-            photo_gcs_url: photoUrl,
-            video_gcs_url: videoUrl,
-            photo_filename: photoFileName,
-            video_filename: videoFileName,
-            photo_size_bytes: hasValidPhoto ? photoFile.size : null,
-            video_size_bytes: hasValidVideo ? videoFile.size : null,
-            photo_mime_type: hasValidPhoto ? photoFile.type : null,
-            video_mime_type: hasValidVideo ? videoFile.type : null,
-            unit_price: subtotalAmount / (itemIndex + 1) / photoQuantity, // Prix unitaire
-            unit_price_cents: Math.round((subtotalAmount / (itemIndex + 1) / photoQuantity) * 100),
-            line_total_cents: Math.round((subtotalAmount / (itemIndex + 1)) * 100), // Prix total pour toutes les copies
-            gcs_upload_status: 'uploaded',
-            // Ajouter les champs manquants
-            message_text: message || null,
-            message_signature: signature || null,
-            cadeau: isGift,
-            nom: recipientName || null,
-            adresse: recipientAddress || null,
-            code_postal: recipientPostalCode || null,
-            ville: recipientCity || null,
-            pays: 'France'
-          })
-
-        if (itemError) {
-          console.error(`❌ Order item ${position} creation error:`, itemError)
-          // Supprimer la commande si un item échoue
-          await supabaseAdmin.from('orders').delete().eq('id', order.id)
-          const message = (itemError as any)?.message || 'Insert order_items error'
-          const details = (itemError as any)?.details || ''
-          throw new Error(`Order item insert failed: ${message} ${details}`)
-        }
-        console.log(`✅ Order item ${position} created with quantity ${photoQuantity}`)
-        totalOrderItems++ // Incrémenter le compteur
-          
-        cartItems.push({
-          photo: photoFileName,
-          video: videoFileName,
-          message: message || '',
-          signature: signature || ''
-        })
-
-        // Incrémenter les compteurs seulement si les fichiers ont été uploadés
-        if (hasValidPhoto) photoCounter++
-        if (hasValidVideo) videoCounter++
-        
-      } catch (uploadError) {
-        console.error(`Upload error for item ${position}:`, uploadError)
-        // Si l'upload échoue, supprimer la commande créée
-        await supabaseAdmin
-          .from('orders')
-          .delete()
-          .eq('id', order.id)
-        throw new Error(`Erreur upload GCS pour item ${position}: ${uploadError instanceof Error ? uploadError.message : String(uploadError)}`)
-      }
+      // Incrémenter les compteurs seulement si les fichiers existent
+      if (hasValidPhoto) photoCounter++
+      if (hasValidVideo) videoCounter++
       
       itemIndex++
+    }
+
+    // ============ UPLOADS PARALLÈLES GCS ============
+    console.log(`🚀 Lancement des uploads parallèles pour ${itemsToProcess.length} items...`)
+    const uploadStartTime = Date.now()
+    
+    try {
+      // Créer toutes les promesses d'upload
+      const uploadPromises = itemsToProcess.map(async (item) => {
+        const uploads: { photoUrl?: string; videoUrl?: string } = {}
+        
+        // Préparer les uploads pour cet item
+        const itemUploads: Promise<void>[] = []
+        
+        if (item.photoFile && item.photoPath) {
+          itemUploads.push(
+            (async () => {
+              console.log(`📤 Upload photo ${item.photoFileName} (${(item.photoFile.size/1024/1024).toFixed(1)} Mo)`)
+              const photoBuffer = Buffer.from(await item.photoFile.arrayBuffer())
+              uploads.photoUrl = await uploadToGCS(photoBuffer, item.photoPath!, item.photoFile.type)
+            })()
+          )
+        }
+        
+        if (item.videoFile && item.videoPath) {
+          itemUploads.push(
+            (async () => {
+              console.log(`📤 Upload vidéo ${item.videoFileName} (${(item.videoFile.size/1024/1024).toFixed(1)} Mo)`)
+              const videoBuffer = Buffer.from(await item.videoFile.arrayBuffer())
+              uploads.videoUrl = await uploadToGCS(videoBuffer, item.videoPath!, item.videoFile.type)
+            })()
+          )
+        }
+        
+        // Attendre que les deux uploads de cet item soient terminés
+        await Promise.all(itemUploads)
+        
+        return { ...uploads, itemIndex: item.index }
+      })
+      
+      // Attendre tous les uploads en parallèle
+      const uploadResults = await Promise.all(uploadPromises)
+      
+      const uploadDuration = ((Date.now() - uploadStartTime) / 1000).toFixed(1)
+      console.log(`✅ Tous les uploads terminés en ${uploadDuration}s`)
+      
+      // Créer une map des résultats d'upload par index
+      const uploadResultsMap = new Map(uploadResults.map(r => [r.itemIndex, r]))
+      
+      // ============ INSERTION BATCH DES ORDER_ITEMS ============
+      console.log(`📝 Insertion des ${itemsToProcess.length} order_items...`)
+      
+      const orderItemsToInsert = itemsToProcess.map(item => {
+        const uploadResult = uploadResultsMap.get(item.index)
+        
+        return {
+          order_id: order.id,
+          item_number: item.position,
+          categorie: `photo-${item.photoSize}`,
+          quantity: item.photoQuantity,
+          photo_gcs_url: uploadResult?.photoUrl || null,
+          video_gcs_url: uploadResult?.videoUrl || null,
+          photo_filename: item.photoFileName || null,
+          video_filename: item.videoFileName || null,
+          photo_size_bytes: item.photoFile ? item.photoFile.size : null,
+          video_size_bytes: item.videoFile ? item.videoFile.size : null,
+          photo_mime_type: item.photoFile ? item.photoFile.type : null,
+          video_mime_type: item.videoFile ? item.videoFile.type : null,
+          unit_price: subtotalAmount / itemsToProcess.length / item.photoQuantity,
+          unit_price_cents: Math.round((subtotalAmount / itemsToProcess.length / item.photoQuantity) * 100),
+          line_total_cents: Math.round((subtotalAmount / itemsToProcess.length) * 100),
+          gcs_upload_status: 'uploaded',
+          message_text: item.message || null,
+          message_signature: item.signature || null,
+          cadeau: item.isGift,
+          nom: item.recipientName || null,
+          adresse: item.recipientAddress || null,
+          code_postal: item.recipientPostalCode || null,
+          ville: item.recipientCity || null,
+          pays: 'France'
+        }
+      })
+      
+      // Insertion batch
+      const { error: batchError } = await supabaseAdmin
+        .from('order_items')
+        .insert(orderItemsToInsert)
+      
+      if (batchError) {
+        console.error(`❌ Batch insert error:`, batchError)
+        await supabaseAdmin.from('orders').delete().eq('id', order.id)
+        throw new Error(`Batch insert failed: ${batchError.message}`)
+      }
+      
+      console.log(`✅ ${orderItemsToInsert.length} order_items insérés avec succès`)
+      totalOrderItems = orderItemsToInsert.length
+      
+      // Ajouter au cartItems pour la réponse
+      itemsToProcess.forEach(item => {
+        cartItems.push({
+          photo: item.photoFileName || '',
+          video: item.videoFileName || '',
+          message: item.message || '',
+          signature: item.signature || ''
+        })
+      })
+      
+    } catch (uploadError) {
+      console.error(`❌ Erreur lors des uploads parallèles:`, uploadError)
+      await supabaseAdmin.from('orders').delete().eq('id', order.id)
+      throw new Error(`Erreur upload GCS: ${uploadError instanceof Error ? uploadError.message : String(uploadError)}`)
     }
 
     // Ajouter les cadres séparés comme order_items

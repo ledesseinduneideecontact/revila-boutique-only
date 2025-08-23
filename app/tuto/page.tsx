@@ -85,11 +85,11 @@ export default function TutoPage() {
             </nav>
             
             {/* Logo REVILA au centre */}
-            <div className="absolute left-1/2 transform -translate-x-1/2">
-              <h1 className="text-3xl md:text-4xl font-black text-[#806947] tracking-tight" style={{fontFamily: 'Boston Angel, serif'}}>
+            <Link href="/" className="absolute left-1/2 transform -translate-x-1/2">
+              <h1 className="text-3xl md:text-4xl font-black text-[#806947] hover:text-[#6a5638] tracking-tight transition-colors cursor-pointer" style={{fontFamily: 'Boston Angel, serif'}}>
                 Revila
               </h1>
-            </div>
+            </Link>
             
             {/* Bouton Commander à droite */}
             <div>

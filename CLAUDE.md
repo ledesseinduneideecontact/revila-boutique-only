@@ -1,5 +1,12 @@
 # CLAUDE.md
 
+## 📞 LIENS IMPORTANTS
+
+### Calendly
+- **URL de réservation** : https://calendly.com/contact-revila/30min
+- **Durée** : 30 minutes
+- **Usage** : Prise de rendez-vous pour les options Prestige (mariages)
+
 ## ⚠️ RÈGLE CRITIQUE - NE JAMAIS MODIFIER SANS PERMISSION
 
 **INTERDICTION ABSOLUE** : Ne JAMAIS faire de changements majeurs ou revenir à des versions antérieures sans autorisation explicite de l'utilisateur. Toujours demander confirmation avant de :

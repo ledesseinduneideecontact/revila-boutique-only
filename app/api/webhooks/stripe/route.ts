@@ -20,6 +20,13 @@ export async function POST(request: NextRequest) {
     try {
       // Vérifier la signature du webhook
       console.log('🔐 STRIPE_WEBHOOK_SECRET configured:', !!process.env.STRIPE_WEBHOOK_SECRET)
+      
+      // Vérifier si le webhook secret est configuré correctement
+      if (!process.env.STRIPE_WEBHOOK_SECRET || process.env.STRIPE_WEBHOOK_SECRET === 'whsec_your_webhook_secret_here') {
+        console.warn('⚠️ STRIPE_WEBHOOK_SECRET non configuré ou utilise la valeur par défaut!')
+        console.warn('👉 Configurez un webhook dans Stripe Dashboard: https://dashboard.stripe.com/test/webhooks')
+        console.warn('👉 Ou utilisez Stripe CLI: stripe listen --forward-to localhost:3004/api/webhooks/stripe')
+      }
       event = stripe.webhooks.constructEvent(
         body,
         signature,
