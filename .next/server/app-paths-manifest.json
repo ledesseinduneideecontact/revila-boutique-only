@@ -1,7 +1,8 @@
 {
+  "/_not-found/page": "app/_not-found/page.js",
   "/partenariat-mariage/page": "app/partenariat-mariage/page.js",
+  "/mariage/page": "app/mariage/page.js",
   "/ma-commande/page": "app/ma-commande/page.js",
   "/partenariat/page": "app/partenariat/page.js",
-  "/mariage/page": "app/mariage/page.js",
   "/commander/page": "app/commander/page.js"
 }

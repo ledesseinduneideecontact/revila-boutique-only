@@ -17,6 +17,10 @@ export default function MariagePage() {
   const [startX, setStartX] = useState(0)
   const [scrollLeft, setScrollLeft] = useState(0)
   const [translateX, setTranslateX] = useState(0)
+  
+  // États pour le calculateur
+  const [selectedFormat, setSelectedFormat] = useState<'10x10' | '10x15'>('10x15')
+  const [quantity, setQuantity] = useState(50)
   const videoRef = useRef<HTMLVideoElement>(null)
   const videoContainerRef = useRef<HTMLDivElement>(null)
   const carouselRef = useRef<HTMLDivElement>(null)
@@ -109,6 +113,59 @@ export default function MariagePage() {
     }
     setIsCarouselPaused(false)
   }
+  
+  // Calcul des prix pour le calculateur
+  const calculatePrices = () => {
+    const basePrice = selectedFormat === '10x10' ? 7.50 : 9.50
+    let subtotal = 0
+    let unitPrice = basePrice
+    
+    // Application de la promo DUO sur la 2ème photo
+    if (quantity >= 2) {
+      subtotal = basePrice + (basePrice * 0.5) // 1ère à 100%, 2ème à 50%
+      for (let i = 3; i <= quantity; i++) {
+        subtotal += basePrice // Les suivantes à 100%
+      }
+    } else {
+      subtotal = basePrice
+    }
+    
+    // Réductions par paliers
+    if (quantity >= 100) {
+      subtotal = subtotal * (1 - 0.45) // -45%
+    } else if (quantity >= 50) {
+      subtotal = subtotal * (1 - 0.35) // -35%
+    } else if (quantity >= 10) {
+      subtotal = subtotal * (1 - 0.25) // -25%
+    } else if (quantity >= 5) {
+      subtotal = subtotal * (1 - 0.15) // -15%
+    }
+    
+    // Frais de livraison
+    const shipping = 2.99 // Standard pour photos sans cadre
+    const total = subtotal + shipping
+    
+    return {
+      unitPrice: basePrice,
+      subtotal: subtotal.toFixed(2),
+      shipping: shipping.toFixed(2),
+      total: total.toFixed(2)
+    }
+  }
+  
+  const prices = calculatePrices()
+  
+  // Effet pour charger le widget Calendly
+  useEffect(() => {
+    const script = document.createElement('script')
+    script.src = 'https://assets.calendly.com/assets/external/widget.js'
+    script.async = true
+    document.body.appendChild(script)
+    
+    return () => {
+      document.body.removeChild(script)
+    }
+  }, [])
   
   // Effet pour gérer le drag global
   useEffect(() => {
@@ -737,25 +794,122 @@ export default function MariagePage() {
                   </p>
                 </div>
               </div>
-              <button 
-                type="button"
-                style={{ 
-                  backgroundColor: '#806947',
-                  color: 'white',
-                  padding: '1rem 2rem',
-                  borderRadius: '9999px',
-                  fontSize: '1.125rem',
-                  fontWeight: '600',
-                  width: '100%',
-                  border: 'none',
-                  cursor: 'pointer',
-                  transition: 'all 0.3s'
-                }}
-                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#6a5638'}
-                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#806947'}
-              >
-                Commander
-              </button>
+              <Link href="/commander">
+                <button 
+                  type="button"
+                  style={{ 
+                    backgroundColor: '#806947',
+                    color: 'white',
+                    padding: '1rem 2rem',
+                    borderRadius: '9999px',
+                    fontSize: '1.125rem',
+                    fontWeight: '600',
+                    width: '100%',
+                    border: 'none',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s'
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#6a5638'}
+                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#806947'}
+                >
+                  Commander
+                </button>
+              </Link>
+              
+              {/* Calculateur de prix */}
+              <div className="mt-8 p-6 bg-white rounded-2xl shadow-inner">
+                <h4 className="text-lg font-semibold text-gray-900 mb-4">Estimez votre budget</h4>
+                
+                {/* Sélection du format */}
+                <div className="mb-4">
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">Format</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      onClick={() => setSelectedFormat('10x10')}
+                      className={`px-4 py-2 rounded-lg border-2 transition-all ${
+                        selectedFormat === '10x10' 
+                          ? 'border-[#806947] bg-[#806947]/10 text-[#806947]' 
+                          : 'border-gray-200 hover:border-gray-300'
+                      }`}
+                    >
+                      10x10 cm
+                    </button>
+                    <button
+                      onClick={() => setSelectedFormat('10x15')}
+                      className={`px-4 py-2 rounded-lg border-2 transition-all ${
+                        selectedFormat === '10x15' 
+                          ? 'border-[#806947] bg-[#806947]/10 text-[#806947]' 
+                          : 'border-gray-200 hover:border-gray-300'
+                      }`}
+                    >
+                      10x15 cm
+                    </button>
+                  </div>
+                </div>
+                
+                {/* Sélection de la quantité */}
+                <div className="mb-4">
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">
+                    Nombre de cartes
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                      className="w-10 h-10 rounded-lg border-2 border-gray-200 hover:border-[#806947] flex items-center justify-center transition-colors"
+                    >
+                      <Minus className="w-4 h-4" />
+                    </button>
+                    <input
+                      type="number"
+                      value={quantity}
+                      onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                      className="w-20 text-center px-3 py-2 border-2 border-gray-200 rounded-lg focus:border-[#806947] focus:outline-none"
+                    />
+                    <button
+                      onClick={() => setQuantity(quantity + 1)}
+                      className="w-10 h-10 rounded-lg border-2 border-gray-200 hover:border-[#806947] flex items-center justify-center transition-colors"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+                
+                {/* Affichage des prix */}
+                <div className="border-t pt-4 space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Prix unitaire :</span>
+                    <span className="font-medium">{prices.unitPrice.toFixed(2)}€</span>
+                  </div>
+                  {quantity >= 2 && (
+                    <div className="flex justify-between text-sm text-green-600">
+                      <span>Offre DUO appliquée</span>
+                      <span>-50% sur la 2ème</span>
+                    </div>
+                  )}
+                  {quantity >= 5 && (
+                    <div className="flex justify-between text-sm text-green-600">
+                      <span>Réduction volume</span>
+                      <span>
+                        {quantity >= 100 ? '-45%' : 
+                         quantity >= 50 ? '-35%' : 
+                         quantity >= 10 ? '-25%' : '-15%'}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Sous-total :</span>
+                    <span className="font-medium">{prices.subtotal}€</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Livraison :</span>
+                    <span className="font-medium">{prices.shipping}€</span>
+                  </div>
+                  <div className="flex justify-between text-lg font-bold pt-2 border-t">
+                    <span>Total TTC :</span>
+                    <span className="text-[#806947]">{prices.total}€</span>
+                  </div>
+                </div>
+              </div>
             </div>
             
             {/* Options Prestige */}
@@ -824,12 +978,43 @@ export default function MariagePage() {
                   Prendre rendez-vous rapidement
                 </a>
               </div>
+              
+              {/* Image illustrative */}
+              <div className="mt-6">
+                <img 
+                  src="/frontend-pictures/mariage/assets_task_01k3avkny1etvrqy8e1ccx8tss_1755932438_img_1.webp"
+                  alt="Service Prestige Revila"
+                  className="w-full h-auto rounded-xl shadow-md"
+                />
+              </div>
             </div>
           </div>
         </div>
       </section>
 
 
+
+      {/* Section Questions et Rendez-vous */}
+      <section className="py-20 px-4 bg-gray-50">
+        <div className="container mx-auto max-w-4xl">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 font-cormorant">
+              Des questions sur votre projet de mariage ?
+            </h2>
+            <p className="text-xl text-gray-600">
+              Prenons rendez-vous pour échanger sur vos envies et créer ensemble vos remerciements magiques
+            </p>
+          </div>
+          
+          {/* Début de widget en ligne Calendly */}
+          <div 
+            className="calendly-inline-widget shadow-xl rounded-2xl overflow-hidden" 
+            data-url="https://calendly.com/contact-revila/30min?primary_color=806947&text_color=333333&background_color=fafafa&hide_gdpr_banner=1" 
+            style={{ minWidth: '320px', height: '700px' }}
+          />
+          {/* Fin de widget en ligne Calendly */}
+        </div>
+      </section>
 
       {/* Section Salon du Mariage */}
       <section className="py-20 px-4" style={{ backgroundColor: '#806947' }}>
