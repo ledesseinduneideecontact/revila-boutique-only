@@ -64,12 +64,12 @@ export default function TutoPage() {
 
             {/* Navigation desktop */}
             <nav className="hidden md:flex items-center space-x-4 md:space-x-6">
-              <button 
-                onClick={() => document.getElementById('principe')?.scrollIntoView({ behavior: 'smooth' })}
+              <Link 
+                href="/#principe"
                 className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-sm md:text-base"
               >
                 Concept
-              </button>
+              </Link>
               <Link 
                 href="/tuto"
                 className="text-[#806947] hover:text-[#6a5638] font-medium transition-colors text-sm md:text-base"
@@ -91,11 +91,11 @@ export default function TutoPage() {
               </h1>
             </Link>
             
-            {/* Bouton Commander à droite */}
+            {/* Bouton Commander à droite - responsive */}
             <div>
               <Link 
                 href="/commander"
-                className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-white hover:bg-gray-100 text-gray-800 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 font-bold px-4 py-2 text-sm md:text-base"
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-white hover:bg-gray-100 text-gray-800 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 font-bold px-2 xs:px-3 sm:px-4 py-1 xs:py-1.5 sm:py-2 text-[10px] xs:text-xs sm:text-sm md:text-base"
               >
                 Je commande
               </Link>
@@ -118,15 +118,13 @@ export default function TutoPage() {
               
               {/* Navigation mobile */}
               <nav className="flex-1 flex flex-col justify-center px-8 space-y-8 bg-[#c4b4a2]">
-                <button 
-                  onClick={() => {
-                    setMobileMenuOpen(false)
-                    document.getElementById('principe')?.scrollIntoView({ behavior: 'smooth' })
-                  }}
+                <Link 
+                  href="/#principe"
+                  onClick={() => setMobileMenuOpen(false)}
                   className="text-white text-2xl font-semibold text-center hover:text-gray-200 transition-colors"
                 >
                   Concept
-                </button>
+                </Link>
                 <Link 
                   href="/tuto"
                   onClick={() => setMobileMenuOpen(false)}

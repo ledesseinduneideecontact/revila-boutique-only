@@ -21,6 +21,7 @@ export default function MariagePage() {
   // États pour le calculateur
   const [selectedFormat, setSelectedFormat] = useState<'10x10' | '10x15'>('10x15')
   const [quantity, setQuantity] = useState(50)
+  const [calculatorOpen, setCalculatorOpen] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
   const videoContainerRef = useRef<HTMLDivElement>(null)
   const carouselRef = useRef<HTMLDivElement>(null)
@@ -29,7 +30,8 @@ export default function MariagePage() {
   const handleImageClick = () => {
     setIsVideoPlaying(true)
     if (videoRef.current) {
-      videoRef.current.volume = volume
+      videoRef.current.volume = 0  // Toujours muet
+      videoRef.current.muted = true  // Forcer le mute
       videoRef.current.play()
     }
   }
@@ -95,7 +97,7 @@ export default function MariagePage() {
   const handleTouchMove = (e: React.TouchEvent) => {
     if (!isDragging) return
     const x = e.touches[0].pageX
-    const walk = (x - startX) * 1.5
+    const walk = (x - startX) * 2  // Augmenté pour plus de réactivité
     setTranslateX(scrollLeft + walk)
   }
   
@@ -308,10 +310,17 @@ export default function MariagePage() {
         .carousel-container {
           width: 100%;
           position: relative;
-          overflow-x: hidden;
+          overflow-x: auto;
           overflow-y: hidden;
           cursor: grab;
           user-select: none;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+        }
+        
+        .carousel-container::-webkit-scrollbar {
+          display: none;
         }
         
         .carousel-container:active {
@@ -321,9 +330,11 @@ export default function MariagePage() {
         .carousel-track {
           display: flex;
           gap: 1.5rem;
-          animation: scroll-left 30s linear infinite;
+          animation: scroll-left 25s linear infinite;
           padding: 1rem 0;
-          transition: transform 0.3s ease;
+          transition: transform 0.1s ease;
+          will-change: transform;
+          -webkit-overflow-scrolling: touch;
         }
         
         .carousel-track.paused {
@@ -366,10 +377,24 @@ export default function MariagePage() {
           }
         }
         
+        /* Masquer la scrollbar pour la section processus */
+        .scrollbar-hide {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+        
+        .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+        }
+        
         @media (max-width: 768px) {
           .carousel-image {
-            width: 280px;
-            height: 280px;
+            width: 200px;
+            height: 200px;
+          }
+          
+          .carousel-track {
+            animation: scroll-left 15s linear infinite;
           }
         }
       `}</style>
@@ -395,12 +420,12 @@ export default function MariagePage() {
 
             {/* Navigation desktop */}
             <nav className="hidden md:flex items-center space-x-4 md:space-x-6">
-              <button 
-                onClick={() => document.getElementById('principe')?.scrollIntoView({ behavior: 'smooth' })}
+              <Link 
+                href="/#principe"
                 className="text-white hover:text-gray-200 font-medium transition-colors text-sm md:text-base"
               >
                 Concept
-              </button>
+              </Link>
               <Link 
                 href="/tuto"
                 className="text-white hover:text-gray-200 font-medium transition-colors text-sm md:text-base"
@@ -422,11 +447,11 @@ export default function MariagePage() {
               </h1>
             </Link>
             
-            {/* Bouton Commander à droite */}
+            {/* Bouton Commander à droite - responsive */}
             <div>
               <Link 
                 href="/commander"
-                className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-white hover:bg-gray-100 text-gray-800 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 font-bold px-4 py-2 text-sm md:text-base"
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-white hover:bg-gray-100 text-gray-800 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 font-bold px-2 xs:px-3 sm:px-4 py-1 xs:py-1.5 sm:py-2 text-[10px] xs:text-xs sm:text-sm md:text-base"
               >
                 Je commande
               </Link>
@@ -449,15 +474,13 @@ export default function MariagePage() {
               
               {/* Navigation mobile */}
               <nav className="flex-1 flex flex-col justify-center px-8 space-y-8 bg-[#c4b4a2]">
-                <button 
-                  onClick={() => {
-                    setMobileMenuOpen(false)
-                    document.getElementById('principe')?.scrollIntoView({ behavior: 'smooth' })
-                  }}
+                <Link 
+                  href="/#principe"
+                  onClick={() => setMobileMenuOpen(false)}
                   className="text-white text-2xl font-semibold text-center hover:text-gray-200 transition-colors"
                 >
                   Concept
-                </button>
+                </Link>
                 <Link 
                   href="/tuto"
                   onClick={() => setMobileMenuOpen(false)}
@@ -486,10 +509,10 @@ export default function MariagePage() {
       </header>
 
       {/* Section Hero avec titre */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        {/* Background image */}
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden" style={{ backgroundColor: '#c4b4a2' }}>
+        {/* Background image - desktop */}
         <div 
-          className="absolute inset-0"
+          className="absolute inset-0 hidden md:block"
           style={{ 
             backgroundImage: 'url(/frontend-pictures/mariage/des-remerciements-inoubliables-bordel.png)',
             backgroundSize: 'cover',
@@ -499,8 +522,21 @@ export default function MariagePage() {
             width: '100vw'
           }}
         />
-        {/* Overlay pour améliorer la lisibilité du texte */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/30" />
+        {/* Overlay desktop */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/30 hidden md:block" />
+        
+        {/* Background image - mobile */}
+        <div 
+          className="absolute inset-0 md:hidden"
+          style={{ 
+            backgroundImage: 'url(/frontend-pictures/mariage/des-remerciements-inoubliables-version-tel.png)',
+            backgroundSize: 'contain',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat',
+            height: '100vh',
+            width: '100vw'
+          }}
+        />
         
         {/* Content - Empty for now since the text is removed */}
         <div className="relative z-10 container mx-auto max-w-6xl text-center px-4">
@@ -509,15 +545,15 @@ export default function MariagePage() {
       </section>
 
       {/* Section remerciements avec mariee-deborde */}
-      <section className="py-20 px-4 bg-white">
+      <section className="py-12 md:py-20 px-4 bg-white">
         <div className="container mx-auto max-w-6xl">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
+          <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
             <div className="text-center md:text-left">
-              <h2 className="text-4xl md:text-5xl text-gray-900 font-cormorant font-bold">
+              <h2 className="text-3xl md:text-5xl text-gray-900 font-cormorant font-bold">
                 Offrez des remerciements VIVANTS.
               </h2>
-              <p className="text-xl md:text-2xl text-gray-700 mt-4 font-cormorant">
-                Touchez votre carte avec votre téléphone, et votre vidéo de mariage réapparaîtra. Sans app, Sans QR code. C'est ça la magie Revila.
+              <p className="text-lg md:text-2xl text-gray-700 mt-6 md:mt-4 font-cormorant">
+                Touchez votre carte avec votre téléphone, et votre vidéo de mariage réapparaîtra. Sans app, sans QR code. C'est ça la magie Revila.
               </p>
             </div>
             <div className="relative" ref={videoContainerRef}>
@@ -538,7 +574,7 @@ export default function MariagePage() {
                     </div>
                   </div>
                   {/* Indicateur de clic en bas */}
-                  <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-white/90 px-4 py-2 rounded-full text-sm font-medium text-[#806947] animate-bounce">
+                  <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-white/90 px-2 md:px-4 py-1 md:py-2 rounded-full text-xs md:text-sm font-medium text-[#806947] animate-bounce whitespace-nowrap">
                     Cliquez pour découvrir
                   </div>
                 </div>
@@ -550,40 +586,10 @@ export default function MariagePage() {
                     className="w-full aspect-square object-cover rounded-2xl shadow-xl"
                     autoPlay
                     playsInline
+                    muted
                     onEnded={handleVideoEnded}
                     style={{ pointerEvents: 'none', transform: 'rotate(-90deg)' }}
                   />
-                  {/* Contrôle de volume élégant en bas à droite */}
-                  <div className="absolute bottom-4 right-4 flex items-center gap-2 bg-white/95 backdrop-blur-md rounded-full px-3 py-2 shadow-2xl">
-                    <button
-                      onClick={toggleMute}
-                      className="text-[#806947] hover:text-[#6a5638] transition-all duration-200 p-1"
-                    >
-                      {isMuted || volume === 0 ? (
-                        <VolumeX className="w-5 h-5" />
-                      ) : (
-                        <Volume2 className="w-5 h-5" />
-                      )}
-                    </button>
-                    <div className="relative w-24 h-8 flex items-center">
-                      <input
-                        type="range"
-                        min="0"
-                        max="1"
-                        step="0.01"
-                        value={isMuted ? 0 : volume}
-                        onChange={handleVolumeChange}
-                        className="volume-slider-horizontal w-full"
-                      />
-                      <div 
-                        className="absolute left-0 h-1 bg-gradient-to-r from-[#806947] to-[#e0865f] rounded-full pointer-events-none"
-                        style={{ width: `${(isMuted ? 0 : volume) * 100}%` }}
-                      />
-                    </div>
-                    <span className="text-xs text-[#806947] font-medium min-w-[35px] text-right">
-                      {Math.round((isMuted ? 0 : volume) * 100)}%
-                    </span>
-                  </div>
                 </div>
               )}
             </div>
@@ -592,23 +598,23 @@ export default function MariagePage() {
       </section>
 
       {/* Section processus en 3 étapes */}
-      <section className="py-20 px-4 bg-gray-50">
+      <section className="py-12 md:py-20 px-4 bg-gray-50">
         <div className="container mx-auto max-w-6xl">
           <div className="grid md:grid-cols-3 gap-8">
             {/* Carte 1 - Choisissez */}
             <div className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
               <div className="aspect-[4/3] overflow-hidden">
                 <img 
-                  src="/frontend-pictures/mariage/39.png" 
+                  src="/frontend-pictures/mariage/ChatGPT-Image-24-aout-2025-11_42_03.png" 
                   alt="Choisissez" 
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                 />
               </div>
-              <div className="p-6">
-                <h3 className="text-2xl font-bold text-gray-900 mb-3 font-cormorant">
+              <div className="p-3 md:p-6">
+                <h3 className="text-lg md:text-2xl font-bold text-gray-900 mb-2 md:mb-3 font-cormorant">
                   Choisissez
                 </h3>
-                <p className="text-gray-600 leading-relaxed">
+                <p className="text-sm md:text-base text-gray-600 leading-relaxed">
                   Inspirez-vous des modèles, ou laissez-nous vous aider selon vos envies
                 </p>
               </div>
@@ -618,16 +624,16 @@ export default function MariagePage() {
             <div className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
               <div className="aspect-[4/3] overflow-hidden">
                 <img 
-                  src="/frontend-pictures/mariage/40.png" 
+                  src="/frontend-pictures/mariage/ChatGPT-Image-24-aout-2025-11_47_21.png" 
                   alt="Nous imprimons" 
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                 />
               </div>
-              <div className="p-6">
-                <h3 className="text-2xl font-bold text-gray-900 mb-3 font-cormorant">
+              <div className="p-3 md:p-6">
+                <h3 className="text-lg md:text-2xl font-bold text-gray-900 mb-2 md:mb-3 font-cormorant">
                   Nous imprimons
                 </h3>
-                <p className="text-gray-600 leading-relaxed">
+                <p className="text-sm md:text-base text-gray-600 leading-relaxed">
                   Toutes les cartes de remerciement, avec un mot personnalisé au dos si vous le souhaitez !
                 </p>
               </div>
@@ -642,11 +648,11 @@ export default function MariagePage() {
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                 />
               </div>
-              <div className="p-6">
-                <h3 className="text-2xl font-bold text-gray-900 mb-3 font-cormorant">
+              <div className="p-3 md:p-6">
+                <h3 className="text-lg md:text-2xl font-bold text-gray-900 mb-2 md:mb-3 font-cormorant">
                   Livré prêt à offrir
                 </h3>
-                <p className="text-gray-600 leading-relaxed">
+                <p className="text-sm md:text-base text-gray-600 leading-relaxed">
                   Vous recevez toutes les cartes chez vous
                 </p>
               </div>
@@ -656,7 +662,7 @@ export default function MariagePage() {
       </section>
 
       {/* Carrousel horizontal infini */}
-      <section className="py-12 bg-gradient-to-b from-white to-gray-50 overflow-hidden">
+      <section className="py-12 md:py-12 bg-gradient-to-b from-white to-gray-50 overflow-hidden">
         <div className="relative">
           <div 
             className="carousel-container" 
@@ -754,7 +760,7 @@ export default function MariagePage() {
 
 
       {/* Section Offres */}
-      <section className="py-20 px-4 bg-white">
+      <section className="py-12 md:py-20 px-4 bg-white">
         <div className="container mx-auto max-w-7xl">
           <div className="grid md:grid-cols-2 gap-12">
             {/* Offre Standard */}
@@ -818,10 +824,17 @@ export default function MariagePage() {
               
               {/* Calculateur de prix */}
               <div className="mt-8 p-6 bg-white rounded-2xl shadow-inner">
-                <h4 className="text-lg font-semibold text-gray-900 mb-4">Estimez votre budget</h4>
+                <button 
+                  onClick={() => setCalculatorOpen(!calculatorOpen)}
+                  className="w-full flex justify-between items-center text-lg font-semibold text-gray-900 mb-4 md:cursor-default"
+                >
+                  <span>Estimez votre budget</span>
+                  <ChevronDown className={`w-5 h-5 md:hidden transition-transform ${calculatorOpen ? 'rotate-180' : ''}`} />
+                </button>
                 
-                {/* Sélection du format */}
-                <div className="mb-4">
+                <div className={`${!calculatorOpen ? 'hidden md:block' : ''}`}>
+                  {/* Sélection du format */}
+                  <div className="mb-4">
                   <label className="text-sm font-medium text-gray-700 mb-2 block">Format</label>
                   <div className="grid grid-cols-2 gap-2">
                     <button
@@ -909,6 +922,7 @@ export default function MariagePage() {
                     <span className="text-[#806947]">{prices.total}€</span>
                   </div>
                 </div>
+                </div>
               </div>
             </div>
             
@@ -995,13 +1009,13 @@ export default function MariagePage() {
 
 
       {/* Section Questions et Rendez-vous */}
-      <section className="py-20 px-4 bg-gray-50">
+      <section className="py-12 md:py-20 px-4 bg-gray-50">
         <div className="container mx-auto max-w-4xl">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 font-cormorant">
+          <div className="text-center mb-8 md:mb-12">
+            <h2 className="text-2xl md:text-4xl font-bold text-gray-900 mb-4 font-cormorant">
               Des questions sur votre projet de mariage ?
             </h2>
-            <p className="text-xl text-gray-600">
+            <p className="text-lg md:text-xl text-gray-600">
               Prenons rendez-vous pour échanger sur vos envies et créer ensemble vos remerciements magiques
             </p>
           </div>
@@ -1017,7 +1031,7 @@ export default function MariagePage() {
       </section>
 
       {/* Section Salon du Mariage */}
-      <section className="py-20 px-4" style={{ backgroundColor: '#806947' }}>
+      <section className="py-12 md:py-20 px-4" style={{ backgroundColor: '#806947' }}>
         <div className="container mx-auto max-w-4xl text-center">
           <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
             Retrouvez-nous au Salon du Mariage de Paris

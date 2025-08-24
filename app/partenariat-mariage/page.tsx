@@ -125,10 +125,10 @@ export default function PartenariatMariagePage() {
             {/* Navigation desktop */}
             <nav className="hidden md:flex items-center space-x-4 md:space-x-6">
               <Link 
-                href="/"
+                href="/#principe"
                 className="text-white hover:text-gray-200 font-medium transition-colors text-sm md:text-base"
               >
-                Accueil
+                Concept
               </Link>
               <Link 
                 href="/tuto"
@@ -164,7 +164,7 @@ export default function PartenariatMariagePage() {
 
           {/* Menu déroulant mobile plein écran */}
           {mobileMenuOpen && (
-            <div className="md:hidden fixed inset-0 bg-[#3d2418] z-[60] flex flex-col">
+            <div className="md:hidden fixed inset-0 bg-[#c4b4a2] z-[60] flex flex-col">
               {/* Header du menu mobile avec croix */}
               <div className="flex justify-between items-center p-4 border-b border-white/20">
                 <h2 className="text-2xl font-bold text-white">Menu</h2>
@@ -177,13 +177,13 @@ export default function PartenariatMariagePage() {
               </div>
               
               {/* Navigation mobile */}
-              <nav className="flex-1 flex flex-col justify-center px-8 space-y-8 bg-[#3d2418]">
+              <nav className="flex-1 flex flex-col justify-center px-8 space-y-8 bg-[#c4b4a2]">
                 <Link
-                  href="/"
+                  href="/#principe"
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-2xl text-white hover:text-gray-200 font-medium transition-colors text-center py-4"
                 >
-                  Accueil
+                  Concept
                 </Link>
                 <Link 
                   href="/tuto"
@@ -212,13 +212,26 @@ export default function PartenariatMariagePage() {
         </div>
       </header>
       {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        {/* Background image */}
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden" style={{ backgroundColor: '#c4b4a2' }}>
+        {/* Background image - desktop */}
         <div 
-          className="absolute inset-0"
+          className="absolute inset-0 hidden md:block"
           style={{ 
             backgroundImage: 'url(/frontend-pictures/mariage/devenir-affilie-revila.png)',
             backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat',
+            height: '100vh',
+            width: '100vw'
+          }}
+        />
+        
+        {/* Background image - mobile */}
+        <div 
+          className="absolute inset-0 md:hidden"
+          style={{ 
+            backgroundImage: 'url(/frontend-pictures/partenariat-mariage/devenir-affilié-revila-version-tel.png)',
+            backgroundSize: 'contain',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',
             height: '100vh',

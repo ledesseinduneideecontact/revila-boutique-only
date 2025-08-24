@@ -1,5 +1,22 @@
 # CLAUDE.md
 
+## ⚠️ IMPORTANT - GESTION DES IMAGES
+
+### Règle critique pour les images
+**Les images doivent TOUJOURS être dans le dossier `public/` pour être accessibles via les URLs dans le code.**
+
+- ❌ **ERREUR COURANTE** : Utiliser des images depuis `frontend-pictures/` directement
+- ✅ **SOLUTION** : Copier les images dans `public/frontend-pictures/` avant de les référencer
+
+Exemple :
+```bash
+# Pour utiliser une image située dans frontend-pictures/
+cp "frontend-pictures/mariage/mon-image.png" "public/frontend-pictures/mariage/"
+
+# Puis dans le code, utiliser :
+url(/frontend-pictures/mariage/mon-image.png)
+```
+
 ## 📞 LIENS IMPORTANTS
 
 ### Calendly
