@@ -26,6 +26,8 @@ function validatePromoCode(code: string | null): { isValid: boolean; discount: n
     case 'NOEL':
     case 'NOEL2025':
       return { isValid: true, discount: 0.15, message: 'Code promo NOEL valide - 15% de réduction' }
+    case 'BWVIDEO':
+      return { isValid: true, discount: 0.05, message: 'Code promo BWVIDEO valide - 5% de réduction' }
     default:
       return { isValid: false, discount: 0, message: 'Code promo invalide' }
   }

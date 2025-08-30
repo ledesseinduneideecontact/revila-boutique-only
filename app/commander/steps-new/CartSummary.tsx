@@ -160,6 +160,8 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
         return total * 0.20
       case 'NOEL2025':
         return 5
+      case 'BWVIDEO':
+        return total * 0.05
       default:
         return 0
     }
