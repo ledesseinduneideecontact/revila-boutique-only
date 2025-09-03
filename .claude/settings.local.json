@@ -48,7 +48,8 @@
       "Bash(npm run lint)",
       "Bash(git rm:*)",
       "Bash(git reset:*)",
-      "Bash(start http://localhost:3004/partenariat-mariage)"
+      "Bash(start http://localhost:3004/partenariat-mariage)",
+      "WebFetch(domain:medium.com)"
     ],
     "deny": []
   }

@@ -11,45 +11,25 @@
       "static/chunks/main-app.js",
       "static/chunks/app/page.js"
     ],
-    "/partenariat-mariage/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/partenariat-mariage/page.js"
-    ],
-    "/commander/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/commander/page.js"
-    ],
     "/mariage/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/mariage/page.js"
     ],
-    "/ma-commande/page": [
+    "/partenariat-mariage/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/ma-commande/page.js"
-    ],
-    "/api/orders/retrieve/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/orders/retrieve/route.js"
+      "static/chunks/app/partenariat-mariage/page.js"
     ],
     "/tuto/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/tuto/page.js"
     ],
-    "/partenariat/page": [
+    "/commander/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/partenariat/page.js"
-    ],
-    "/_not-found/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/_not-found/page.js"
+      "static/chunks/app/commander/page.js"
     ]
   }
 }

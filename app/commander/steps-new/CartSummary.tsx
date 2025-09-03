@@ -151,16 +151,23 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
   const calculatePromoDiscount = (code: string, total: number) => {
     if (!code) return 0
     
-    switch(code) {
+    const upperCode = code.trim().toUpperCase()
+    
+    switch(upperCode) {
       case 'PETITEFLEUR':
         return total * 0.10
       case 'REVIVE10':
         return total * 0.10
       case 'PARRAIN20':
         return total * 0.20
+      case 'NOEL':
       case 'NOEL2025':
-        return 5
+        return total * 0.15
       case 'BWVIDEO':
+        return total * 0.05
+      case 'STUDIO69':
+        return total * 0.05
+      case 'SERGUEY':
         return total * 0.05
       default:
         return 0
