@@ -509,7 +509,7 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
                 <div className="flex items-center gap-3 flex-1">
                   <div className="w-16 h-16 bg-gray-100 rounded overflow-hidden">
                     <img 
-                      src={format === '10x15' ? '/images/cadre-10x15.png' :
+                      src={format === '10x15' ? '/images/cadre-10x15-new.png' :
                            format === '20x30' ? '/images/cadre-20x30.png' :
                            format === '30x45' ? '/images/cadre-30x45.png' : ''}
                       alt={`Cadre ${format}`}

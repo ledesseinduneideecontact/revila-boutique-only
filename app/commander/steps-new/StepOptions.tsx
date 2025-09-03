@@ -86,7 +86,7 @@ export default function StepOptions({ cart, onUpdateFrames, onNext }: StepOption
             <div className="bg-white rounded-xl shadow-lg overflow-hidden">
               <div className="aspect-square bg-gray-100 relative">
                 <img 
-                  src="/images/cadre-10x15.png"
+                  src="/images/cadre-10x15-new.png"
                   alt="Cadre 10×15 cm"
                   className="w-full h-full object-cover"
                 />

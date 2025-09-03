@@ -28,6 +28,10 @@ function validatePromoCode(code: string | null): { isValid: boolean; discount: n
       return { isValid: true, discount: 0.15, message: 'Code promo NOEL valide - 15% de réduction' }
     case 'BWVIDEO':
       return { isValid: true, discount: 0.05, message: 'Code promo BWVIDEO valide - 5% de réduction' }
+    case 'STUDIO69':
+      return { isValid: true, discount: 0.05, message: 'Code promo STUDIO69 valide - 5% de réduction' }
+    case 'SERGUEY':
+      return { isValid: true, discount: 0.05, message: 'Code promo SERGUEY valide - 5% de réduction' }
     default:
       return { isValid: false, discount: 0, message: 'Code promo invalide' }
   }
