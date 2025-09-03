@@ -18,7 +18,7 @@ const cormorantGaramond = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   title: 'REVILA - Transformez vos photos en œuvres d\'art magiques',
-  description: 'Donnez vie à vos photos avec la technologie NFC. Posez votre téléphone sur une photo et découvrez la vidéo associée.',
+  description: 'Revila : la photo qui révèle vos vidéos.',
   viewport: 'width=device-width, initial-scale=1, maximum-scale=5',
 }
 

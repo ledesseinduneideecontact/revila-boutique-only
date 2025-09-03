@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { User, Mail, Phone, MapPin, ArrowLeft } from 'lucide-react'
+import { User, Mail, Phone, MapPin, ArrowLeft, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 interface CustomerInfo {
@@ -23,6 +23,8 @@ interface StepCustomerInfoProps {
 export default function StepCustomerInfo({ customerInfo, onComplete, onBack }: StepCustomerInfoProps) {
   const [formData, setFormData] = useState<CustomerInfo>(customerInfo)
   const [errors, setErrors] = useState<Partial<CustomerInfo>>({})
+  const [cgvAccepted, setCgvAccepted] = useState(false)
+  const [cgvError, setCgvError] = useState('')
 
   const handleChange = (field: keyof CustomerInfo, value: string) => {
     setFormData({ ...formData, [field]: value })
@@ -34,6 +36,7 @@ export default function StepCustomerInfo({ customerInfo, onComplete, onBack }: S
 
   const validateForm = () => {
     const newErrors: Partial<CustomerInfo> = {}
+    let isValid = true
 
     if (!formData.firstName) newErrors.firstName = 'Prénom requis'
     if (!formData.lastName) newErrors.lastName = 'Nom requis'
@@ -46,8 +49,15 @@ export default function StepCustomerInfo({ customerInfo, onComplete, onBack }: S
     if (!formData.postalCode) newErrors.postalCode = 'Code postal requis'
     if (!formData.city) newErrors.city = 'Ville requise'
 
+    if (!cgvAccepted) {
+      setCgvError('Vous devez accepter les conditions générales de vente')
+      isValid = false
+    } else {
+      setCgvError('')
+    }
+
     setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
+    return Object.keys(newErrors).length === 0 && isValid
   }
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -208,6 +218,37 @@ export default function StepCustomerInfo({ customerInfo, onComplete, onBack }: S
               <p className="text-red-500 text-xs mt-1">{errors.city}</p>
             )}
           </div>
+        </div>
+
+        {/* Case à cocher CGV */}
+        <div className="space-y-2">
+          <div className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              id="cgv"
+              checked={cgvAccepted}
+              onChange={(e) => {
+                setCgvAccepted(e.target.checked)
+                if (e.target.checked) setCgvError('')
+              }}
+              className="mt-1 w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500"
+            />
+            <label htmlFor="cgv" className="text-sm text-gray-700">
+              J'accepte les{' '}
+              <a
+                href="https://docs.google.com/document/d/15RcgjznCGNSeSNaFoHu2xNqa1heAlLc0/edit?usp=sharing&ouid=106586421486475401283&rtpof=true&sd=true"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-orange-500 hover:text-orange-600 underline inline-flex items-center gap-1"
+              >
+                conditions générales de vente
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </label>
+          </div>
+          {cgvError && (
+            <p className="text-red-500 text-xs ml-7">{cgvError}</p>
+          )}
         </div>
 
         {/* Bouton de validation */}
