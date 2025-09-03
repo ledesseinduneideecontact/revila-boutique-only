@@ -37,6 +37,7 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
   const [localPromoCode, setLocalPromoCode] = useState(promoCode)
   const [isPromoValid, setIsPromoValid] = useState<boolean | null>(promoDiscount > 0 ? true : null)
   const [appliedPromoCode, setAppliedPromoCode] = useState(promoCode) // Code actuellement appliqué
+  const [isValidatingPromo, setIsValidatingPromo] = useState(false) // État de chargement pour la validation
   
   // Helper pour afficher le format correctement
   const formatDisplay = (format: string) => {
@@ -148,47 +149,48 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
   const totalBeforePromo = finalSubtotal + framesTotal + shipping
   const total = totalBeforePromo - promoDiscount
 
-  const calculatePromoDiscount = (code: string, total: number) => {
-    if (!code) return 0
-    
-    const upperCode = code.trim().toUpperCase()
-    
-    switch(upperCode) {
-      case 'PETITEFLEUR':
-        return total * 0.10
-      case 'REVIVE10':
-        return total * 0.10
-      case 'PARRAIN20':
-        return total * 0.20
-      case 'NOEL':
-      case 'NOEL2025':
-        return total * 0.15
-      case 'BWVIDEO':
-        return total * 0.05
-      case 'STUDIO69':
-        return total * 0.05
-      case 'SERGUEY':
-        return total * 0.05
-      default:
-        return 0
+  // Fonction pour valider le code promo via l'API
+  const validatePromoCode = async (code: string): Promise<{ isValid: boolean; discount: number; message: string }> => {
+    try {
+      const response = await fetch('/api/promo/validate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ code }),
+      })
+      
+      const data = await response.json()
+      return data
+    } catch (error) {
+      console.error('Erreur validation code promo:', error)
+      return { isValid: false, discount: 0, message: 'Erreur lors de la validation' }
     }
   }
 
-  const handleApplyPromo = () => {
+  const handleApplyPromo = async () => {
     if (localPromoCode) {
-      const discount = calculatePromoDiscount(localPromoCode, totalBeforePromo)
-      if (discount > 0) {
-        setIsPromoValid(true)
-        setAppliedPromoCode(localPromoCode)
-        if (onPromoCodeChange) {
-          onPromoCodeChange(localPromoCode, discount)
+      setIsValidatingPromo(true)
+      
+      try {
+        const validation = await validatePromoCode(localPromoCode)
+        
+        if (validation.isValid && validation.discount > 0) {
+          const discountAmount = totalBeforePromo * validation.discount
+          setIsPromoValid(true)
+          setAppliedPromoCode(localPromoCode)
+          if (onPromoCodeChange) {
+            onPromoCodeChange(localPromoCode, discountAmount)
+          }
+        } else {
+          setIsPromoValid(false)
+          setAppliedPromoCode('')
+          if (onPromoCodeChange) {
+            onPromoCodeChange('', 0)
+          }
         }
-      } else {
-        setIsPromoValid(false)
-        setAppliedPromoCode('')
-        if (onPromoCodeChange) {
-          onPromoCodeChange('', 0)
-        }
+      } finally {
+        setIsValidatingPromo(false)
       }
     }
   }
@@ -204,12 +206,17 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
 
   // Réappliquer automatiquement le code promo quand le total change
   useEffect(() => {
-    if (appliedPromoCode) {
-      const discount = calculatePromoDiscount(appliedPromoCode, totalBeforePromo)
-      if (discount > 0 && onPromoCodeChange) {
-        onPromoCodeChange(appliedPromoCode, discount)
+    const revalidatePromo = async () => {
+      if (appliedPromoCode) {
+        const validation = await validatePromoCode(appliedPromoCode)
+        if (validation.isValid && validation.discount > 0 && onPromoCodeChange) {
+          const discountAmount = totalBeforePromo * validation.discount
+          onPromoCodeChange(appliedPromoCode, discountAmount)
+        }
       }
     }
+    
+    revalidatePromo()
   }, [totalBeforePromo, appliedPromoCode])
 
   // Calculer le nombre total de photos
@@ -781,10 +788,16 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
                 onClick={handleApplyPromo}
                 variant="outline"
                 className="px-3 sm:px-4 flex-shrink-0"
-                disabled={!localPromoCode || localPromoCode === appliedPromoCode}
+                disabled={!localPromoCode || localPromoCode === appliedPromoCode || isValidatingPromo}
               >
-                <span className="hidden sm:inline">Appliquer</span>
-                <span className="sm:hidden">OK</span>
+                {isValidatingPromo ? (
+                  <span>...</span>
+                ) : (
+                  <>
+                    <span className="hidden sm:inline">Appliquer</span>
+                    <span className="sm:hidden">OK</span>
+                  </>
+                )}
               </Button>
               {appliedPromoCode && (
                 <Button

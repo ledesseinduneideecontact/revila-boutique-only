@@ -8,32 +8,37 @@ export const maxDuration = 60 // Timeout de 60 secondes pour les gros fichiers
 export const dynamic = 'force-dynamic'
 const MAX_FILE_BYTES = 200 * 1024 * 1024 // 200 Mo pour photo et vidéo
 
-// Fonction de validation du code promo
-function validatePromoCode(code: string | null): { isValid: boolean; discount: number; message: string } {
+// Fonction de validation du code promo via Supabase
+async function validatePromoCode(code: string | null): Promise<{ isValid: boolean; discount: number; message: string }> {
   if (!code) {
     return { isValid: false, discount: 0, message: 'Aucun code promo fourni' }
   }
   
-  const upperCode = code.trim().toUpperCase()
-  
-  switch(upperCode) {
-    case 'PETITEFLEUR':
-      return { isValid: true, discount: 0.10, message: 'Code promo PETITEFLEUR valide - 10% de réduction' }
-    case 'REVIVE10':
-      return { isValid: true, discount: 0.10, message: 'Code promo REVIVE10 valide - 10% de réduction' }
-    case 'PARRAIN20':
-      return { isValid: true, discount: 0.20, message: 'Code parrainage valide - 20% de réduction' }
-    case 'NOEL':
-    case 'NOEL2025':
-      return { isValid: true, discount: 0.15, message: 'Code promo NOEL valide - 15% de réduction' }
-    case 'BWVIDEO':
-      return { isValid: true, discount: 0.05, message: 'Code promo BWVIDEO valide - 5% de réduction' }
-    case 'STUDIO69':
-      return { isValid: true, discount: 0.05, message: 'Code promo STUDIO69 valide - 5% de réduction' }
-    case 'SERGUEY':
-      return { isValid: true, discount: 0.05, message: 'Code promo SERGUEY valide - 5% de réduction' }
-    default:
-      return { isValid: false, discount: 0, message: 'Code promo invalide' }
+  try {
+    // Appeler la fonction Supabase pour valider le code
+    const { data, error } = await supabaseAdmin.rpc('validate_promo_code', {
+      p_code: code.trim()
+    })
+
+    if (error) {
+      console.error('Erreur validation code promo:', error)
+      return { isValid: false, discount: 0, message: 'Erreur lors de la validation du code' }
+    }
+
+    if (data && data.length > 0) {
+      const result = data[0]
+      return {
+        isValid: result.is_valid,
+        discount: result.is_valid ? result.discount_percentage / 100 : 0, // Convertir en décimal
+        message: result.message
+      }
+    }
+
+    return { isValid: false, discount: 0, message: 'Code promo invalide' }
+  } catch (error) {
+    console.error('Erreur validation code promo:', error)
+    // En cas d'erreur, on accepte pas le code mais on ne bloque pas la commande
+    return { isValid: false, discount: 0, message: 'Impossible de valider le code promo' }
   }
 }
 
@@ -128,8 +133,8 @@ export async function POST(request: NextRequest) {
     const promoDiscount = promoDiscountStr ? parseFloat(promoDiscountStr) : 0
     const frameSelection = frameSelectionStr ? JSON.parse(frameSelectionStr) : null
 
-    // Validation du code promo côté serveur
-    const promoValidation = validatePromoCode(promoCode)
+    // Validation du code promo côté serveur via Supabase
+    const promoValidation = await validatePromoCode(promoCode)
     console.log('🎄 Promo code validation:', promoValidation)
     
     if (promoCode && !promoValidation.isValid) {
