@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
-import { Gift, Users, Heart, Calendar, Briefcase, PartyPopper, Camera, Smartphone, ChevronDown, Plus, Minus, CheckCircle, AlertCircle, Info, MoreVertical, X, Menu } from 'lucide-react'
+import { Gift, Users, Heart, Calendar, Briefcase, PartyPopper, Camera, Smartphone, ChevronDown, Plus, Minus, CheckCircle, AlertCircle, Info, MoreVertical, X, Menu, Instagram, Lock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export default function Home() {
@@ -47,7 +47,16 @@ export default function Home() {
     },
     {
       question: "Comment sont stockées mes données ?",
-      answer: "Les données sont stockées via un service en ligne pour permettre à l'utilisateur qui possède la photo d'accéder à la vidéo. Toute autre personne qui n'a pas la photo ne peut pas accéder au lien de la vidéo."
+      answer: (
+        <>
+          <Lock className="w-5 h-5 text-green-600 inline mr-2" />
+          <span>Les données sont stockées via un service en ligne pour permettre à l'utilisateur qui possède la photo d'accéder à la vidéo. Toute autre personne qui n'a pas la photo ne peut pas accéder au lien de la vidéo.</span>
+        </>
+      )
+    },
+    {
+      question: "Comment créer ma photo magique ?",
+      answer: "Pour créer une Revila, il suffit de cliquer sur la section commander sur le site, et de nous fournir une photo et une vidéo."
     }
   ]
 
@@ -384,6 +393,117 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Bandeau Partenariat Professionnel */}
+      <section className="py-8 md:py-12 bg-gradient-to-r from-[#806947]/5 via-[#c4b4a2]/10 to-[#806947]/5 border-t border-[#c4b4a2]/20">
+        <div className="container mx-auto px-4 text-center">
+          <div className="max-w-4xl mx-auto">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="flex-1 text-center md:text-left">
+                <h4 className="text-xl md:text-2xl font-bold text-[#806947] mb-3" style={{fontFamily: 'Boston Angel, serif'}}>
+                  🤝 Vous êtes professionnel ?
+                </h4>
+                <p className="text-base md:text-lg text-[#6a5638]/80 leading-relaxed">
+                  Nous sommes ouverts aux partenariats ! Contactez-nous pour discuter de collaboration et découvrir nos opportunités.
+                </p>
+              </div>
+              <div className="flex-shrink-0">
+                <Button asChild className="bg-[#806947] hover:bg-[#6a5638] text-white px-6 md:px-8 py-3 md:py-4 text-base md:text-lg rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 font-medium">
+                  <Link href="/partenaire">
+                    💼 Discuter partenariat
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Bandeau Salon du Mariage */}
+      <section className="py-6 bg-gradient-to-r from-[#806947]/10 via-[#c4b4a2]/15 to-[#806947]/10 border-y border-[#c4b4a2]/30">
+        <div className="container mx-auto px-4 text-center">
+          <div className="max-w-4xl mx-auto">
+            <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8">
+              {/* Section Salon */}
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-[#806947] rounded-full flex items-center justify-center">
+                  <PartyPopper className="w-5 h-5 text-white" />
+                </div>
+                <div className="text-left">
+                  <p className="text-sm font-semibold text-[#806947]">Salon du Mariage Paris 2025</p>
+                  <p className="text-xs text-[#6a5638]/70">Innovation présentée</p>
+                </div>
+              </div>
+              
+              {/* Séparateur */}
+              <div className="hidden md:block w-px h-8 bg-[#c4b4a2]/40"></div>
+              
+              {/* Section Visiteurs */}
+              <div className="text-center">
+                <p className="text-sm md:text-base text-[#6a5638] font-medium">
+                  <strong className="text-[#806947]">40 000 visiteurs</strong> ont découvert nos photos magiques
+                </p>
+              </div>
+              
+              {/* Séparateur */}
+              <div className="hidden md:block w-px h-8 bg-[#c4b4a2]/40"></div>
+              
+              {/* Section Étoiles */}
+              <div className="flex flex-col items-center gap-1">
+                <div className="flex items-center gap-1">
+                  {[...Array(5)].map((_, i) => (
+                    <svg key={i} className="w-4 h-4 text-yellow-400 fill-current" viewBox="0 0 20 20">
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                  ))}
+                </div>
+                <p className="text-xs text-[#6a5638]/80 font-medium">Retours exceptionnels</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section Avis Clients */}
+      <section className="py-12 md:py-16 bg-gradient-to-b from-gray-50 to-white">
+        <div className="container mx-auto px-4">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-12">
+              <h2 className="text-2xl md:text-3xl font-bold text-[#806947] mb-4" style={{fontFamily: 'Boston Angel, serif'}}>
+                Ce qu'ils en pensent
+              </h2>
+              <p className="text-gray-600">Les retours de nos visiteurs au salon</p>
+            </div>
+            
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {/* Avis 1 */}
+              <div className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 border-l-4 border-[#806947]">
+                <p className="text-gray-700 italic text-lg leading-relaxed">"Je ne pensais même pas que ça pouvait exister"</p>
+              </div>
+
+              {/* Avis 2 */}
+              <div className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 border-l-4 border-[#c4b4a2]">
+                <p className="text-gray-700 italic text-lg leading-relaxed">"Au début, on m'a dit impression vidéo, et j'ai eu du mal à comprendre... mais sinon belle surprise !"</p>
+              </div>
+
+              {/* Avis 3 */}
+              <div className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 border-l-4 border-[#806947]">
+                <p className="text-gray-700 italic text-lg leading-relaxed">"Vous êtes deux jeunes et vous avez fait une très belle invention, bravo !"</p>
+              </div>
+
+              {/* Avis 4 */}
+              <div className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 border-l-4 border-[#c4b4a2]">
+                <p className="text-gray-700 italic text-lg leading-relaxed">"C'est tout simplement magique"</p>
+              </div>
+
+              {/* Avis 5 */}
+              <div className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 border-l-4 border-[#806947] md:col-span-2 lg:col-span-1">
+                <p className="text-gray-700 italic text-lg leading-relaxed">"Dès qu'on a compris le truc, c'est la bonne idée souvenir ou cadeau pour ses proches"</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Section FAQ */}
       <section id="faq" className="py-8 md:py-20 px-4 bg-gradient-to-b from-gray-50 to-white">
         <div className="container mx-auto max-w-4xl">
@@ -471,6 +591,20 @@ export default function Home() {
               alt="Décoration" 
               className="hidden md:block h-full w-auto object-contain"
             />
+          </div>
+          
+          {/* Lien Instagram en bas à droite */}
+          <div className="absolute bottom-4 right-4">
+            <Link 
+              href="https://www.instagram.com/revila_photo/" 
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 bg-[#806947] hover:bg-[#6a5638] text-white px-4 py-2 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 text-sm font-medium border-2 border-white"
+            >
+              <Instagram className="w-4 h-4" />
+              <span className="hidden sm:inline">Rejoignez-nous sur</span>
+              <span className="sm:hidden">Insta</span>
+            </Link>
           </div>
         </div>
       </footer>
