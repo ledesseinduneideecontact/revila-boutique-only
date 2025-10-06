@@ -78,7 +78,16 @@ export async function POST(request: NextRequest) {
     }
 
     // Create Supabase client
-    const supabase = await createClient()
+    let supabase
+    try {
+      supabase = await createClient()
+    } catch (clientError) {
+      console.error('Supabase client creation failed:', clientError)
+      return NextResponse.json(
+        { error: 'Service temporairement indisponible' },
+        { status: 503 }
+      )
+    }
 
     // Secure query with parameterized statement
     const { data, error } = await supabase
@@ -87,7 +96,25 @@ export async function POST(request: NextRequest) {
       .eq('short_id', shortId)
       .single()
 
-    if (error || !data) {
+    // Handle specific Supabase errors
+    if (error) {
+      if (error.code === 'PGRST116') {
+        // No rows found - this is expected for invalid codes
+        return NextResponse.json(
+          { error: 'Code non valide' },
+          { status: 404 }
+        )
+      } else {
+        // Other database errors
+        console.error('Database query error:', error)
+        return NextResponse.json(
+          { error: 'Erreur de connexion. Veuillez réessayer.' },
+          { status: 500 }
+        )
+      }
+    }
+
+    if (!data) {
       return NextResponse.json(
         { error: 'Code non valide' },
         { status: 404 }
