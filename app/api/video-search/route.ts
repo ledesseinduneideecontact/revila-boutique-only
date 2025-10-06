@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Create Supabase client
-    const supabase = createClient()
+    const supabase = await createClient()
 
     // Secure query with parameterized statement
     const { data, error } = await supabase
