@@ -2,13 +2,19 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Gift, Users, Heart, Calendar, Briefcase, PartyPopper, Camera, Smartphone, ChevronDown, Plus, Minus, CheckCircle, AlertCircle, Info, Menu, X } from 'lucide-react'
+import { Gift, Users, Heart, Calendar, Briefcase, PartyPopper, Camera, Smartphone, ChevronDown, Plus, Minus, CheckCircle, AlertCircle, Info, Menu, X, Search, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export default function TutoPage() {
   const [phoneType, setPhoneType] = useState<string | null>(null)
   const [showIphoneList, setShowIphoneList] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  
+  // Video search states
+  const [shortId, setShortId] = useState('')
+  const [isSearching, setIsSearching] = useState(false)
+  const [searchMessage, setSearchMessage] = useState('')
+  const [messageType, setMessageType] = useState<'success' | 'error' | ''>('')
 
   const applePhones = [
     { name: 'iPhone 7 / 7 Plus', year: '2016', background: false, app: true, notes: 'Lecteur NFC via Centre de contrôle' },
@@ -25,6 +31,69 @@ export default function TutoPage() {
     { name: 'iPhone 15 famille', year: '2023', background: true, app: false, notes: '' },
     { name: 'iPhone 16 famille', year: '2024', background: true, app: false, notes: '' }
   ]
+
+  // Video search function
+  const handleVideoSearch = async (e: React.FormEvent) => {
+    e.preventDefault()
+    
+    // Reset previous messages
+    setSearchMessage('')
+    setMessageType('')
+    
+    // Validate input format
+    const trimmedId = shortId.trim()
+    if (!trimmedId) {
+      setSearchMessage('Veuillez entrer un numéro de série')
+      setMessageType('error')
+      return
+    }
+    
+    // Client-side validation
+    const pattern = /^[a-zA-Z0-9]{6,20}$/
+    if (!pattern.test(trimmedId)) {
+      setSearchMessage('Code non valide')
+      setMessageType('error')
+      return
+    }
+    
+    setIsSearching(true)
+    
+    try {
+      const response = await fetch('/api/video-search', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ shortId: trimmedId }),
+      })
+      
+      const data = await response.json()
+      
+      if (response.ok && data.success && data.videoUrl) {
+        setSearchMessage('Vidéo trouvée ! Ouverture en cours...')
+        setMessageType('success')
+        
+        // Open video in new tab securely
+        window.open(data.videoUrl, '_blank', 'noopener,noreferrer')
+        
+        // Clear form after success
+        setTimeout(() => {
+          setShortId('')
+          setSearchMessage('')
+          setMessageType('')
+        }, 3000)
+      } else {
+        setSearchMessage(data.error || 'Code non valide')
+        setMessageType('error')
+      }
+    } catch (error) {
+      console.error('Search error:', error)
+      setSearchMessage('Erreur de connexion. Veuillez réessayer.')
+      setMessageType('error')
+    } finally {
+      setIsSearching(false)
+    }
+  }
 
   const androidPhones = [
     { brand: 'Samsung', models: 'Galaxy S2 → S25, Note 2 → Note 20 Ultra, Z Flip/Fold, séries A/M/F, XCover, Tab Active/Pro' },
@@ -345,8 +414,70 @@ export default function TutoPage() {
             </div>
           )}
 
+          {/* Section recherche vidéo */}
+          <div className="mt-12 p-6 bg-blue-50 rounded-xl">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">
+              Retrouvez votre vidéo grâce au numéro de série
+            </h3>
+            
+            <form onSubmit={handleVideoSearch} className="max-w-md mx-auto">
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex-1">
+                  <input
+                    type="text"
+                    value={shortId}
+                    onChange={(e) => setShortId(e.target.value)}
+                    placeholder="Entrez votre numéro de série"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                    pattern="[a-zA-Z0-9]{6,20}"
+                    maxLength={20}
+                    disabled={isSearching}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={isSearching || !shortId.trim()}
+                  className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+                >
+                  {isSearching ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Recherche...
+                    </>
+                  ) : (
+                    <>
+                      <Search className="w-4 h-4" />
+                      Rechercher
+                    </>
+                  )}
+                </button>
+              </div>
+              
+              {searchMessage && (
+                <div className={`mt-3 p-3 rounded-lg text-sm ${
+                  messageType === 'success' 
+                    ? 'bg-green-100 text-green-800 border border-green-200' 
+                    : 'bg-red-100 text-red-800 border border-red-200'
+                }`}>
+                  <div className="flex items-center gap-2">
+                    {messageType === 'success' ? (
+                      <CheckCircle className="w-4 h-4" />
+                    ) : (
+                      <AlertCircle className="w-4 h-4" />
+                    )}
+                    {searchMessage}
+                  </div>
+                </div>
+              )}
+            </form>
+            
+            <p className="text-xs text-gray-600 text-center mt-3">
+              Le numéro de série se trouve sur votre photo Revila ou dans votre email de confirmation
+            </p>
+          </div>
+
           {/* Section contact SAV */}
-          <div className="mt-12 p-6 bg-orange-50 rounded-xl text-center">
+          <div className="mt-8 p-6 bg-orange-50 rounded-xl text-center">
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Besoin d'aide ?</h3>
             <p className="text-gray-700">
               Contactez notre service après-vente : 
