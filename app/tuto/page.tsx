@@ -15,6 +15,8 @@ export default function TutoPage() {
   const [isSearching, setIsSearching] = useState(false)
   const [searchMessage, setSearchMessage] = useState('')
   const [messageType, setMessageType] = useState<'success' | 'error' | ''>('')
+  const [lastSearchTime, setLastSearchTime] = useState(0)
+  const [failedAttempts, setFailedAttempts] = useState(0)
 
   const applePhones = [
     { name: 'iPhone 7 / 7 Plus', year: '2016', background: false, app: true, notes: 'Lecteur NFC via Centre de contrôle' },
@@ -56,7 +58,20 @@ export default function TutoPage() {
       return
     }
     
+    // Progressive delay based on failed attempts
+    const now = Date.now()
+    const delays = [0, 2000, 5000, 10000] // 0s, 2s, 5s, 10s
+    const delay = delays[Math.min(failedAttempts, delays.length - 1)]
+    
+    if (now - lastSearchTime < delay) {
+      const remainingTime = Math.ceil((delay - (now - lastSearchTime)) / 1000)
+      setSearchMessage(`Veuillez attendre ${remainingTime} seconde(s) avant de réessayer`)
+      setMessageType('error')
+      return
+    }
+    
     setIsSearching(true)
+    setLastSearchTime(now)
     
     try {
       const response = await fetch('/api/video-search', {
@@ -72,6 +87,7 @@ export default function TutoPage() {
       if (response.ok && data.success && data.videoUrl) {
         setSearchMessage('Vidéo trouvée ! Ouverture en cours...')
         setMessageType('success')
+        setFailedAttempts(0) // Reset failed attempts on success
         
         // Open video in new tab securely
         window.open(data.videoUrl, '_blank', 'noopener,noreferrer')
@@ -85,11 +101,13 @@ export default function TutoPage() {
       } else {
         setSearchMessage(data.error || 'Code non valide')
         setMessageType('error')
+        setFailedAttempts(prev => prev + 1) // Increment failed attempts
       }
     } catch (error) {
       console.error('Search error:', error)
       setSearchMessage('Erreur de connexion. Veuillez réessayer.')
       setMessageType('error')
+      setFailedAttempts(prev => prev + 1) // Increment failed attempts on error
     } finally {
       setIsSearching(false)
     }

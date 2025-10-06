@@ -99,8 +99,14 @@ function recordFailedAttempt(ip: string): void {
     current.attempts++
     current.lastAttempt = now
     
-    // Block for 1 hour after 5 failed attempts
-    if (current.attempts >= 5) {
+    // Progressive delay: 3s, 5s, 10s, 30s, then 1 hour block
+    const delays = [3000, 5000, 10000, 30000] // 3s, 5s, 10s, 30s
+    if (current.attempts <= delays.length) {
+      const delay = delays[current.attempts - 1]
+      current.blockedUntil = now + delay
+      console.warn(`IP ${ip} delayed for ${delay/1000}s due to ${current.attempts} failed attempts`)
+    } else if (current.attempts >= 5) {
+      // Block for 1 hour after 5 failed attempts
       current.blockedUntil = now + (60 * 60 * 1000) // 1 hour
       console.warn(`IP ${ip} blocked for 1 hour due to ${current.attempts} failed attempts`)
     }
