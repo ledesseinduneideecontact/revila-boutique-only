@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react'
 
-import { Trash2, Plus, Minus, ShoppingBag, MessageSquare, Save, Edit, Tag, SquarePen, Frame, Check, X, Truck, Calendar } from 'lucide-react'
+import { Trash2, Plus, Minus, ShoppingBag, MessageSquare, Save, Edit, Tag, SquarePen, Frame, Check, X, Truck, Calendar, Lock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import ConfirmationModal from './ConfirmationModal'
 import SaveCartModal from './SaveCartModal'
@@ -22,6 +22,7 @@ interface CartSummaryProps {
   promoCode?: string
   promoDiscount?: number
   onPromoCodeChange?: (code: string, discount: number) => void
+  isWeddingPlanSource?: boolean
 }
 
 const SHIPPING_PRICES = {
@@ -30,7 +31,7 @@ const SHIPPING_PRICES = {
   perGift: 2.00
 }
 
-export default function CartSummary({ cart, frameSelection, onUpdateCart, onProceedToInfo, onContinueShopping, onEditFormat, onEditFrames, onUpdateFrameQuantity, promoCode = '', promoDiscount = 0, onPromoCodeChange }: CartSummaryProps) {
+export default function CartSummary({ cart, frameSelection, onUpdateCart, onProceedToInfo, onContinueShopping, onEditFormat, onEditFrames, onUpdateFrameQuantity, promoCode = '', promoDiscount = 0, onPromoCodeChange, isWeddingPlanSource = false }: CartSummaryProps) {
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [formatToDelete, setFormatToDelete] = useState<number | null>(null)
   const [showSaveModal, setShowSaveModal] = useState(false)
@@ -38,6 +39,7 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
   const [isPromoValid, setIsPromoValid] = useState<boolean | null>(promoDiscount > 0 ? true : null)
   const [appliedPromoCode, setAppliedPromoCode] = useState(promoCode) // Code actuellement appliqué
   const [isValidatingPromo, setIsValidatingPromo] = useState(false) // État de chargement pour la validation
+  const [isPromoLocked, setIsPromoLocked] = useState(false) // État de verrouillage pour WeddingPlan
   
   // Helper pour afficher le format correctement
   const formatDisplay = (format: string) => {
@@ -203,6 +205,27 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
       onPromoCodeChange('', 0)
     }
   }
+
+  // Verrouiller automatiquement le code promo WeddingPlan
+  useEffect(() => {
+    if (isWeddingPlanSource) {
+      setLocalPromoCode('WEDDINGPLAN')
+      setAppliedPromoCode('WEDDINGPLAN')
+      setIsPromoLocked(true)
+      setIsPromoValid(true)
+      
+      // Appliquer automatiquement la remise
+      const applyWeddingPlanPromo = async () => {
+        const validation = await validatePromoCode('WEDDINGPLAN')
+        if (validation.isValid && validation.discount > 0 && onPromoCodeChange) {
+          const discountAmount = totalBeforePromo * validation.discount
+          onPromoCodeChange('WEDDINGPLAN', discountAmount)
+        }
+      }
+      
+      applyWeddingPlanPromo()
+    }
+  }, [isWeddingPlanSource, totalBeforePromo, onPromoCodeChange])
 
   // Réappliquer automatiquement le code promo quand le total change
   useEffect(() => {
@@ -763,6 +786,22 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Code promo ou parrainage (optionnel)
             </label>
+            
+            {/* Bannière WeddingPlan si applicable */}
+            {isWeddingPlanSource && (
+              <div className="bg-green-50 border border-green-200 rounded-lg p-3 mb-3">
+                <div className="flex items-center text-green-700">
+                  <Check className="w-4 h-4 mr-2" />
+                  <span className="text-sm font-medium">
+                    Partenariat WeddingPlan activé
+                  </span>
+                </div>
+                <p className="text-green-600 text-xs mt-1">
+                  Code WEDDINGPLAN appliqué automatiquement
+                </p>
+              </div>
+            )}
+            
             <div className="flex gap-2">
               <div className="relative flex-1 min-w-0">
                 <Tag className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -770,17 +809,24 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
                   type="text"
                   value={localPromoCode}
                   onChange={(e) => {
-                    const code = e.target.value.toUpperCase()
-                    setLocalPromoCode(code)
-                    if (!code) {
-                      setIsPromoValid(null)
-                      if (onPromoCodeChange) {
-                        onPromoCodeChange('', 0)
+                    if (!isPromoLocked) {
+                      const code = e.target.value.toUpperCase()
+                      setLocalPromoCode(code)
+                      if (!code) {
+                        setIsPromoValid(null)
+                        if (onPromoCodeChange) {
+                          onPromoCodeChange('', 0)
+                        }
                       }
                     }
                   }}
-                  placeholder="CODE2025"
-                  className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  placeholder={isPromoLocked ? "Code WeddingPlan verrouillé" : "CODE2025"}
+                  disabled={isPromoLocked}
+                  className={`w-full pl-10 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+                    isPromoLocked 
+                      ? 'bg-green-50 border-green-300 text-green-700 cursor-not-allowed' 
+                      : 'border-gray-300'
+                  }`}
                 />
               </div>
               <Button
@@ -788,10 +834,12 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
                 onClick={handleApplyPromo}
                 variant="outline"
                 className="px-3 sm:px-4 flex-shrink-0"
-                disabled={!localPromoCode || localPromoCode === appliedPromoCode || isValidatingPromo}
+                disabled={!localPromoCode || localPromoCode === appliedPromoCode || isValidatingPromo || isPromoLocked}
               >
                 {isValidatingPromo ? (
                   <span>...</span>
+                ) : isPromoLocked ? (
+                  <span>Verrouillé</span>
                 ) : (
                   <>
                     <span className="hidden sm:inline">Appliquer</span>
@@ -799,7 +847,7 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
                   </>
                 )}
               </Button>
-              {appliedPromoCode && (
+              {appliedPromoCode && !isPromoLocked && (
                 <Button
                   type="button"
                   onClick={handleRemovePromo}
@@ -815,7 +863,11 @@ export default function CartSummary({ cart, frameSelection, onUpdateCart, onProc
             {isPromoValid === true && appliedPromoCode && (
               <p className="text-sm text-green-600 mt-1 flex items-center gap-1">
                 <Check className="w-3 h-3" />
-                Code {appliedPromoCode} appliqué ! Vous économisez {promoDiscount.toFixed(2)}€
+                {isPromoLocked ? (
+                  <>Code WeddingPlan verrouillé ! Vous économisez {promoDiscount.toFixed(2)}€</>
+                ) : (
+                  <>Code {appliedPromoCode} appliqué ! Vous économisez {promoDiscount.toFixed(2)}€</>
+                )}
               </p>
             )}
             {isPromoValid === false && (

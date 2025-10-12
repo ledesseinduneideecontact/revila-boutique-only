@@ -57,7 +57,11 @@ const STEPS = [
   { id: 8, title: 'Paiement', icon: CreditCard, description: 'Finalisez' }
 ]
 
-export default function CommanderWizardNew() {
+interface CommanderWizardNewProps {
+  isWeddingPlanSource?: boolean
+}
+
+export default function CommanderWizardNew({ isWeddingPlanSource = false }: CommanderWizardNewProps) {
   const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
   const [cart, setCart] = useState<CartFormat[]>([])
@@ -449,7 +453,7 @@ export default function CommanderWizardNew() {
                 className="hidden md:flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors group"
               >
                 <h1 className="text-4xl font-black text-black tracking-tight" style={{fontFamily: 'Boston Angel, serif'}}>
-                  Revila
+                  {isWeddingPlanSource ? 'Revila x WeddingPlan' : 'Revila'}
                 </h1>
                 <Home className="w-4 h-4 text-gray-600 group-hover:text-purple-600 transition-colors" />
               </button>
@@ -601,6 +605,7 @@ export default function CommanderWizardNew() {
             promoCode={promoCode}
             promoDiscount={promoDiscount}
             onPromoCodeChange={handlePromoCodeChange}
+            isWeddingPlanSource={isWeddingPlanSource}
           />
         )}
         
