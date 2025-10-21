@@ -478,26 +478,31 @@ export default function Home() {
               {/* Avis 1 */}
               <div className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 border-l-4 border-[#806947]">
                 <p className="text-gray-700 italic text-lg leading-relaxed">"Je ne pensais même pas que ça pouvait exister"</p>
+                <p className="text-sm text-gray-500 mt-3 font-medium">Valentin P.</p>
               </div>
 
               {/* Avis 2 */}
               <div className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 border-l-4 border-[#c4b4a2]">
                 <p className="text-gray-700 italic text-lg leading-relaxed">"Au début, on m'a dit impression vidéo, et j'ai eu du mal à comprendre... mais sinon belle surprise !"</p>
+                <p className="text-sm text-gray-500 mt-3 font-medium">Sophie M.</p>
               </div>
 
               {/* Avis 3 */}
               <div className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 border-l-4 border-[#806947]">
                 <p className="text-gray-700 italic text-lg leading-relaxed">"Vous êtes deux jeunes et vous avez fait une très belle invention, bravo !"</p>
+                <p className="text-sm text-gray-500 mt-3 font-medium">Pierre L.</p>
               </div>
 
               {/* Avis 4 */}
               <div className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 border-l-4 border-[#c4b4a2]">
                 <p className="text-gray-700 italic text-lg leading-relaxed">"C'est tout simplement magique"</p>
+                <p className="text-sm text-gray-500 mt-3 font-medium">Marie D.</p>
               </div>
 
               {/* Avis 5 */}
               <div className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 border-l-4 border-[#806947] md:col-span-2 lg:col-span-1">
                 <p className="text-gray-700 italic text-lg leading-relaxed">"Dès qu'on a compris le truc, c'est la bonne idée souvenir ou cadeau pour ses proches"</p>
+                <p className="text-sm text-gray-500 mt-3 font-medium">Thomas R.</p>
               </div>
             </div>
           </div>
@@ -593,8 +598,8 @@ export default function Home() {
             />
           </div>
           
-          {/* Lien Instagram en bas à droite */}
-          <div className="absolute bottom-4 right-4">
+          {/* Lien Instagram en bas à droite - fixe */}
+          <div className="fixed bottom-4 right-4 z-50">
             <Link 
               href="https://www.instagram.com/revila_photo/" 
               target="_blank"
@@ -603,7 +608,6 @@ export default function Home() {
             >
               <Instagram className="w-4 h-4" />
               <span className="hidden sm:inline">Rejoignez-nous sur</span>
-              <span className="sm:hidden">Insta</span>
             </Link>
           </div>
         </div>
