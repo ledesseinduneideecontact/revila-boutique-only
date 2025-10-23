@@ -1,34 +1,24 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { Check, Frame, Square } from 'lucide-react'
 
 interface StepFormatProps {
-  onSelect: (format: 'carre' | '10x15' | '20x30' | '30x45') => void
+  onSelect: (format: '10x15' | '20x30' | '30x45') => void
 }
 
 import { BASE_PRICES_TTC } from '@/lib/pricing'
 
 const formats = [
   { 
-    size: 'carre', 
-    displayName: 'Style rétro',
-    description: '10×10 cm',
-    width: 10, 
-    height: 10, 
-    scale: 1,
-    isPolaroid: true,
-    hasFrame: false,
-    icon: Square
-  },
-  { 
     size: '10x15', 
     displayName: 'Classique',
-    description: '10×15 cm',
-    width: 15, 
-    height: 10, 
-    scale: 1,
+    description: '12×18 cm',
+    width: 18, 
+    height: 12, 
+    scale: 1.2,
     isPolaroid: false,
     hasFrame: true,
     icon: null
@@ -58,10 +48,6 @@ const formats = [
 ]
 
 const prices = {
-  'carre': { 
-    withoutFrame: BASE_PRICES_TTC.photos['carre'], 
-    withFrame: BASE_PRICES_TTC.photos['carre'] // Pas de cadre pour le format carré
-  },
   '10x15': { 
     withoutFrame: BASE_PRICES_TTC.photos['10x15'], 
     withFrame: BASE_PRICES_TTC.photos['10x15'] + BASE_PRICES_TTC.frames['10x15'] 
@@ -78,11 +64,29 @@ const prices = {
 
 export default function StepFormat({ onSelect }: StepFormatProps) {
   const [selected, setSelected] = useState<string | null>(null)
+  const [currentImageIndex, setCurrentImageIndex] = useState(0)
+  
+  const carouselImages = [
+    "/frontend-pictures/mariage/33.png",
+    "/frontend-pictures/mariage/34.png", 
+    "/frontend-pictures/mariage/35.png",
+    "/frontend-pictures/mariage/36.png",
+    "/frontend-pictures/mariage/37.png"
+  ]
 
-  const handleSelect = (format: 'carre' | '10x15' | '20x30' | '30x45') => {
+  const handleSelect = (format: '10x15' | '20x30' | '30x45') => {
     setSelected(format)
     setTimeout(() => onSelect(format), 300) // Petit délai pour voir la sélection
   }
+
+  // Rotation automatique des images
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentImageIndex((prev) => (prev + 1) % carouselImages.length)
+    }, 6000) // Change d'image toutes les 6 secondes
+  
+    return () => clearInterval(interval)
+  }, [carouselImages.length])
 
   return (
     <div className="space-y-8">
@@ -97,7 +101,7 @@ export default function StepFormat({ onSelect }: StepFormatProps) {
           {formats.map((format) => (
             <button
               key={`${format.size}`}
-              onClick={() => handleSelect(format.size as 'carre' | '10x15' | '20x30' | '30x45')}
+              onClick={() => handleSelect(format.size as '10x15' | '20x30' | '30x45')}
               className={`group relative bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-200 hover:-translate-y-1 ${
                 selected === format.size ? 'ring-2 ring-orange-500 shadow-orange-200' : ''
               }`}
@@ -178,6 +182,36 @@ export default function StepFormat({ onSelect }: StepFormatProps) {
               </div>
             </button>
           ))}
+        </div>
+      </div>
+
+      {/* Section Nos modèles */}
+      <div className="text-center">
+        <h3 className="text-xl font-bold text-gray-900 mb-2">Nos modèles</h3>
+        <div className="mt-6 flex justify-center">
+          <Link href="/modele-mariage" target="_blank" rel="noopener noreferrer" className="group">
+            <div className="h-40 px-8 py-6 flex items-center justify-center bg-gradient-to-br from-gray-50 to-white rounded-t-xl relative overflow-visible">
+              <div className="relative">
+                <div 
+                  className="bg-gray-200 shadow-sm transition-transform group-hover:scale-105 rounded-lg"
+                  style={{
+                    width: '140px',
+                    height: '100px',
+                    backgroundImage: `url(${carouselImages[currentImageIndex]})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center center'
+                  }}
+                />
+              </div>
+            </div>
+            <div className="p-4 border-t bg-gradient-to-b from-white to-blue-50 rounded-b-xl">
+              <h4 className="font-semibold text-gray-900 flex items-center justify-center gap-1">Mariage</h4>
+              <p className="text-xs text-gray-600 mt-0.5">Faire-part / Remerciements</p>
+              <div className="mt-2">
+                <p className="text-lg font-bold text-orange-600">Voir plus</p>
+              </div>
+            </div>
+          </Link>
         </div>
       </div>
     </div>

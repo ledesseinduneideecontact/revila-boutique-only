@@ -48,6 +48,12 @@ export async function POST(request: NextRequest) {
   // Log immédiat pour vérifier que la route est bien appelée
   console.log('📍 Route called at:', new Date().toISOString())
   console.log('📍 Content-Type:', request.headers.get('content-type'))
+  
+  // Debug des variables d'environnement Supabase
+  console.log('🔍 Supabase Environment Check:')
+  console.log('  - NEXT_PUBLIC_SUPABASE_URL:', process.env.NEXT_PUBLIC_SUPABASE_URL)
+  console.log('  - SUPABASE_SERVICE_ROLE_KEY exists:', !!process.env.SUPABASE_SERVICE_ROLE_KEY)
+  console.log('  - supabaseAdmin is null:', supabaseAdmin === null)
   console.log('📍 Content-Length:', request.headers.get('content-length'))
   
   try {
@@ -111,13 +117,15 @@ export async function POST(request: NextRequest) {
     const promoCode = formData.get('promoCode') as string | null
     const promoDiscountStr = formData.get('promoDiscount') as string
     const frameSelectionStr = formData.get('frameSelection') as string | null
+    const secretCode = formData.get('secretCode') as string | null
     
     console.log('📊 Form data parsed:', {
       hasCustomerInfo: !!customerInfoStr,
       total: totalStr,
       hasPromoCode: !!promoCode,
       promoDiscount: promoDiscountStr,
-      hasFrameSelection: !!frameSelectionStr
+      hasFrameSelection: !!frameSelectionStr,
+      hasSecretCode: !!secretCode
     })
     
     if (!customerInfoStr || !totalStr) {
@@ -140,6 +148,18 @@ export async function POST(request: NextRequest) {
     if (promoCode && !promoValidation.isValid) {
       return NextResponse.json(
         { error: 'Code promo invalide', details: promoValidation.message },
+        { status: 400 }
+      )
+    }
+
+
+    // Validation du code secret
+    const isSecretCodeValid = secretCode === '1807'
+    console.log('🔐 Secret code validation:', { hasSecretCode: !!secretCode, isValid: isSecretCodeValid })
+    
+    if (secretCode && !isSecretCodeValid) {
+      return NextResponse.json(
+        { error: 'Code secret invalide', details: 'Le code secret fourni est incorrect' },
         { status: 400 }
       )
     }
@@ -632,76 +652,95 @@ export async function POST(request: NextRequest) {
       console.log(`   - Item ${item.item_number}: ${item.categorie} (qty: ${item.quantity})`)
     })
     
-    // Créer le PaymentIntent Stripe avec gestion d'erreur améliorée
+    // Créer le PaymentIntent Stripe seulement si ce n'est pas un code secret
     let paymentIntent
-    try {
-      console.log('💳 Creating Stripe PaymentIntent for amount:', total)
-      
-      // Récupérer le total_cents depuis la commande créée
-      const { data: orderWithCents } = await supabaseAdmin
-        .from('orders')
-        .select('total_cents')
-        .eq('id', order.id)
-        .single()
-      
-      const amountInCents = orderWithCents?.total_cents || Math.round(total * 100)
-      console.log('💰 Amount in cents from DB:', amountInCents)
-      
-      paymentIntent = await stripe.paymentIntents.create({
-        amount: amountInCents, // Utilise total_cents de la DB
-        currency: 'eur',
-        metadata: {
+    if (!secretCode) {
+      try {
+        console.log('💳 Creating Stripe PaymentIntent for amount:', total)
+        
+        // Récupérer le total_cents depuis la commande créée
+        const { data: orderWithCents } = await supabaseAdmin
+          .from('orders')
+          .select('total_cents')
+          .eq('id', order.id)
+          .single()
+        
+        const amountInCents = orderWithCents?.total_cents || Math.round(total * 100)
+        console.log('💰 Amount in cents from DB:', amountInCents)
+        
+        paymentIntent = await stripe.paymentIntents.create({
+          amount: amountInCents, // Utilise total_cents de la DB
+          currency: 'eur',
+          metadata: {
+            orderId: order.id,
+            orderNumber: order.order_number,
+            itemCount: cartItems.length.toString(),
+            customerEmail: customerInfo.email,
+            timestamp: new Date().toISOString()
+          },
+          receipt_email: customerInfo.email,
+          description: `Commande ${order.order_number} - ${cartItems.length} item(s)`,
+        })
+
+        console.log('✅ PaymentIntent created:', paymentIntent.id)
+
+      } catch (stripeError: any) {
+        console.error('❌ Stripe PaymentIntent creation failed:', stripeError)
+        
+        // Supprimer la commande si le payment intent échoue
+        await supabaseAdmin
+          .from('orders')
+          .delete()
+          .eq('id', order.id)
+        
+        return NextResponse.json({
+          error: 'Erreur de création du paiement',
+          details: stripeError.message,
+          stripe_error_type: stripeError.type,
           orderId: order.id,
-          orderNumber: order.order_number,
-          itemCount: cartItems.length.toString(),
-          customerEmail: customerInfo.email,
-          timestamp: new Date().toISOString()
-        },
-        receipt_email: customerInfo.email,
-        description: `Commande ${order.order_number} - ${cartItems.length} item(s)`,
-      })
-
-      console.log('✅ PaymentIntent created:', paymentIntent.id)
-
-    } catch (stripeError: any) {
-      console.error('❌ Stripe PaymentIntent creation failed:', stripeError)
-      
-      // Supprimer la commande si le payment intent échoue
-      await supabaseAdmin
-        .from('orders')
-        .delete()
-        .eq('id', order.id)
-      
-      return NextResponse.json({
-        error: 'Erreur de création du paiement',
-        details: stripeError.message,
-        stripe_error_type: stripeError.type,
-        orderId: order.id,
-        orderNumber: order.order_number
-      }, { status: 500 })
+          orderNumber: order.order_number
+        }, { status: 500 })
+      }
+    } else {
+      console.log('🔐 Secret code used - skipping Stripe PaymentIntent creation')
     }
 
-    // Mettre à jour la commande avec l'ID du PaymentIntent
+    // Mettre à jour la commande avec l'ID du PaymentIntent ou marquer comme payé pour le code secret
     try {
-      await supabaseAdmin
-        .from('orders')
-        .update({ 
-          stripe_payment_intent_id: paymentIntent.id,
-          payment_status: 'pending'
-        })
-        .eq('id', order.id)
-
-      console.log('✅ Order updated with PaymentIntent ID')
+      if (secretCode) {
+        // Pour le code secret, marquer directement comme payé
+        await supabaseAdmin
+          .from('orders')
+          .update({ 
+            payment_status: 'paid',
+            payment_method: 'secret_code',
+            payment_reference: 'SECRET-1807'
+          })
+          .eq('id', order.id)
+        console.log('✅ Order marked as paid with secret code')
+      } else {
+        // Pour Stripe, mettre à jour avec le PaymentIntent
+        await supabaseAdmin
+          .from('orders')
+          .update({ 
+            stripe_payment_intent_id: paymentIntent.id,
+            payment_status: 'pending'
+          })
+          .eq('id', order.id)
+        console.log('✅ Order updated with PaymentIntent ID')
+      }
 
     } catch (updateError) {
-      console.error('❌ Failed to update order with PaymentIntent ID:', updateError)
+      console.error('❌ Failed to update order:', updateError)
       
-      // Annuler le payment intent si la mise à jour échoue
-      try {
-        await stripe.paymentIntents.cancel(paymentIntent.id)
-        console.log('✅ PaymentIntent cancelled due to order update failure')
-      } catch (cancelError) {
-        console.error('❌ Failed to cancel PaymentIntent:', cancelError)
+      // Annuler le payment intent si la mise à jour échoue (seulement pour Stripe)
+      if (paymentIntent) {
+        try {
+          await stripe.paymentIntents.cancel(paymentIntent.id)
+          console.log('✅ PaymentIntent cancelled due to order update failure')
+        } catch (cancelError) {
+          console.error('❌ Failed to cancel PaymentIntent:', cancelError)
+        }
       }
       
       return NextResponse.json({
@@ -714,15 +753,17 @@ export async function POST(request: NextRequest) {
       orderId: order.id,
       orderNumber: order.order_number,
       filesUploaded: cartItems.length,
-      paymentIntentId: paymentIntent.id
+      paymentIntentId: paymentIntent?.id,
+      secretCodeUsed: !!secretCode
     })
 
     return NextResponse.json({
       success: true,
-      clientSecret: paymentIntent.client_secret,
+      clientSecret: paymentIntent?.client_secret || null,
       orderId: order.id,
       orderNumber: order.order_number,
       filesUploaded: cartItems.length,
+      secretCodeUsed: !!secretCode
     })
   } catch (error: any) {
     console.error('❌ Error creating order with payment:')

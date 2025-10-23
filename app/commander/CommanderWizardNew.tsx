@@ -18,7 +18,7 @@ import { calculateOrderPricing, CartItemPricing, PhotoFormat, calculateShippingC
 
 export interface PhotoItem {
   id: string
-  format: 'carre' | '10x15' | '20x30' | '30x45'
+  format: '10x15' | '20x30' | '30x45'
   withFrame: boolean  // Maintenant géré individuellement par photo
   photoFile?: File  // Photo recadrée finale
   originalPhotoFile?: File  // Photo originale non recadrée
@@ -38,7 +38,7 @@ export interface PhotoItem {
 }
 
 export interface CartFormat {
-  format: 'carre' | '10x15' | '20x30' | '30x45'
+  format: '10x15' | '20x30' | '30x45'
   withFrame: boolean
   photos: PhotoItem[]
 }
@@ -65,7 +65,7 @@ export default function CommanderWizardNew({ isWeddingPlanSource = false }: Comm
   const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
   const [cart, setCart] = useState<CartFormat[]>([])
-  const [currentFormat, setCurrentFormat] = useState<'carre' | '10x15' | '20x30' | '30x45' | null>(null)
+  const [currentFormat, setCurrentFormat] = useState<'10x15' | '20x30' | '30x45' | null>(null)
   const [currentPhotos, setCurrentPhotos] = useState<PhotoItem[]>([])
   const [editingPhotoId, setEditingPhotoId] = useState<string | null>(null)
   const [editingFormatIndex, setEditingFormatIndex] = useState<number | null>(null)
@@ -160,7 +160,7 @@ export default function CommanderWizardNew({ isWeddingPlanSource = false }: Comm
     sessionStorage.setItem('customerInfo', JSON.stringify(customerInfo))
   }, [customerInfo])
 
-  const handleFormatSelect = (format: 'carre' | '10x15' | '20x30' | '30x45') => {
+  const handleFormatSelect = (format: '10x15' | '20x30' | '30x45') => {
     // Maintenant on ne gère plus withFrame au niveau du format
     setCurrentFormat(format)
     setCurrentPhotos([])

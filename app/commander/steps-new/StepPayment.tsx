@@ -8,7 +8,10 @@ import { Elements, CardElement, useStripe, useElements } from '@stripe/react-str
 import type { CartFormat } from '../CommanderWizardNew'
 import type { FrameSelection } from './StepOptions'
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!)
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!).catch((error) => {
+  console.warn('Stripe failed to load:', error)
+  return null
+})
 
 interface StepPaymentProps {
   cart: CartFormat[]
@@ -33,11 +36,22 @@ function PaymentForm({ cart, frameSelection, customerInfo, total, onBack, promoC
   const elements = useElements()
   const [isProcessing, setIsProcessing] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [secretCode, setSecretCode] = useState('')
+  const [useSecretCode, setUseSecretCode] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!stripe || !elements) return
+    // Vérifier le code secret si activé
+    if (useSecretCode) {
+      if (secretCode !== '1807') {
+        setError('Code secret incorrect')
+        return
+      }
+    } else {
+      // Vérification Stripe normale
+      if (!stripe || !elements) return
+    }
 
     setIsProcessing(true)
     setError(null)
@@ -59,6 +73,11 @@ function PaymentForm({ cart, frameSelection, customerInfo, total, onBack, promoC
       // Ajouter les sélections de cadres
       if (frameSelection) {
         formData.append('frameSelection', JSON.stringify(frameSelection))
+      }
+      
+      // Ajouter le code secret si utilisé
+      if (useSecretCode) {
+        formData.append('secretCode', secretCode)
       }
       
       // Ajouter les items du panier
@@ -123,29 +142,31 @@ function PaymentForm({ cart, frameSelection, customerInfo, total, onBack, promoC
         throw new Error(errorMessage)
       }
 
-      // Confirmer le paiement
-      const cardElement = elements.getElement(CardElement)
-      if (!cardElement) throw new Error('Élément de carte non trouvé')
+      // Confirmer le paiement seulement si ce n'est pas un code secret
+      if (!useSecretCode) {
+        const cardElement = elements.getElement(CardElement)
+        if (!cardElement) throw new Error('Élément de carte non trouvé')
 
-      const { error: stripeError } = await stripe.confirmCardPayment(data.clientSecret, {
-        payment_method: {
-          card: cardElement,
-          billing_details: {
-            name: `${customerInfo.firstName} ${customerInfo.lastName}`,
-            email: customerInfo.email,
-            phone: customerInfo.phone,
-            address: {
-              line1: customerInfo.address,
-              postal_code: customerInfo.postalCode,
-              city: customerInfo.city,
-              country: 'FR'
+        const { error: stripeError } = await stripe.confirmCardPayment(data.clientSecret, {
+          payment_method: {
+            card: cardElement,
+            billing_details: {
+              name: `${customerInfo.firstName} ${customerInfo.lastName}`,
+              email: customerInfo.email,
+              phone: customerInfo.phone,
+              address: {
+                line1: customerInfo.address,
+                postal_code: customerInfo.postalCode,
+                city: customerInfo.city,
+                country: 'FR'
+              }
             }
           }
-        }
-      })
+        })
 
-      if (stripeError) {
-        throw new Error(stripeError.message)
+        if (stripeError) {
+          throw new Error(stripeError.message)
+        }
       }
 
       // Vider le panier et la configuration avant de rediriger
@@ -163,7 +184,15 @@ function PaymentForm({ cart, frameSelection, customerInfo, total, onBack, promoC
       
       sessionStorage.clear() // Nettoyer tout le sessionStorage pour être sûr
       
-      // Rediriger vers la page de confirmation
+      // Rediriger vers la page de confirmation (pour Stripe ET code secret)
+      console.log('🎉 Order created successfully!')
+      console.log('📋 Order details:', {
+        orderId: data.orderId,
+        orderNumber: data.orderNumber,
+        filesUploaded: data.filesUploaded,
+        secretCodeUsed: data.secretCodeUsed
+      })
+      
       window.location.href = `/confirmation?orderId=${data.orderId}`
 
     } catch (err: any) {
@@ -196,26 +225,63 @@ function PaymentForm({ cart, frameSelection, customerInfo, total, onBack, promoC
         </div>
 
         <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Informations de carte
-            </label>
-            <div className="p-3 border border-gray-300 rounded-lg">
-              <CardElement 
-                options={{
-                  style: {
-                    base: {
-                      fontSize: '16px',
-                      color: '#424770',
-                      '::placeholder': {
-                        color: '#aab7c4',
+          {/* Option code secret */}
+          <div className="border border-gray-200 rounded-lg p-4 bg-gray-50">
+            <div className="flex items-center gap-3 mb-3">
+              <input
+                type="checkbox"
+                id="useSecretCode"
+                checked={useSecretCode}
+                onChange={(e) => setUseSecretCode(e.target.checked)}
+                className="w-4 h-4 text-orange-600 border-gray-300 rounded focus:ring-orange-500"
+              />
+              <label htmlFor="useSecretCode" className="text-sm font-medium text-gray-700">
+                Utiliser un code secret
+              </label>
+            </div>
+            
+            {useSecretCode && (
+              <div className="mt-3">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Code secret
+                </label>
+                <input
+                  type="password"
+                  value={secretCode}
+                  onChange={(e) => setSecretCode(e.target.value)}
+                  placeholder="Entrez le code secret"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Si vous avez un code secret, entrez-le ici pour valider votre commande
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Informations de carte - masquées si code secret */}
+          {!useSecretCode && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Informations de carte
+              </label>
+              <div className="p-3 border border-gray-300 rounded-lg">
+                <CardElement 
+                  options={{
+                    style: {
+                      base: {
+                        fontSize: '16px',
+                        color: '#424770',
+                        '::placeholder': {
+                          color: '#aab7c4',
+                        },
                       },
                     },
-                  },
-                }}
-              />
+                  }}
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           {error && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-3">
@@ -240,7 +306,7 @@ function PaymentForm({ cart, frameSelection, customerInfo, total, onBack, promoC
 
           <Button
             type="submit"
-            disabled={!stripe || isProcessing}
+            disabled={(!stripe && !useSecretCode) || isProcessing}
             className="w-full bg-orange-500 hover:bg-orange-600 text-white py-6 text-lg disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {isProcessing ? (
@@ -249,16 +315,21 @@ function PaymentForm({ cart, frameSelection, customerInfo, total, onBack, promoC
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
-                Traitement du paiement en cours...
+                {useSecretCode ? 'Validation en cours...' : 'Traitement du paiement en cours...'}
               </span>
             ) : (
-              `Payer ${total.toFixed(2)}€`
+              useSecretCode ? `Valider avec le code secret` : `Payer ${total.toFixed(2)}€`
             )}
           </Button>
 
           <div className="flex items-center justify-center gap-2 text-sm text-gray-600">
             <Lock className="w-4 h-4" />
-            <span>Paiement 100% sécurisé par Stripe</span>
+            <span>
+              {useSecretCode 
+                ? 'Validation sécurisée par code secret' 
+                : 'Paiement 100% sécurisé par Stripe'
+              }
+            </span>
           </div>
         </div>
       </div>
@@ -278,9 +349,26 @@ function PaymentForm({ cart, frameSelection, customerInfo, total, onBack, promoC
 export default function StepPayment(props: StepPaymentProps) {
   return (
     <div className="max-w-2xl mx-auto">
-      <Elements stripe={stripePromise}>
-        <PaymentForm {...props} />
-      </Elements>
+      {stripePromise ? (
+        <Elements stripe={stripePromise}>
+          <PaymentForm {...props} />
+        </Elements>
+      ) : (
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+          <h3 className="text-lg font-semibold text-yellow-800 mb-2">Stripe non disponible</h3>
+          <p className="text-yellow-700 mb-4">
+            Stripe ne peut pas se charger. Cela peut être dû à un bloqueur de publicité ou à un problème de réseau.
+          </p>
+          <div className="space-y-2">
+            <p className="text-sm text-yellow-600">Solutions :</p>
+            <ul className="text-sm text-yellow-600 list-disc list-inside space-y-1">
+              <li>Désactivez temporairement votre bloqueur de publicité</li>
+              <li>Ajoutez localhost:3007 aux exceptions</li>
+              <li>Utilisez le code secret "1807" comme alternative</li>
+            </ul>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
